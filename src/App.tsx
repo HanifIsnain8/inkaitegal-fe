@@ -1,12 +1,11 @@
-import './App.css'
+import { RouterProvider } from "react-router-dom"
+import { AuthProvider } from "@/context/AuthContext"
+import router from "@/routes"
 
-function App() {
-
+export default function App() {
   return (
-    <>
-      <h1 className='bg-blue-500 text-white p-4'>My App</h1>
-    </>
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   )
 }
-
-export default App
