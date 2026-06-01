@@ -1,24 +1,33 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const location = useLocation();
 
   const navItems = [
-    { label: "Home", href: "#home", id: "home" },
-    { label: "Tentang", href: "#tentang", id: "tentang" },
-    { label: "Dojo", href: "#dojo", id: "dojo" },
-    { label: "Berita", href: "#berita", id: "berita" },
+    { label: "Home", href: "/#home", id: "home" },
+    { label: "Tentang", href: "/#tentang", id: "tentang" },
+    { label: "Dojo", href: "/#dojo", id: "dojo" },
+    { label: "Berita", href: "/#berita", id: "berita" },
   ];
 
   // Detect active section
   useEffect(() => {
     const handleScroll = () => {
-      const sections = navItems.map((item) =>
-        document.getElementById(item.id)
-      );
+      if (location.pathname.startsWith("/berita")) {
+        setActiveSection("berita");
+        return;
+      }
 
+      if (location.pathname.startsWith("/dojo")) {
+        setActiveSection("dojo");
+        return;
+      }
+
+      const sections = navItems.map((item) => document.getElementById(item.id));
       const scrollPosition = window.scrollY + 120;
 
       sections.forEach((section) => {
@@ -27,10 +36,7 @@ export default function Navbar() {
         const top = section.offsetTop;
         const height = section.offsetHeight;
 
-        if (
-          scrollPosition >= top &&
-          scrollPosition < top + height
-        ) {
+        if (scrollPosition >= top && scrollPosition < top + height) {
           setActiveSection(section.id);
         }
       });
@@ -41,7 +47,23 @@ export default function Navbar() {
     handleScroll();
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [location.pathname]);
+
+  // Navigation handler
+  const handleNavigation = (id: string, href: string) => {
+    const section = document.getElementById(id);
+
+    if (location.pathname !== "/") {
+      window.location.href = href;
+      return;
+    }
+
+    section?.scrollIntoView({
+      behavior: "smooth",
+    });
+
+    setIsOpen(false);
+  };
 
   return (
     <header className="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-md border-b border-gray-100 z-50">
@@ -49,7 +71,9 @@ export default function Navbar() {
         {/* Logo */}
         <div className="flex items-center gap-2 z-10">
           <span className="text-xl font-black tracking-wider text-gray-950">
-            INKAI<span className="text-red-600">.</span>TEGAL
+            INKAI
+            <span className="text-red-600">.</span>
+            TEGAL
           </span>
         </div>
 
@@ -59,13 +83,11 @@ export default function Navbar() {
             const isActive = activeSection === item.id;
 
             return (
-              <a
+              <button
                 key={item.label}
-                href={item.href}
+                onClick={() => handleNavigation(item.id, item.href)}
                 className={`relative transition-colors duration-200 ${
-                  isActive
-                    ? "text-red-600"
-                    : "text-gray-600 hover:text-red-600"
+                  isActive ? "text-red-600" : "text-gray-600 hover:text-red-600"
                 }`}
               >
                 {item.label}
@@ -76,7 +98,7 @@ export default function Navbar() {
                     isActive ? "w-full" : "w-0"
                   }`}
                 ></span>
-              </a>
+              </button>
             );
           })}
         </nav>
@@ -104,18 +126,15 @@ export default function Navbar() {
             const isActive = activeSection === item.id;
 
             return (
-              <a
+              <button
                 key={item.label}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`transition-colors py-1 ${
-                  isActive
-                    ? "text-red-600"
-                    : "text-gray-700 hover:text-red-600"
+                onClick={() => handleNavigation(item.id, item.href)}
+                className={`transition-colors py-1 text-left ${
+                  isActive ? "text-red-600" : "text-gray-700 hover:text-red-600"
                 }`}
               >
                 {item.label}
-              </a>
+              </button>
             );
           })}
         </div>

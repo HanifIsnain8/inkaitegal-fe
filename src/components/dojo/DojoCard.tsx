@@ -1,27 +1,20 @@
 import { Link } from "react-router-dom";
-
-import {
-  MapPin,
-  CalendarDays,
-  ArrowRight,
-} from "lucide-react";
+import { MapPin, CalendarDays, ArrowRight } from "lucide-react";
 
 interface DojoCardProps {
-  id: number;
+  id: string;
   name: string;
   location: string;
-  members: number;
-  schedule: string;
-  time: string;
+  totalMembers: number | null;
+  trainingInfo?: string | null;
 }
 
 export default function DojoCard({
   id,
   name,
   location,
-  members,
-  schedule,
-  time,
+  totalMembers,
+  trainingInfo,
 }: DojoCardProps) {
   return (
     <Link
@@ -57,7 +50,7 @@ export default function DojoCard({
           </p>
 
           <p className="text-gray-800 font-semibold text-sm leading-relaxed">
-            {schedule}, {time} WIB
+            {trainingInfo || "-"}
           </p>
         </div>
       </div>
@@ -70,10 +63,8 @@ export default function DojoCard({
           </p>
 
           <h4 className="text-lg font-black text-gray-950 tracking-tight">
-            {members}{" "}
-            <span className="text-xs font-medium text-gray-500">
-              Karateka
-            </span>
+            {totalMembers !== null ? totalMembers : "-"}{" "}
+            <span className="text-xs font-medium text-gray-500">Karateka</span>
           </h4>
         </div>
 

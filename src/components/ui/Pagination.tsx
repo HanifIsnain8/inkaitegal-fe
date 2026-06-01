@@ -19,7 +19,7 @@ export default function Pagination({
           onPageChange(Math.max(currentPage - 1, 1))
         }
         disabled={currentPage === 1}
-        className="w-10 h-10 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition disabled:opacity-40 disabled:pointer-events-none"
+        className="w-10 h-10 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition disabled:opacity-40 disabled:pointer-events-none"
       >
         <ChevronLeft size={18} />
       </button>
@@ -34,7 +34,7 @@ export default function Pagination({
             onClick={() => onPageChange(page)}
             className={`w-10 h-10 rounded-xl text-sm font-bold transition ${
               currentPage === page
-                ? "bg-red-600 text-white shadow-lg shadow-red-600/20"
+                ? "bg-blue-600 text-white shadow-lg shadow-blue-600/20"
                 : "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100"
             }`}
           >
@@ -51,7 +51,7 @@ export default function Pagination({
           )
         }
         disabled={currentPage === totalPages}
-        className="w-10 h-10 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-red-600 hover:text-white hover:border-red-600 transition disabled:opacity-40 disabled:pointer-events-none"
+        className="w-10 h-10 rounded-xl border border-gray-200 bg-white flex items-center justify-center text-gray-600 hover:bg-blue-600 hover:text-white hover:border-blue-600 transition disabled:opacity-40 disabled:pointer-events-none"
       >
         <ChevronRight size={18} />
       </button>

@@ -1,37 +1,28 @@
 import { ArrowRight } from "lucide-react";
 import NewsCard from "../news/NewsCard";
+import { getAllNews } from "@/services/newsService";
+import type { News } from "@/types/news";
+import { useEffect, useState } from "react";
 
 export default function NewsSection() {
-  const articles = [
-    {
-      id: 1,
-      title: "Kejuaraan Karate Nasional 2026: INKAI Tegal Borong 5 Emas",
-      description:
-        "Para atlet INKAI Kota Tegal berhasil tampil gemilang dan membawa pulang total 12 medali dalam ajang Kejurnas tahun ini.",
-      date: "18 Mei 2026",
-      image: "https://images.unsplash.com/photo-1555597673-b21d5c935865",
-      author: "Inkai kota tegal",
-    },
-    {
-      id: 2,
-      title: "Ujian Kenaikan Tingkat (UKT) Sabuk Semester Ganjil",
-      description:
-        "Pelaksanaan UKT yang diikuti oleh ratusan karateka dari berbagai dojo se-Kota Tegal berjalan dengan khidmat dan tertib.",
-      date: "10 Mei 2026",
-      image: "https://images.unsplash.com/photo-1555597673-b21d5c935865",
-      author: "Inkai kota tegal",
-    },
-    {
-      id: 3,
-      title: "Latihan Bersama & Penyamaan Teknik Sabuk Hitam",
-      description:
-        "Guna menjaga kualitas teknik, jajaran pelatih dan penyandang sabuk hitam INKAI Tegal menggelar gashuku mini.",
-      date: "02 Mei 2026",
-      image: "https://images.unsplash.com/photo-1555597673-b21d5c935865",
-      author: "Inkai kota tegal",
-    },
-  ];
+  const [news, setNews] = useState<News[]>([]);
+  const [loading, setLoading] = useState(true);
 
+  useEffect(() => {
+    const fetchNews = async () => {
+      try {
+        const response = await getAllNews();
+
+        setNews(response.data);
+      } catch (error) {
+        console.error("Gagal mengambil berita:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNews();
+  }, []);
   return (
     <section className="py-24 bg-gray-50" id="berita">
       <div className="max-w-7xl mx-auto px-6">
@@ -58,15 +49,19 @@ export default function NewsSection() {
 
         {/* Cards */}
         <div className="grid md:grid-cols-3 gap-8">
-          {articles.map((item) => (
+          {news.map((item) => (
             <NewsCard
-              key={item.id}
-              id={item.id}
+              key={item.newsId}
+              newsId={item.newsId}
               title={item.title}
-              description={item.description}
-              date={item.date}
-              image={item.image}
-              author={item.author}
+              description={item.content}
+              date={new Date(item.createdAt).toLocaleDateString("id-ID", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+              })}
+              image={item.imageUrl}
+              author={item.author.name}
             />
           ))}
         </div>

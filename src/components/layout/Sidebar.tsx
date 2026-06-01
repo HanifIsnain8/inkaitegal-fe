@@ -56,7 +56,7 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
     },
     {
       name: "Berita",
-      path: "/pusat/berita",
+      path: "/dojo/berita",
       icon: Newspaper,
     },
   ];

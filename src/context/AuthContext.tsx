@@ -3,7 +3,7 @@ import { createContext, useContext, useState, type ReactNode } from "react"
 export type Role = "admin-pusat" | "admin-dojo"
 
 export interface User {
-  id: string
+  userId: string
   nama: string
   role: Role
   dojoId?: string

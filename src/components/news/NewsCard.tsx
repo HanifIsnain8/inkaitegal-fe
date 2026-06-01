@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { CalendarDays, User, ArrowRight } from "lucide-react";
 
 interface NewsCardProps {
-  id: number;
+  newsId: string;
   title: string;
   description: string;
   date: string;
@@ -11,7 +11,7 @@ interface NewsCardProps {
 }
 
 export default function NewsCard({
-  id,
+  newsId,
   title,
   description,
   date,
@@ -60,7 +60,7 @@ export default function NewsCard({
         {/* Button */}
         <div className="mt-auto pt-4 border-t border-gray-50">
           <Link
-            to={`/berita/${id}`}
+            to={`/berita/${newsId}`}
             className="inline-flex items-center text-sm font-bold text-red-600 hover:text-red-700 transition-colors gap-1 group/btn"
           >
             Lihat Detail

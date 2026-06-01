@@ -1,35 +1,30 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
-import DojoCard from "./DojoCard";
-
-const dojos = [
-  {
-    id: 1,
-    name: "Dojo GOR Tegal Selatan",
-    location: "Tegal Selatan",
-    members: 120,
-    schedule: "Senin, Rabu, Jumat",
-    time: "19:00 - 21:00",
-  },
-  {
-    id: 2,
-    name: "Dojo Adiwerna",
-    location: "Adiwerna",
-    members: 85,
-    schedule: "Selasa & Kamis",
-    time: "18:30 - 20:30",
-  },
-  {
-    id: 3,
-    name: "Dojo Sebayu",
-    location: "Jl. Sebayu No. 45",
-    members: 96,
-    schedule: "Senin, Kamis, Sabtu",
-    time: "19:00 - 21:00",
-  },
-];
+import DojoCard from "../dojo/DojoCard";
+import type { Dojo } from "@/types/dojo";
+import { useEffect, useState } from "react";
+import { getAllDojo } from "@/services/dojoService";
 
 export default function DojoSection() {
+  const [dojos, setDojos] = useState<Dojo[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchDojos = async () => {
+      try {
+        const response = await getAllDojo();
+
+        setDojos(response.data);
+      } catch (error) {
+        console.error("Gagal mengambil dojo:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDojos();
+  }, []);
+
   return (
     <section id="dojo" className="py-24 bg-gray-50">
       <div className="max-w-7xl mx-auto px-6">
@@ -43,19 +38,22 @@ export default function DojoSection() {
         </div>
 
         {/* Cards */}
-        <div className="grid md:grid-cols-3 gap-8">
-          {dojos.map((dojo) => (
-            <DojoCard
-              key={dojo.id}
-              id={dojo.id}
-              name={dojo.name}
-              location={dojo.location}
-              members={dojo.members}
-              schedule={dojo.schedule}
-              time={dojo.time}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center text-gray-500">Memuat dojo...</div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-8">
+            {dojos.map((dojo) => (
+              <DojoCard
+                key={dojo.dojoId}
+                id={dojo.dojoId}
+                name={dojo.dojoName}
+                location={dojo.location}
+                totalMembers={dojo.totalMembers}
+                trainingInfo={dojo.trainingInfo}
+              />
+            ))}
+          </div>
+        )}
 
         {/* Bottom Link */}
         <div className="flex justify-center mt-14">
