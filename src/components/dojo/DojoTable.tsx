@@ -64,13 +64,6 @@ export default function DojoTable({ dojos, loading }: Props) {
     },
 
     {
-      header: "No HP",
-      render: (dojo: Dojo) => (
-        <span className="text-sm text-gray-700">{dojo.numberPhone}</span>
-      ),
-    },
-
-    {
       header: "Anggota",
       render: (dojo: Dojo) => (
         <span className="text-sm text-gray-700">

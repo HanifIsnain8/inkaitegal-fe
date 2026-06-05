@@ -3,12 +3,10 @@ export interface News {
   title: string;
   content: string;
   imageUrl: string;
-
   author: {
     userId: string;
     name: string;
   };
-
   dojo: {
     dojoId: string;
     dojoName: string;

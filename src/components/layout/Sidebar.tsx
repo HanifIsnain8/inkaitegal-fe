@@ -8,7 +8,9 @@ import {
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
 
 interface SidebarProps {
   sidebarOpen: boolean;
@@ -19,6 +21,7 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const role = user?.role;
+  const [openDialog, setOpenDialog] = useState(false);
 
   const adminPusatMenus = [
     {
@@ -128,7 +131,7 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
       {/* Footer */}
       <div className="p-4 border-t border-slate-800">
         <button
-          onClick={handleLogout}
+          onClick={() => setOpenDialog(true)}
           className="
               flex items-center gap-3 px-4 py-3
               w-full rounded-xl
@@ -143,6 +146,16 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
           {sidebarOpen && <span className="text-sm font-medium">Keluar</span>}
         </button>
       </div>
+      <ConfirmDialog
+        open={openDialog}
+        title="Konfirmasi Keluar"
+        description="Apakah yakin ingin keluar dari aplikasi?"
+        confirmText="Keluar"
+        cancelText="Batal"
+        danger
+        onConfirm={handleLogout}
+        onCancel={() => setOpenDialog(false)}
+      />
     </aside>
   );
 }

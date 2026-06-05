@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { MapPin, Phone, Lock, User, Building2 } from "lucide-react";
 import { createDojo } from "@/services/dojoService";
 import { Input } from "../ui/Input";
+import { Button } from "../ui/Button";
 
 export default function DojoForm() {
   const navigate = useNavigate();
@@ -183,14 +184,17 @@ export default function DojoForm() {
       </div>
 
       {/* Submit */}
-      <div className="flex justify-end">
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-6 py-3 rounded-2xl font-semibold transition"
+      <div className="flex justify-end gap-3 mt-8">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => navigate("/pusat/dojo")}
         >
-          {loading ? "Menyimpan..." : "Simpan Dojo"}
-        </button>
+          Batal
+        </Button>
+        <Button type="submit" isLoading={loading}>
+          Tambah Dojo
+        </Button>
       </div>
     </form>
   );

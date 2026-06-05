@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { ImagePlus, FileText } from "lucide-react";
 import { createNews, updateNews } from "@/services/newsService";
 import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
 import { getRoutePrefix } from "@/lib/route";
 import { useAuth } from "@/context/AuthContext";
 
@@ -24,7 +25,7 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
   const [content, setContent] = useState(initialData?.content || "");
   const [image, setImage] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
-  
+
   const { user } = useAuth();
   const routePrefix = getRoutePrefix(user?.role);
 
@@ -146,11 +147,36 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
 
           <input
             type="file"
-            accept="image/*"
+            accept="image/png,image/jpeg,image/jpg"
             className="hidden"
-            onChange={(e) => setImage(e.target.files?.[0] || null)}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+
+              if (!file) return;
+
+              const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
+
+              if (!allowedTypes.includes(file.type)) {
+                alert("File harus berupa JPG, JPEG, atau PNG");
+                e.target.value = "";
+                return;
+              }
+
+              const maxSize = 1024 * 1024; // 1 MB
+
+              if (file.size > maxSize) {
+                alert("Ukuran gambar maksimal 1 MB");
+                e.target.value = "";
+                return;
+              }
+
+              setImage(file);
+            }}
           />
         </label>
+        <p className="mt-2 text-sm text-gray-500">
+          Format JPG, JPEG, atau PNG. Ukuran maksimal 1 MB.
+        </p>
 
         {/* File Name */}
         {image && <p className="mt-3 text-sm text-gray-600">{image.name}</p>}
@@ -158,18 +184,13 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
 
       {/* Actions */}
       <div className="flex justify-end gap-3 pt-4">
-
-        <button
-          type="submit"
-          disabled={loading}
-          className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white px-6 py-3 rounded-2xl font-semibold transition"
-        >
+        <Button type="submit" disabled={loading}>
           {loading
             ? "Menyimpan..."
             : type === "create"
               ? "Tambah Berita"
               : "Simpan Perubahan"}
-        </button>
+        </Button>
       </div>
     </form>
   );

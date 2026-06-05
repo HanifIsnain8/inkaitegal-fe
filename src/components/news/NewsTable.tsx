@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import Pagination from "@/components/ui/Pagination";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import Table from "@/components/ui/Table";
@@ -8,6 +8,7 @@ import type { News } from "@/types/news";
 import { deleteNews } from "@/services/newsService";
 import { getRoutePrefix } from "@/lib/route";
 import { useAuth } from "@/context/AuthContext";
+import { Button } from "../ui/Button";
 
 interface Props {
   news: News[];
@@ -17,6 +18,7 @@ interface Props {
 const ITEMS_PER_PAGE = 5;
 
 export default function NewsTable({ news, loading }: Props) {
+  const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedNews, setSelectedNews] = useState<News | null>(null);
@@ -138,20 +140,22 @@ export default function NewsTable({ news, loading }: Props) {
               render: (item: News) => (
                 <div className="flex items-center justify-center gap-2">
                   {/* Edit */}
-                  <Link
-                    to={`${routePrefix}/berita/edit/${item.newsId}`}
-                    className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-yellow-50 hover:text-yellow-600 hover:border-yellow-200 transition"
+                  <Button
+                    variant="edit"
+                    onClick={() =>
+                      navigate(`${routePrefix}/berita/edit/${item.newsId}`)
+                    }
                   >
-                    <Pencil size={16} />
-                  </Link>
+                    Edit
+                  </Button>
 
                   {/* Delete */}
-                  <button
+                  <Button
+                    variant="danger"
                     onClick={() => handleOpenDelete(item)}
-                    className="w-9 h-9 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition"
                   >
-                    <Trash2 size={16} />
-                  </button>
+                    Hapus
+                  </Button>
                 </div>
               ),
             },

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import DojoTable from "@/components/dojo/DojoTable";
 import { getAllDojo } from "@/services/dojoService";
 import type { Dojo } from "@/types/dojo";
+import { Button } from "@/components/ui/Button";
 
 export default function DojoPage() {
   const [dojos, setDojos] = useState<Dojo[]>([]);
@@ -35,13 +36,9 @@ export default function DojoPage() {
           <p className="text-gray-500 mt-1">Kelola data dojo.</p>
         </div>
 
-        <Link
-          to="/pusat/dojo/create"
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-semibold transition-colors"
-        >
-          <Plus size={18} />
-          Tambah Dojo
-        </Link>
+        <Button className="px-4 py-2">
+          <Link to="/pusat/dojo/create">Tambah Dojo</Link>
+        </Button>
       </div>
 
       {/* Table */}

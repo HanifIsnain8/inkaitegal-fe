@@ -5,6 +5,7 @@ import { getNewsByAuthorId } from "@/services/newsService";
 import type { News } from "@/types/news";
 import NewsTable from "@/components/news/NewsTable";
 import { useAuth } from "@/context/AuthContext";
+import { Button } from "@/components/ui/Button";
 
 export default function NewsPage() {
   const [news, setNews] = useState<News[]>([]);
@@ -37,13 +38,9 @@ export default function NewsPage() {
           <p className="text-gray-500 mt-1">Kelola berita website.</p>
         </div>
 
-        <Link
-          to="/pusat/berita/create"
-          className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-semibold transition-colors"
-        >
-          <Plus size={18} />
-          Tambah Berita
-        </Link>
+        <Button className="px-4 py-2">
+          <Link to="/pusat/berita/create">Tambah Berita</Link>
+        </Button>
       </div>
 
       <NewsTable news={news} loading={loading} />

@@ -17,32 +17,60 @@ export default function Table<T>({
   keyExtractor,
 }: TableProps<T>) {
   return (
-    <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+    <div className="w-full overflow-x-auto rounded-xl border border-gray-100 bg-white">
+      <table className="w-full min-w-full table-auto border-collapse text-left">
+        {/* Header Tabel */}
+        <thead className="bg-gray-50/75 border-b border-gray-100 backdrop-blur-sm">
           <tr>
-            {columns.map((col, i) => (
-              <th
-                key={i}
-                className="px-6 py-3 text-left text-xs font-bold text-gray-500 uppercase tracking-wider"
-              >
-                {col.header}
-              </th>
-            ))}
+            {columns.map((col, i) => {
+              
+              const isAction =
+                typeof col.header === "string" &&
+                ["action", "actions", "aksi", "opsi"].includes(
+                  col.header.toLowerCase(),
+                );
+
+              return (
+                <th
+                  key={i}
+                  className={`px-6 py-3.5 text-xs font-semibold tracking-wider text-gray-600 uppercase ${
+                    isAction ? "text-center" : "text-left"
+                  }`}
+                >
+                  {col.header}
+                </th>
+              );
+            })}
           </tr>
         </thead>
 
-        <tbody className="bg-white divide-y divide-gray-200">
+        {/* Body Tabel */}
+        <tbody className="divide-y divide-gray-100 bg-white">
           {data.map((row, rowIndex) => (
             <tr
               key={keyExtractor ? keyExtractor(row, rowIndex) : rowIndex}
-              className="hover:bg-gray-50 transition-colors"
+              className="group hover:bg-gray-50/60 transition-all duration-200"
             >
-              {columns.map((col, colIndex) => (
-                <td key={colIndex} className="px-6 py-4 whitespace-nowrap">
-                  {col.render(row, rowIndex)}
-                </td>
-              ))}
+              {columns.map((col, colIndex) => {
+                const isAction =
+                  typeof col.header === "string" &&
+                  ["action", "actions", "aksi", "opsi"].includes(
+                    col.header.toLowerCase(),
+                  );
+
+                return (
+                  <td
+                    key={colIndex}
+                    className={`px-6 py-4 align-middle text-sm text-gray-600 ${
+                      isAction ? "text-center" : "text-left"
+                    }`}
+                  >
+                    <div className="transition-transform duration-200 group-hover:translate-x-[1px] group-hover:text-gray-900">
+                      {col.render(row, rowIndex)}
+                    </div>
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
