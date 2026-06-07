@@ -4,6 +4,7 @@ import type {
   CreateKaratekaRequest,
   Karateka,
   UpdateKaratekaRequest,
+  Role,
 } from "@/types/karateka";
 
 export const createKarateka = async (data: CreateKaratekaRequest) => {
@@ -14,9 +15,18 @@ export const createKarateka = async (data: CreateKaratekaRequest) => {
 
 export const getKaratekaByDojoId = async (
   dojoId: string,
+  status?: "ACTIVE" | "INACTIVE",
+  role?: Role,
 ): Promise<GetAllKaratekaResponse> => {
   const response = await axiosInstance.get<GetAllKaratekaResponse>(
-    `/karateka?dojoId=${dojoId}`,
+    "/karateka",
+    {
+      params: {
+        dojoId,
+        status,
+        role,
+      },
+    },
   );
 
   return response.data;

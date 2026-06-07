@@ -38,6 +38,11 @@ export interface Karateka {
   };
 }
 
+export interface InstructorOption {
+  karatekaId: string;
+  name: string;
+}
+
 export interface GetAllKaratekaResponse {
   status: string;
   message: string;

@@ -30,11 +30,11 @@ export default function KaratekaPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black text-gray-950">Anggota</h1>
+          <h1 className="text-2xl font-bold">Anggota</h1>
 
-          <p className="text-gray-500 mt-1">Kelola anggota dojo.</p>
+          <p className="text-sm text-gray-500">Kelola anggota dojo.</p>
         </div>
 
         <Button className="px-4 py-2">

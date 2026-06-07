@@ -31,6 +31,10 @@ import KaratekaPage from "@/pages/admin-dojo/karateka/KaratekaPage";
 import CreateKaratekaPage from "@/pages/admin-dojo/karateka/CreateKaratekaPage";
 import DetailKaratekaPage from "@/pages/admin-dojo/karateka/DetailKaratekaPage";
 import EditKaratekaPage from "@/pages/admin-dojo/karateka/EditKaratekaPage";
+import TrainingPage from "@/pages/admin-dojo/training/TrainingPage";
+import CreateTrainingPage from "@/pages/admin-dojo/training/CreateTrainingPage";
+import DetailTrainingPage from "@/pages/admin-dojo/training/DetailTrainingPage";
+import EditTrainingPage from "@/pages/admin-dojo/training/EditTrainingPage";
 
 const router = createBrowserRouter([
   // Landing
@@ -175,6 +179,26 @@ const router = createBrowserRouter([
           {
             path: "/dojo/anggota/edit/:id",
             element: <EditKaratekaPage />,
+          },
+
+          {
+            path: "/dojo/jadwal",
+            element: <TrainingPage />,
+          },
+
+          {
+            path: "/dojo/jadwal/create",
+            element: <CreateTrainingPage />,
+          },
+
+          {
+            path: "/dojo/jadwal/:id",
+            element: <DetailTrainingPage />,
+          },
+
+          {
+            path: "/dojo/jadwal/edit/:id",
+            element: <EditTrainingPage />,
           },
         ],
       },
