@@ -4,8 +4,10 @@ import { Button } from "@/components/ui/Button";
 import TrainingTable from "@/components/training/TrainingTable";
 import { getTrainings } from "@/services/trainingService";
 import type { Training } from "@/types/training";
+import { useAuth } from "@/context/AuthContext";
 
 export default function TrainingPage() {
+  const { user } = useAuth();
   const [trainings, setTrainings] = useState<Training[]>([]);
   const [loading, setLoading] = useState(true);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
@@ -16,7 +18,7 @@ export default function TrainingPage() {
       setLoading(true);
 
       const response = await getTrainings(
-        undefined,
+        user?.dojoId!,
         String(month),
         String(year),
       );

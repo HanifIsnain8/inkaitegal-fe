@@ -1,55 +1,84 @@
 import { Link } from "react-router-dom";
 import { Building2, Users, UserCheck, Newspaper, Trophy } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { DashboardPusat } from "@/types/dashboard";
+import { getDashboardPusat } from "@/services/dashboardService";
+import type { News } from "@/types/news";
+import { getAllNews } from "@/services/newsService";
+import NewsCard from "@/components/news/NewsCard";
 
 export default function DashboardPusatPage() {
+  const [loading, setLoading] = useState(true);
+  const [dashboard, setDashboard] = useState<DashboardPusat | null>(null);
+  const [latestNews, setLatestNews] = useState<News[]>([]);
+
+  const fetchNews = async () => {
+    try {
+      const response = await getAllNews();
+
+      setLatestNews(response.data.slice(0, 3));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchDashboard = async () => {
+    try {
+      const response = await getDashboardPusat();
+
+      setDashboard(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboard();
+    fetchNews();
+  }, []);
+
   const stats = [
     {
       title: "Total Dojo",
-      value: 25,
+      value: dashboard?.totalDojo ?? 0,
       icon: Building2,
     },
     {
       title: "Total Anggota",
-      value: 870,
+      value: dashboard?.totalStudent ?? 0,
       icon: Users,
     },
     {
       title: "Total Pelatih",
-      value: 34,
+      value: dashboard?.totalInstructor ?? 0,
       icon: UserCheck,
     },
-    {
-      title: "Total Berita",
-      value: 56,
-      icon: Newspaper,
-    },
+    // {
+    //   title: "Total Murid",
+    //   value: dashboard?.totalStudent ?? 0,
+    //   icon: UserCheck,
+    // },
+    // {
+    //   title: "Active",
+    //   value: dashboard?.activeKarateka ?? 0,
+    //   icon: Newspaper,
+    // },
+    // {
+    //   title: "Non Active",
+    //   value: dashboard?.inactiveKarateka ?? 0,
+    //   icon: Newspaper,
+    // },
+    // {
+    //   title: "Total Berita",
+    //   value: dashboard?.totalNews ?? 0,
+    //   icon: Newspaper,
+    // },
     {
       title: "Total Prestasi",
-      value: 146,
+      value: dashboard?.totalAchievement ?? 0,
       icon: Trophy,
-    },
-  ];
-
-  const latestDojos = [
-    {
-      name: "Dojo Harkat",
-      location: "Tegal Barat",
-    },
-    {
-      name: "Dojo Slawi",
-      location: "Slawi",
-    },
-    {
-      name: "Dojo Adiwerna",
-      location: "Adiwerna",
-    },
-    {
-      name: "Dojo Brebes",
-      location: "Brebes",
-    },
-    {
-      name: "Dojo Margadana",
-      location: "Margadana",
     },
   ];
 
@@ -94,21 +123,6 @@ export default function DashboardPusatPage() {
     },
   ];
 
-  const latestNews = [
-    {
-      title: "Latihan Gabungan Inkai Kabupaten Tegal",
-      date: "2 hari lalu",
-    },
-    {
-      title: "Persiapan Kejurda Jawa Tengah",
-      date: "4 hari lalu",
-    },
-    {
-      title: "Ujian Kenaikan Sabuk Semester Genap",
-      date: "1 minggu lalu",
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -121,7 +135,7 @@ export default function DashboardPusatPage() {
       </div>
 
       {/* Statistik */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         {stats.map((item) => {
           const Icon = item.icon;
 
@@ -148,12 +162,12 @@ export default function DashboardPusatPage() {
         })}
       </div>
 
-      {/* Dojo Terbaru & Prestasi */}
+      {/* Ranking Dojo & Berita */}
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Dojo Terbaru */}
+        {/* Ranking Dojo */}
         <div className="bg-white rounded-2xl border border-gray-100 p-6">
           <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold">Dojo Terbaru</h2>
+            <h2 className="text-lg font-bold">Top Dojo</h2>
 
             <Link
               to="/pusat/dojo"
@@ -164,16 +178,24 @@ export default function DashboardPusatPage() {
           </div>
 
           <div className="space-y-4">
-            {latestDojos.map((dojo, index) => (
+            {topDojos.map((dojo, index) => (
               <div
-                key={index}
+                key={dojo.name}
                 className="flex items-center justify-between border-b border-gray-100 pb-3 last:border-0"
               >
-                <div>
-                  <p className="font-semibold text-gray-900">{dojo.name}</p>
+                <div className="flex items-center gap-3">
+                  <span className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-sm font-bold">
+                    {index + 1}
+                  </span>
 
-                  <p className="text-sm text-gray-500">{dojo.location}</p>
+                  <span className="font-semibold text-gray-900">
+                    {dojo.name}
+                  </span>
                 </div>
+
+                <span className="text-sm text-gray-500">
+                  {dojo.members} anggota
+                </span>
               </div>
             ))}
           </div>
@@ -201,62 +223,35 @@ export default function DashboardPusatPage() {
           </div>
         </div>
       </div>
+      {/* Latest News */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-lg font-bold">Berita Terbaru</h2>
 
-      {/* Ranking Dojo & Berita */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Ranking Dojo */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <h2 className="text-lg font-bold mb-5">Top Dojo</h2>
-
-          <div className="space-y-4">
-            {topDojos.map((dojo, index) => (
-              <div
-                key={dojo.name}
-                className="flex items-center justify-between border-b border-gray-100 pb-3 last:border-0"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-sm font-bold">
-                    {index + 1}
-                  </span>
-
-                  <span className="font-semibold text-gray-900">
-                    {dojo.name}
-                  </span>
-                </div>
-
-                <span className="text-sm text-gray-500">
-                  {dojo.members} anggota
-                </span>
-              </div>
-            ))}
-          </div>
+          <Link
+            to="/dojo/berita"
+            className="text-sm text-blue-600 font-semibold"
+          >
+            Lihat Semua
+          </Link>
         </div>
 
-        {/* Berita */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold">Berita Terbaru</h2>
-
-            <Link
-              to="/pusat/berita"
-              className="text-sm text-blue-600 font-semibold"
-            >
-              Lihat Semua
-            </Link>
-          </div>
-
-          <div className="space-y-4">
-            {latestNews.map((news, index) => (
-              <div
-                key={index}
-                className="border-b border-gray-100 pb-3 last:border-0"
-              >
-                <h3 className="font-semibold text-gray-900">{news.title}</h3>
-
-                <p className="text-sm text-gray-500 mt-1">{news.date}</p>
-              </div>
-            ))}
-          </div>
+        <div className="grid gap-6 md:grid-cols-3">
+          {latestNews.map((news) => (
+            <NewsCard
+              key={news.newsId}
+              newsId={news.newsId}
+              title={news.title}
+              description={news.content}
+              date={new Date(news.createdAt).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+              image={news.imageUrl}
+              author={news.author.name}
+            />
+          ))}
         </div>
       </div>
     </div>

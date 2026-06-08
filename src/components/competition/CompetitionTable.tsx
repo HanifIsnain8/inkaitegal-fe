@@ -13,6 +13,7 @@ interface Props {
   competitions: Competition[];
   onEdit: (competition: Competition) => void;
   onDelete: (competition: Competition) => void;
+  readOnly?: boolean;
 }
 
 const ITEMS_PER_PAGE = 5;
@@ -21,6 +22,7 @@ export default function CompetitionTable({
   competitions,
   onEdit,
   onDelete,
+  readOnly,
 }: Props) {
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = Math.ceil(competitions.length / ITEMS_PER_PAGE);
@@ -84,16 +86,18 @@ export default function CompetitionTable({
 
     {
       header: "Action",
-      render: (item: Competition) => (
-        <div className="flex items-center justify-center gap-2">
-          <Button variant="edit" onClick={() => onEdit(item)}>
-            Edit
-          </Button>
-          <Button variant="danger" onClick={() => onDelete(item)}>
-            Hapus
-          </Button>
-        </div>
-      ),
+      render: (item: Competition) =>
+        !readOnly && (
+          <div className="flex gap-2">
+            <Button variant="edit" onClick={() => onEdit(item)}>
+              Edit
+            </Button>
+
+            <Button variant="danger" onClick={() => onDelete(item)}>
+              Hapus
+            </Button>
+          </div>
+        ),
     },
   ];
 

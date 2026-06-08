@@ -1,132 +1,52 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, MapPin, Phone, Users, Newspaper, CalendarDays } from "lucide-react";
-import Table from "@/components/ui/Table";
-import Pagination from "@/components/ui/Pagination";
-import NewsCard from "@/components/news/NewsCard";
+import {
+  ArrowLeft,
+  MapPin,
+  Phone,
+  Users,
+  Newspaper,
+  CalendarDays,
+} from "lucide-react";
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
 import { getDojoById } from "@/services/dojoService";
 import { getNewsByDojoId } from "@/services/newsService";
+import type { Karateka } from "@/types/karateka";
+import { getKaratekaByDojoId } from "@/services/karatekaService";
+import KaratekaTable from "@/components/karateka/KaratekaTable";
+import NewsTable from "@/components/news/NewsTable";
+import type { Training } from "@/types/training";
+import { getTrainings } from "@/services/trainingService";
+import TrainingTable from "@/components/training/TrainingTable";
 
 export default function DetailDojoPage() {
   const { id } = useParams();
   const [dojo, setDojo] = useState<Dojo | null>(null);
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadingTrainings, setLoadingTrainings] = useState(false);
+  const [members, setMembers] = useState<Karateka[]>([]);
+  const [trainings, setTrainings] = useState<Training[]>([]);
+  const [activeTab, setActiveTab] = useState<"anggota" | "berita" | "latihan">(
+    "anggota",
+  );
 
-  // =========================
-  // Active Tab
-  // =========================
-  const [activeTab, setActiveTab] = useState<"anggota" | "berita">("anggota");
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [year, setYear] = useState(new Date().getFullYear());
 
-  // =========================
-  // Member Pagination
-  // =========================
-  const [memberPage, setMemberPage] = useState(1);
-
-  const MEMBERS_PER_PAGE = 10;
-
-  // =========================
-  // News Pagination
-  // =========================
-  const [newsPage, setNewsPage] = useState(1);
-
-  const NEWS_PER_PAGE = 4;
-
-  // =========================
-  // Dummy Members
-  // =========================
-  const dummyMembers = [
-    {
-      id: 1,
-      name: "Ahmad Fauzi",
-      belt: "Sabuk Hitam",
-      role: "Pelatih",
-    },
-
-    {
-      id: 2,
-      name: "Rina Putri",
-      belt: "Sabuk Coklat",
-      role: "Murid",
-    },
-
-    {
-      id: 3,
-      name: "Dimas Saputra",
-      belt: "Sabuk Hijau",
-      role: "Murid",
-    },
-
-    {
-      id: 4,
-      name: "Yoga Pratama",
-      belt: "Sabuk Hitam",
-      role: "Pelatih",
-    },
-
-    {
-      id: 5,
-      name: "Raka Aditya",
-      belt: "Sabuk Kuning",
-      role: "Murid",
-    },
-
-    {
-      id: 6,
-      name: "Naufal Ramadhan",
-      belt: "Sabuk Biru",
-      role: "Murid",
-    },
-
-    {
-      id: 7,
-      name: "Dewi Lestari",
-      belt: "Sabuk Hijau",
-      role: "Murid",
-    },
-  ];
-
-  // =========================
-  // Member Pagination Logic
-  // =========================
-  const totalMemberPages = Math.ceil(dummyMembers.length / MEMBERS_PER_PAGE);
-
-  const currentMembers = useMemo(() => {
-    const startIndex = (memberPage - 1) * MEMBERS_PER_PAGE;
-
-    const endIndex = startIndex + MEMBERS_PER_PAGE;
-
-    return dummyMembers.slice(startIndex, endIndex);
-  }, [memberPage]);
-
-  // =========================
-  // News Pagination Logic
-  // =========================
-  const totalNewsPages = Math.ceil(news.length / NEWS_PER_PAGE);
-
-  const currentNews = useMemo(() => {
-    const startIndex = (newsPage - 1) * NEWS_PER_PAGE;
-
-    const endIndex = startIndex + NEWS_PER_PAGE;
-
-    return news.slice(startIndex, endIndex);
-  }, [newsPage, news]);
-
-  // =========================
-  // Fetch Data
-  // =========================
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const dojoResponse = await getDojoById(id!);
+        const [dojoResponse, newsResponse, memberResponse] = await Promise.all([
+          getDojoById(id!),
+          getNewsByDojoId(id!),
+          getKaratekaByDojoId(id!),
+        ]);
 
         setDojo(dojoResponse);
-
-        const newsResponse = await getNewsByDojoId(id!);
-
         setNews(newsResponse.data);
+        setMembers(memberResponse.data);
       } catch (error) {
         console.error(error);
       } finally {
@@ -137,16 +57,30 @@ export default function DetailDojoPage() {
     fetchData();
   }, [id]);
 
-  // =========================
-  // Loading
-  // =========================
+  const fetchTrainings = async () => {
+    try {
+      setLoadingTrainings(true);
+
+      const response = await getTrainings(id, String(month), String(year));
+
+      setTrainings(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingTrainings(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!id) return;
+
+    fetchTrainings();
+  }, [id, month, year]);
+
   if (loading) {
     return <div className="p-10 text-center text-gray-500">Memuat dojo...</div>;
   }
 
-  // =========================
-  // Not Found
-  // =========================
   if (!dojo) {
     return (
       <div className="p-10 text-center text-gray-500">
@@ -156,7 +90,7 @@ export default function DetailDojoPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Back */}
       <Link
         to="/pusat/dojo"
@@ -199,7 +133,6 @@ export default function DetailDojoPage() {
 
                 {dojo.trainingInfo}
               </div>
-
             </div>
           </div>
 
@@ -257,122 +190,97 @@ export default function DetailDojoPage() {
         >
           Berita
         </button>
+
+        <button
+          onClick={() => setActiveTab("latihan")}
+          className={`px-5 h-11 rounded-2xl text-sm font-semibold transition ${
+            activeTab === "latihan"
+              ? "bg-blue-600 text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
+        >
+          Latihan
+        </button>
       </div>
 
-      {/* ========================= */}
-      {/* Member Section */}
-      {/* ========================= */}
       {activeTab === "anggota" && (
-        <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
+        <div className="space-y-4">
+          <div className="bg-white rounded-3xl border border-gray-100 p-6">
             <h2 className="text-xl font-black text-gray-950">Daftar Anggota</h2>
-          </div>
-
-          <Table
-            data={currentMembers}
-            columns={[
-              {
-                header: "No",
-                render: (_: any, index: number) =>
-                  (memberPage - 1) * MEMBERS_PER_PAGE + index + 1,
-              },
-
-              {
-                header: "Nama",
-                render: (item: any) => (
-                  <span className="font-semibold text-gray-900">
-                    {item.name}
-                  </span>
-                ),
-              },
-
-              {
-                header: "Sabuk",
-                render: (item: any) => (
-                  <span className="text-gray-700">{item.belt}</span>
-                ),
-              },
-
-              {
-                header: "Role",
-                render: (item: any) => (
-                  <span
-                    className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold ${
-                      item.role === "Pelatih"
-                        ? "bg-blue-100 text-blue-700"
-                        : "bg-green-100 text-green-700"
-                    }`}
-                  >
-                    {item.role}
-                  </span>
-                ),
-              },
-
-              {
-                header: "Action",
-                render: () => (
-                  <div className="flex items-center justify-center">
-                    <button className="inline-flex items-center justify-center px-4 h-9 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors">
-                      Detail
-                    </button>
-                  </div>
-                ),
-              },
-            ]}
-            keyExtractor={(item) => item.id.toString()}
-          />
-
-          {/* Member Pagination */}
-          <div className="p-6 border-t border-gray-100">
-            <Pagination
-              currentPage={memberPage}
-              totalPages={totalMemberPages}
-              onPageChange={setMemberPage}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* ========================= */}
-      {/* News Section */}
-      {/* ========================= */}
-      {activeTab === "berita" && (
-        <div className="bg-white rounded-3xl border border-gray-100 p-8">
-          <div className="mb-8">
-            <h2 className="text-2xl font-black text-gray-950">Berita Dojo</h2>
 
             <p className="text-sm text-gray-500 mt-1">
-              Informasi dan kegiatan terbaru dojo.
+              Seluruh anggota yang terdaftar pada dojo ini.
             </p>
           </div>
 
-          {/* News Grid */}
-          <div className="grid md:grid-cols-2 gap-6">
-            {currentNews.map((item) => (
-              <NewsCard
-                key={item.newsId}
-                newsId={item.newsId}
-                title={item.title}
-                description={item.content}
-                date={new Date(item.createdAt).toLocaleDateString("id-ID", {
-                  day: "2-digit",
-                  month: "long",
-                  year: "numeric",
-                })}
-                image={item.imageUrl}
-                author={item.author.name}
-              />
-            ))}
+          <KaratekaTable karateka={members} loading={loading} readOnly />
+        </div>
+      )}
+
+      {activeTab === "berita" && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-3xl border border-gray-100 p-6">
+            <h2 className="text-xl font-black text-gray-950">Daftar Berita</h2>
+
+            <p className="text-sm text-gray-500 mt-1">
+              Seluruh berita yang terdaftar pada dojo ini.
+            </p>
           </div>
 
-          {/* News Pagination */}
-          <div className="mt-8">
-            <Pagination
-              currentPage={newsPage}
-              totalPages={totalNewsPages}
-              onPageChange={setNewsPage}
-            />
+          <NewsTable news={news} loading={loading} />
+        </div>
+      )}
+
+      {activeTab === "latihan" && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-black text-gray-950">
+                Jadwal Latihan
+              </h1>
+
+              <p className="text-sm text-gray-500">
+                Kelola jadwal latihan dojo.
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <select
+                value={month}
+                onChange={(e) => setMonth(Number(e.target.value))}
+                className="h-10 px-3 border border-gray-300 rounded-lg"
+              >
+                <option value={1}>Januari</option>
+                <option value={2}>Februari</option>
+                <option value={3}>Maret</option>
+                <option value={4}>April</option>
+                <option value={5}>Mei</option>
+                <option value={6}>Juni</option>
+                <option value={7}>Juli</option>
+                <option value={8}>Agustus</option>
+                <option value={9}>September</option>
+                <option value={10}>Oktober</option>
+                <option value={11}>November</option>
+                <option value={12}>Desember</option>
+              </select>
+
+              <select
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+                className="h-10 px-3 border border-gray-300 rounded-lg"
+              >
+                {Array.from(
+                  { length: 5 },
+                  (_, i) => new Date().getFullYear() - 2 + i,
+                ).map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
+
+          <TrainingTable trainings={trainings} loading={loading} readOnly />
         </div>
       )}
     </div>

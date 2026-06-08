@@ -19,3 +19,27 @@ export interface UpdateAttendanceRequest {
     status: number;
   }[];
 }
+
+export interface KaratekaAttendance {
+  attendanceId: string;
+  status: number;
+  training: {
+    trainingId: string;
+    title: string;
+    trainingStart: string;
+    dojo: {
+      dojoId: string;
+      dojoName: string;
+    };
+    instructor: {
+      karatekaId: string;
+      name: string;
+    };
+  };
+}
+
+export interface GetKaratekaAttendanceResponse {
+  status: string;
+  message: string;
+  data: KaratekaAttendance[];
+}

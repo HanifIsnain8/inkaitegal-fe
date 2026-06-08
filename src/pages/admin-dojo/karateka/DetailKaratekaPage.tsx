@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
-import { ArrowLeft, User, Phone, Shield } from "lucide-react";
+import { ArrowLeft, User, Phone } from "lucide-react";
 import BeltBadge from "@/components/ui/BeltBadge";
 import Badge from "@/components/ui/Badge";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
 import CompetitionModal from "@/components/competition/CompetitionModal";
-import CompetitionTable from "@/components/competition/CompetitionTable";
 import {
+  getAttendancesByKaratekaId,
   getKaratekaById,
   updateKaratekaStatus,
 } from "@/services/karatekaService";
@@ -17,6 +17,11 @@ import {
 } from "@/services/competitionService";
 import type { Karateka } from "@/types/karateka";
 import type { Competition } from "@/types/competition";
+import type { KaratekaAttendance } from "@/types/attendance";
+import AttendanceTab from "@/components/karateka/AttendanceTab";
+import CompetitionTab from "@/components/competition/CompetitionTab";
+import InfoItem from "@/components/ui/InfoItem";
+import { calculateAge } from "@/utils/date";
 
 export default function DetailKaratekaPage() {
   const { id } = useParams();
@@ -24,6 +29,7 @@ export default function DetailKaratekaPage() {
   const [karateka, setKarateka] = useState<Karateka | null>(null);
   const [loading, setLoading] = useState(true);
   const [competitions, setCompetitions] = useState<Competition[]>([]);
+  const [attendances, setAttendances] = useState<KaratekaAttendance[]>([]);
   const [openCompetitionModal, setOpenCompetitionModal] = useState(false);
   const [selectedCompetition, setSelectedCompetition] =
     useState<Competition | null>(null);
@@ -32,6 +38,19 @@ export default function DetailKaratekaPage() {
   const [openDialog, setOpenDialog] = useState(false);
   const [openDeleteCompetitionDialog, setOpenDeleteCompetitionDialog] =
     useState(false);
+  const [activeTab, setActiveTab] = useState<"competition" | "attendance">(
+    "competition",
+  );
+
+  const [month, setMonth] = useState(new Date().getMonth() + 1);
+  const [year, setYear] = useState(new Date().getFullYear());
+  const totalTraining = attendances.length;
+  const hadir = attendances.filter((item) => item.status === 1).length;
+  const sakit = attendances.filter((item) => item.status === 2).length;
+  const izin = attendances.filter((item) => item.status === 3).length;
+  const alpha = attendances.filter((item) => item.status === 4).length;
+  const attendancePercentage =
+    totalTraining === 0 ? 0 : Math.round((hadir / totalTraining) * 100);
 
   const fetchKaratekaCompetitions = async () => {
     try {
@@ -64,19 +83,16 @@ export default function DetailKaratekaPage() {
 
   const handleEditCompetition = (competition: Competition) => {
     setSelectedCompetition(competition);
-
     setOpenCompetitionModal(true);
   };
 
   const handleDeleteCompetition = (competition: Competition) => {
     setSelectedDeleteCompetition(competition);
-
     setOpenDeleteCompetitionDialog(true);
   };
 
   const confirmDeleteCompetition = async () => {
     if (!selectedDeleteCompetition) return;
-
     try {
       await deleteCompetition(selectedDeleteCompetition.competitionId);
       await fetchKaratekaCompetitions();
@@ -88,11 +104,26 @@ export default function DetailKaratekaPage() {
     }
   };
 
+  const fetchAttendances = async () => {
+    try {
+      const response = await getAttendancesByKaratekaId(
+        id!,
+        String(month),
+        String(year),
+      );
+
+      setAttendances(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     const fetchKarateka = async () => {
       try {
         const response = await getKaratekaById(id!);
         setKarateka(response);
+        await fetchAttendances();
 
         await fetchKaratekaCompetitions();
       } catch (error) {
@@ -104,6 +135,12 @@ export default function DetailKaratekaPage() {
 
     fetchKarateka();
   }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+
+    fetchAttendances();
+  }, [month, year]);
 
   if (loading) {
     return (
@@ -142,12 +179,11 @@ export default function DetailKaratekaPage() {
         Kembali
       </Link>
 
-      {/* Header */}
-      <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
-            {/*  */}
-            <div className="flex-shrink-0 w-16 h-16 rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl font-bold">
+      <div className="grid md:grid-cols-3 gap-6">
+        {/* Dojo */}
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+          <div className="flex flex-col items-center text-center">
+            <div className="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl font-bold">
               {karateka.name
                 .split(" ")
                 .map((n) => n[0])
@@ -156,35 +192,59 @@ export default function DetailKaratekaPage() {
                 .substring(0, 2)}
             </div>
 
-            <div>
-              <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-                {karateka.name}
-              </h1>
+            <h1 className="text-2xl font-extrabold text-gray-900 mt-4">
+              {karateka.name}
+            </h1>
+
+            <div className="flex flex-wrap justify-center gap-2 mt-3">
+              <BeltBadge belt={karateka.belt} />
+
+              <Badge
+                variant={karateka.role === "INSTRUCTOR" ? "info" : "success"}
+              >
+                {karateka.role === "INSTRUCTOR" ? "Pelatih" : "Murid"}
+              </Badge>
+
+              <Badge
+                variant={karateka.status === "ACTIVE" ? "success" : "danger"}
+              >
+                {karateka.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
+              </Badge>
+            </div>
+
+            <div className="flex gap-2 mt-5">
+              <Button
+                variant="edit"
+                onClick={() =>
+                  navigate(`/dojo/anggota/edit/${karateka.karatekaId}`)
+                }
+              >
+                Edit
+              </Button>
+
+              <Button
+                variant={karateka.status === "ACTIVE" ? "danger" : "success"}
+                onClick={() => setOpenDialog(true)}
+              >
+                {karateka.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
+              </Button>
             </div>
           </div>
 
-          {/* Button Action */}
-          <div className="py-6 flex items-center gap-3 md:self-start">
-            <Button
-              variant="edit"
-              onClick={() =>
-                navigate(`/dojo/anggota/edit/${karateka.karatekaId}`)
-              }
-            >
-              Edit
-            </Button>
+          <div className="border-t border-gray-100 mt-6 pt-6 space-y-6">
+            <InfoItem label="Afiliasi Dojo" value={karateka.dojo.dojoName} />
 
-            <Button
-              variant={karateka.status === "ACTIVE" ? "danger" : "success"}
-              onClick={() => setOpenDialog(true)}
-            >
-              {karateka.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
-            </Button>
+            <InfoItem
+              label="Tanggal Bergabung"
+              value={new Date(karateka.joinedAt).toLocaleDateString("id-ID", {
+                day: "numeric",
+                month: "long",
+                year: "numeric",
+              })}
+            />
           </div>
         </div>
-      </div>
 
-      <div className="grid md:grid-cols-3 gap-6">
         <div className="md:col-span-2 space-y-6">
           {/* Information */}
           <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
@@ -198,19 +258,23 @@ export default function DetailKaratekaPage() {
                 value={karateka.gender === "MALE" ? "Laki-laki" : "Perempuan"}
               />
               <InfoItem
-                label="Tanggal Lahir / Umur"
-                value={`${new Date(karateka.birthDate).toLocaleDateString(
+                label="Tanggal Lahir"
+                value={new Date(karateka.birthDate).toLocaleDateString(
                   "id-ID",
                   {
                     day: "numeric",
                     month: "long",
                     year: "numeric",
                   },
-                )} (${calculateAge(karateka.birthDate)} Tahun)`}
+                )}
               />
-              <div className="sm:col-span-2">
-                <InfoItem label="Alamat" value={karateka.address} />
-              </div>
+
+              <InfoItem label="Alamat" value={karateka.address} />
+
+              <InfoItem
+                label="Umur"
+                value={`${calculateAge(karateka.birthDate)} Tahun`}
+              />
             </div>
           </div>
 
@@ -238,75 +302,118 @@ export default function DetailKaratekaPage() {
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Dojo */}
-        <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm h-full">
-            <div className="flex items-center gap-3 mb-6 text-gray-900">
-              <Shield size={28} className="text-gray-400" />
-              <h2 className="text-lg font-bold">Dojo & Registrasi</h2>
-            </div>
-            <div className="space-y-6">
-              <InfoItem label="Afiliasi Dojo" value={karateka.dojo.dojoName} />
-              <InfoItem
-                label="Tanggal Bergabung"
-                value={new Date(karateka.joinedAt).toLocaleDateString("id-ID", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
+      <div className="bg-white rounded-3xl border border-gray-100 p-2 shadow-sm">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setActiveTab("competition")}
+            className={`px-4 py-2 rounded-xl font-medium transition ${
+              activeTab === "competition"
+                ? "bg-blue-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            Prestasi
+          </button>
+
+          <button
+            onClick={() => setActiveTab("attendance")}
+            className={`px-4 py-2 rounded-xl font-medium transition ${
+              activeTab === "attendance"
+                ? "bg-blue-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            Riwayat Latihan
+          </button>
+        </div>
+      </div>
+
+      {activeTab === "competition" ? (
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+          <CompetitionTab
+            competitions={competitions}
+            onAdd={() => setOpenCompetitionModal(true)}
+            onEdit={handleEditCompetition}
+            onDelete={handleDeleteCompetition}
+          />
+        </div>
+      ) : (
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-bold">Riwayat Latihan</h2>
+
+            <div className="flex gap-2">
+              <select
+                value={month}
+                onChange={(e) => setMonth(Number(e.target.value))}
+                className="border border-gray-300 rounded-lg px-3 py-2"
+              >
+                {Array.from({ length: 12 }, (_, i) => (
+                  <option key={i + 1} value={i + 1}>
+                    {new Date(2026, i).toLocaleString("id-ID", {
+                      month: "long",
+                    })}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={year}
+                onChange={(e) => setYear(Number(e.target.value))}
+                className="border border-gray-300 rounded-lg px-3 py-2"
+              >
+                {Array.from({ length: 5 }, (_, i) => {
+                  const yearValue = new Date().getFullYear() - i;
+
+                  return (
+                    <option key={yearValue} value={yearValue}>
+                      {yearValue}
+                    </option>
+                  );
                 })}
-              />
-
-              <InfoItem
-                label="Sabuk"
-                value={<BeltBadge belt={karateka.belt} />}
-              />
-
-              <InfoItem
-                label="Role"
-                value={
-                  <Badge
-                    variant={
-                      karateka.role === "INSTRUCTOR" ? "info" : "success"
-                    }
-                  >
-                    {karateka.role === "INSTRUCTOR" ? "Pelatih" : "Murid"}
-                  </Badge>
-                }
-              />
-
-              <InfoItem
-                label="Status"
-                value={
-                  <Badge
-                    variant={
-                      karateka.status === "ACTIVE" ? "success" : "danger"
-                    }
-                  >
-                    {karateka.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
-                  </Badge>
-                }
-              />
+              </select>
             </div>
           </div>
+
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+            <div className="bg-green-50 border border-green-100 rounded-xl p-4">
+              <p className="text-sm text-gray-500">Kehadiran</p>
+
+              <p className="text-2xl font-bold text-green-600">
+                {attendancePercentage}%
+              </p>
+            </div>
+
+            <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
+              <p className="text-sm text-gray-500">Hadir</p>
+
+              <p className="text-2xl font-bold text-blue-600">{hadir}</p>
+            </div>
+
+            <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-4">
+              <p className="text-sm text-gray-500">Sakit</p>
+
+              <p className="text-2xl font-bold text-yellow-600">{sakit}</p>
+            </div>
+
+            <div className="bg-cyan-50 border border-cyan-100 rounded-xl p-4">
+              <p className="text-sm text-gray-500">Izin</p>
+
+              <p className="text-2xl font-bold text-cyan-600">{izin}</p>
+            </div>
+
+            <div className="bg-red-50 border border-red-100 rounded-xl p-4">
+              <p className="text-sm text-gray-500">Alpha</p>
+
+              <p className="text-2xl font-bold text-red-600">{alpha}</p>
+            </div>
+          </div>
+
+          <AttendanceTab attendances={attendances} />
         </div>
-      </div>
-
-      <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-lg font-bold">Riwayat Prestasi</h2>
-
-          <Button onClick={() => setOpenCompetitionModal(true)}>
-            Tambah Prestasi
-          </Button>
-        </div>
-
-        <CompetitionTable
-          competitions={competitions}
-          onEdit={handleEditCompetition}
-          onDelete={handleDeleteCompetition}
-        />
-      </div>
+      )}
 
       <CompetitionModal
         open={openCompetitionModal}
@@ -319,7 +426,7 @@ export default function DetailKaratekaPage() {
         }}
         onSuccess={fetchKaratekaCompetitions}
       />
-      
+
       <ConfirmDialog
         open={openDialog}
         title={
@@ -355,33 +462,4 @@ export default function DetailKaratekaPage() {
       />
     </div>
   );
-}
-
-function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="space-y-1">
-      <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">
-        {label}
-      </span>
-
-      <div className="font-semibold text-gray-800 break-words">{value}</div>
-    </div>
-  );
-}
-
-function calculateAge(birthDateString: string) {
-  const birthDate = new Date(birthDateString);
-  const today = new Date();
-
-  let age = today.getFullYear() - birthDate.getFullYear();
-  const monthDiff = today.getMonth() - birthDate.getMonth();
-
-  if (
-    monthDiff < 0 ||
-    (monthDiff === 0 && today.getDate() < birthDate.getDate())
-  ) {
-    age--;
-  }
-
-  return age;
 }

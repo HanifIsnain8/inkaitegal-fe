@@ -19,12 +19,15 @@ import DojoPage from "@/pages/admin-pusat/dojo/DojoPage";
 import CreateDojoPage from "@/pages/admin-pusat/dojo/CreateDojoPage";
 import DetailDojoPage from "@/pages/admin-pusat/dojo/DetailDojoPage";
 import NewsPagePusat from "@/pages/admin-pusat/news/NewsPage";
+import DetailNewsPagePusat from "@/pages/admin-pusat/news/DetailNewsPage";
 import CreateNewsPagePusat from "@/pages/admin-pusat/news/CreateNewsPage";
 import EditNewsPagePusat from "@/pages/admin-pusat/news/EditNewsPage";
+import DetailKaratekaPagePusat from "@/pages/admin-pusat/karateka/DetailKaratekaPage";
 
 // Admin Dojo
 import DashboardDojoPage from "@/pages/admin-dojo/DashboardPage";
 import NewsPageDojo from "@/pages/admin-dojo/news/NewsPage";
+import DetailNewsPageDojo from "@/pages/admin-dojo/news/DetailNewsPage";
 import CreateNewsPageDojo from "@/pages/admin-dojo/news/CreateNewsPage";
 import EditNewsPageDojo from "@/pages/admin-dojo/news/EditNewsPage";
 import KaratekaPage from "@/pages/admin-dojo/karateka/KaratekaPage";
@@ -35,6 +38,7 @@ import TrainingPage from "@/pages/admin-dojo/training/TrainingPage";
 import CreateTrainingPage from "@/pages/admin-dojo/training/CreateTrainingPage";
 import DetailTrainingPage from "@/pages/admin-dojo/training/DetailTrainingPage";
 import EditTrainingPage from "@/pages/admin-dojo/training/EditTrainingPage";
+import DetailTrainingPageReadOnly from "@/pages/admin-pusat/training/DetailTrainingPage";
 
 const router = createBrowserRouter([
   // Landing
@@ -110,10 +114,25 @@ const router = createBrowserRouter([
             element: <DetailDojoPage />,
           },
 
+          {
+            path: "/pusat/anggota/:id",
+            element: <DetailKaratekaPagePusat />,
+          },
+
+          {
+            path: "/pusat/jadwal/:id",
+            element: <DetailTrainingPageReadOnly />,
+          },
+
           // News
           {
             path: "/pusat/berita",
             element: <NewsPagePusat />,
+          },
+
+          {
+            path: "/pusat/berita/:id",
+            element: <DetailNewsPagePusat />,
           },
 
           {
@@ -149,6 +168,11 @@ const router = createBrowserRouter([
           {
             path: "/dojo/berita",
             element: <NewsPageDojo />,
+          },
+
+          {
+            path: "/dojo/berita/:id",
+            element: <DetailNewsPageDojo />,
           },
 
           {

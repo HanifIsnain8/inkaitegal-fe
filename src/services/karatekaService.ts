@@ -40,6 +40,22 @@ export const getKaratekaById = async (
   return response.data.data;
 };
 
+export const getAttendancesByKaratekaId = async (
+  karatekaId: string,
+  month?: string,
+  year?: string,
+) => {
+  const response = await axiosInstance.get(
+    `/karateka/${karatekaId}/attendances`,
+    {params: {
+      month,
+      year
+    }},
+  );
+
+  return response.data;
+};
+
 export const updateKarateka = async (
   karatekaId: string,
   data: UpdateKaratekaRequest,

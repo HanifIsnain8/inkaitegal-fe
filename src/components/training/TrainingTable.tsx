@@ -8,11 +8,12 @@ import type { Training } from "@/types/training";
 interface Props {
   trainings: Training[];
   loading: boolean;
+  readOnly?: boolean;
 }
 
 const ITEMS_PER_PAGE = 5;
 
-export default function TrainingTable({ trainings, loading }: Props) {
+export default function TrainingTable({ trainings, loading, readOnly }: Props) {
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -38,10 +39,6 @@ export default function TrainingTable({ trainings, loading }: Props) {
         <h3 className="font-semibold text-gray-700">
           Belum ada jadwal latihan
         </h3>
-
-        <p className="text-sm text-gray-500 mt-2">
-          Tambahkan jadwal latihan untuk dojo ini.
-        </p>
       </div>
     );
   }
@@ -97,15 +94,25 @@ export default function TrainingTable({ trainings, loading }: Props) {
       header: "Action",
       render: (item: Training) => (
         <div className="flex gap-2 justify-center">
-          <Button onClick={() => navigate(`/dojo/jadwal/${item.trainingId}`)}>
+          <Button
+            onClick={() =>
+              navigate(
+                readOnly
+                  ? `/pusat/jadwal/${item.trainingId}`
+                  : `/dojo/jadwal/${item.trainingId}`,
+              )
+            }
+          >
             Detail
           </Button>
-          <Button
-            variant="edit"
-            onClick={() => navigate(`/dojo/jadwal/edit/${item.trainingId}`)}
-          >
-            Edit
-          </Button>
+          {!readOnly && (
+            <Button
+              variant="edit"
+              onClick={() => navigate(`/dojo/jadwal/edit/${item.trainingId}`)}
+            >
+              Edit
+            </Button>
+          )}
         </div>
       ),
     },

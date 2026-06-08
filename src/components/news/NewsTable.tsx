@@ -65,8 +65,10 @@ export default function NewsTable({ news, loading }: Props) {
 
   if (news.length === 0) {
     return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-500">
-        Belum ada berita.
+      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+        <h3 className="font-semibold text-gray-700">
+          Belum ada berita
+        </h3>
       </div>
     );
   }
@@ -139,6 +141,14 @@ export default function NewsTable({ news, loading }: Props) {
               header: "Action",
               render: (item: News) => (
                 <div className="flex items-center justify-center gap-2">
+                  <Button
+                    onClick={() =>
+                      navigate(`${routePrefix}/berita/${item.newsId}`)
+                    }
+                  >
+                    Detail
+                  </Button>
+
                   {/* Edit */}
                   <Button
                     variant="edit"

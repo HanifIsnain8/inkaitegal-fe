@@ -10,17 +10,28 @@ import { getRoleLabel, getStatusLabel } from "@/utils/karateka";
 import GenderBadge from "@/components/ui/GenderBadge";
 import { updateKaratekaStatus } from "@/services/karatekaService";
 import type { Karateka } from "@/types/karateka";
+import { getRoutePrefix } from "@/lib/route";
+import { useAuth } from "@/context/AuthContext";
 
 interface Props {
   karateka: Karateka[];
   loading: boolean;
-  onRefresh: () => Promise<void>;
+  onRefresh?: () => Promise<void>;
+  readOnly?: boolean;
 }
 
 const ITEMS_PER_PAGE = 5;
 
-export default function KaratekaTable({ karateka, loading, onRefresh }: Props) {
+export default function KaratekaTable({
+  karateka,
+  loading,
+  onRefresh,
+  readOnly,
+}: Props) {
   const navigate = useNavigate();
+
+  const { user } = useAuth();
+  const routePrefix = getRoutePrefix(user?.role);
   const [currentPage, setCurrentPage] = useState(1);
   const totalPages = Math.ceil(karateka.length / ITEMS_PER_PAGE);
   const currentData = useMemo(() => {
@@ -51,7 +62,7 @@ export default function KaratekaTable({ karateka, loading, onRefresh }: Props) {
         selectedKarateka.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
       );
 
-      await onRefresh();
+      await onRefresh?.();
 
       setOpenDialog(false);
       setSelectedKarateka(null);
@@ -64,6 +75,16 @@ export default function KaratekaTable({ karateka, loading, onRefresh }: Props) {
     setSelectedKarateka(item);
     setOpenDialog(true);
   };
+
+  if (karateka.length === 0) {
+    return (
+      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
+        <h3 className="font-semibold text-gray-700">
+          Belum ada anggota
+        </h3>
+      </div>
+    );
+  }
 
   const columns = [
     {
@@ -111,23 +132,33 @@ export default function KaratekaTable({ karateka, loading, onRefresh }: Props) {
       header: "Action",
       render: (item: Karateka) => (
         <div className="flex items-center justify-center gap-2">
-          <Button onClick={() => navigate(`/dojo/anggota/${item.karatekaId}`)}>
+          <Button
+            onClick={() =>
+              navigate(`${routePrefix}/anggota/${item.karatekaId}`)
+            }
+          >
             Detail
           </Button>
 
-          <Button
-            variant="edit"
-            onClick={() => navigate(`/dojo/anggota/edit/${item.karatekaId}`)}
-          >
-            Edit
-          </Button>
+          {!readOnly && (
+            <>
+              <Button
+                variant="edit"
+                onClick={() =>
+                  navigate(`/dojo/anggota/edit/${item.karatekaId}`)
+                }
+              >
+                Edit
+              </Button>
 
-          <Button
-            variant={item.status === "ACTIVE" ? "danger" : "success"}
-            onClick={() => handleOpenStatusDialog(item)}
-          >
-            {item.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
-          </Button>
+              <Button
+                variant={item.status === "ACTIVE" ? "danger" : "success"}
+                onClick={() => handleOpenStatusDialog(item)}
+              >
+                {item.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"}
+              </Button>
+            </>
+          )}
         </div>
       ),
     },
@@ -148,29 +179,32 @@ export default function KaratekaTable({ karateka, loading, onRefresh }: Props) {
           onPageChange={setCurrentPage}
         />
       </div>
-      <ConfirmDialog
-        open={openDialog}
-        title={
-          selectedKarateka?.status === "ACTIVE"
-            ? "Nonaktifkan Anggota"
-            : "Aktifkan Anggota"
-        }
-        description={
-          selectedKarateka?.status === "ACTIVE"
-            ? `Apakah yakin ingin menonaktifkan ${selectedKarateka?.name}?`
-            : `Apakah yakin ingin mengaktifkan ${selectedKarateka?.name}?`
-        }
-        confirmText={
-          selectedKarateka?.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"
-        }
-        cancelText="Batal"
-        danger={selectedKarateka?.status === "ACTIVE"}
-        onConfirm={handleToggleStatus}
-        onCancel={() => {
-          setOpenDialog(false);
-          setSelectedKarateka(null);
-        }}
-      />
+
+      {!readOnly && (
+        <ConfirmDialog
+          open={openDialog}
+          title={
+            selectedKarateka?.status === "ACTIVE"
+              ? "Nonaktifkan Anggota"
+              : "Aktifkan Anggota"
+          }
+          description={
+            selectedKarateka?.status === "ACTIVE"
+              ? `Apakah yakin ingin menonaktifkan ${selectedKarateka?.name}?`
+              : `Apakah yakin ingin mengaktifkan ${selectedKarateka?.name}?`
+          }
+          confirmText={
+            selectedKarateka?.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"
+          }
+          cancelText="Batal"
+          danger={selectedKarateka?.status === "ACTIVE"}
+          onConfirm={handleToggleStatus}
+          onCancel={() => {
+            setOpenDialog(false);
+            setSelectedKarateka(null);
+          }}
+        />
+      )}
     </div>
   );
 }

@@ -1,28 +1,64 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Users, UserCheck, Newspaper, Trophy, Plus } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Users, UserCheck, Newspaper, Trophy } from "lucide-react";
+import { getDashboardDojo } from "@/services/dashboardService";
+import type { DashboardDojo } from "@/types/dashboard";
 
 export default function DashboardDojoPage() {
+  const [loading, setLoading] = useState(true);
+  const [dashboard, setDashboard] = useState<DashboardDojo | null>(null);
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const response = await getDashboardDojo();
+
+        setDashboard(response.data);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
   const stats = [
     {
       title: "Total Anggota",
-      value: 87,
+      value: dashboard?.totalStudent ?? 0,
       icon: Users,
     },
     {
       title: "Total Pelatih",
-      value: 4,
+      value: dashboard?.totalInstructor ?? 0,
       icon: UserCheck,
+    },
+    // {
+    //   title: "Total Murid",
+    //   value: dashboard?.totalStudent ?? 0,
+    //   icon: UserCheck,
+    // },
+    // {
+    //   title: "Active",
+    //   value: dashboard?.activeKarateka ?? 0,
+    //   icon: Newspaper,
+    // },
+    // {
+    //   title: "Non Active",
+    //   value: dashboard?.inactiveKarateka ?? 0,
+    //   icon: Newspaper,
+    // },
+    {
+      title: "Total Prestasi",
+      value: dashboard?.totalAchievement ?? 0,
+      icon: Trophy,
     },
     {
       title: "Total Berita",
-      value: 12,
+      value: dashboard?.totalNews ?? 0,
       icon: Newspaper,
-    },
-    {
-      title: "Total Prestasi",
-      value: 28,
-      icon: Trophy,
     },
   ];
 
@@ -81,6 +117,14 @@ export default function DashboardDojoPage() {
       date: "1 minggu lalu",
     },
   ];
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
+        Memuat dashboard...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
