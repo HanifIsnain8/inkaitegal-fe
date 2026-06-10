@@ -51,6 +51,7 @@ export default function DojoTable({ dojos, loading }: Props) {
 
     {
       header: "Nama Dojo",
+      align: "left" as const,
       render: (dojo: Dojo) => (
         <span className="font-semibold text-gray-950">{dojo.dojoName}</span>
       ),
@@ -58,6 +59,7 @@ export default function DojoTable({ dojos, loading }: Props) {
 
     {
       header: "Lokasi",
+      align: "left" as const,
       render: (dojo: Dojo) => (
         <span className="text-sm text-gray-700">{dojo.location}</span>
       ),

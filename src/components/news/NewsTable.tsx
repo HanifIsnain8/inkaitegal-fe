@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { Pencil, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Pagination from "@/components/ui/Pagination";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -66,9 +65,7 @@ export default function NewsTable({ news, loading }: Props) {
   if (news.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">
-          Belum ada berita
-        </h3>
+        <h3 className="font-semibold text-gray-700">Belum ada berita</h3>
       </div>
     );
   }
@@ -101,6 +98,7 @@ export default function NewsTable({ news, loading }: Props) {
 
             {
               header: "Judul",
+              align: "left" as const,
               render: (item: News) => (
                 <div className="max-w-[240px]">
                   <h3 className="font-semibold text-gray-950 line-clamp-2">
@@ -112,6 +110,7 @@ export default function NewsTable({ news, loading }: Props) {
 
             {
               header: "Content",
+              align: "left" as const,
               render: (item: News) => (
                 <p className="text-sm text-gray-600 line-clamp-2 max-w-[320px]">
                   {item.content}

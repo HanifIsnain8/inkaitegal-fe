@@ -20,7 +20,7 @@ export default function EditNewsPage() {
       } catch (error) {
         console.error("Gagal mengambil berita:", error);
 
-        navigate("/pusat/news");
+        navigate("/pusat/berita");
       } finally {
         setLoading(false);
       }
@@ -38,7 +38,7 @@ export default function EditNewsPage() {
   if (!news) return null;
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Back */}
       <Link
         to="/pusat/berita"

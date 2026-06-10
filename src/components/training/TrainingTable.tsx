@@ -52,11 +52,13 @@ export default function TrainingTable({ trainings, loading, readOnly }: Props) {
 
     {
       header: "Judul",
+      align: "left" as const,
       render: (item: Training) => item.title,
     },
 
     {
       header: "Pelatih",
+      align: "left" as const,
       render: (item: Training) => item.instructor.name,
     },
 

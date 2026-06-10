@@ -101,6 +101,7 @@ export default function DetailTrainingPage() {
 
     {
       header: "Nama",
+      align: "left" as const,
       render: (item: Attendance) => item.karateka.name,
     },
 

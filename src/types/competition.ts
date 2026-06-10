@@ -20,7 +20,14 @@ export interface Competition {
   category: CompetitionCategory;
   achievement: CompetitionAchievement;
   competitionDate: string;
-  karatekaId: string;
+  karateka: {
+    karatekaId: string;
+    name: string;
+  };
+  dojo: {
+    dojoId: string;
+    dojoName: string;
+  };
 }
 
 export interface GetCompetitionResponse {

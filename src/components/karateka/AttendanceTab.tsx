@@ -24,6 +24,7 @@ export default function AttendanceTab({ attendances }: Props) {
 
     {
       header: "Latihan",
+      align: "left" as const,
       render: (item: KaratekaAttendance) => item.training.title,
     },
 

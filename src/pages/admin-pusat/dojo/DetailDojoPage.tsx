@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -19,34 +19,37 @@ import NewsTable from "@/components/news/NewsTable";
 import type { Training } from "@/types/training";
 import { getTrainings } from "@/services/trainingService";
 import TrainingTable from "@/components/training/TrainingTable";
+import type { AttendanceRecap } from "@/types/attendance";
+import { getAttendanceRecap } from "@/services/attendanceService";
+import AttendanceRecapTable from "@/components/recap/RecapTable";
 
 export default function DetailDojoPage() {
   const { id } = useParams();
   const [dojo, setDojo] = useState<Dojo | null>(null);
-  const [news, setNews] = useState<News[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadingTrainings, setLoadingTrainings] = useState(false);
   const [members, setMembers] = useState<Karateka[]>([]);
+  const [news, setNews] = useState<News[]>([]);
   const [trainings, setTrainings] = useState<Training[]>([]);
-  const [activeTab, setActiveTab] = useState<"anggota" | "berita" | "latihan">(
-    "anggota",
-  );
+  const [recaps, setRecaps] = useState<AttendanceRecap[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadingMembers, setLoadingMembers] = useState(false);
+  const [loadingNews, setLoadingNews] = useState(false);
+  const [loadingTrainings, setLoadingTrainings] = useState(false);
+  const [loadingRecap, setLoadingRecap] = useState(false);
+  const [activeTab, setActiveTab] = useState<
+    "anggota" | "berita" | "latihan" | "rekap"
+  >("anggota");
+  const [trainingMonth, setTrainingMonth] = useState(new Date().getMonth() + 1);
+  const [trainingYear, setTrainingYear] = useState(new Date().getFullYear());
 
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [recapMonth, setRecapMonth] = useState(new Date().getMonth() + 1);
+  const [recapYear, setRecapYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [dojoResponse, newsResponse, memberResponse] = await Promise.all([
-          getDojoById(id!),
-          getNewsByDojoId(id!),
-          getKaratekaByDojoId(id!),
-        ]);
+        const [dojoResponse] = await Promise.all([getDojoById(id!)]);
 
         setDojo(dojoResponse);
-        setNews(newsResponse.data);
-        setMembers(memberResponse.data);
       } catch (error) {
         console.error(error);
       } finally {
@@ -57,11 +60,39 @@ export default function DetailDojoPage() {
     fetchData();
   }, [id]);
 
+  const fetchMembers = async () => {
+    try {
+      setLoadingMembers(true);
+
+      const response = await getKaratekaByDojoId(id!);
+
+      setMembers(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingMembers(false);
+    }
+  };
+
+  const fetchNews = async () => {
+    try {
+      setLoadingNews(true);
+
+      const response = await getNewsByDojoId(id!);
+
+      setNews(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingNews(false);
+    }
+  };
+
   const fetchTrainings = async () => {
     try {
       setLoadingTrainings(true);
 
-      const response = await getTrainings(id, String(month), String(year));
+      const response = await getTrainings(id, String(trainingMonth), String(trainingYear));
 
       setTrainings(response.data);
     } catch (error) {
@@ -71,11 +102,47 @@ export default function DetailDojoPage() {
     }
   };
 
+  const fetchRecaps = async () => {
+    try {
+      setLoadingRecap(true);
+
+      const response = await getAttendanceRecap(id!, recapMonth, recapYear);
+
+      setRecaps(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingRecap(false);
+    }
+  };
+
   useEffect(() => {
-    if (!id) return;
+    if (activeTab !== "anggota") return;
+
+    if (members.length > 0) return;
+
+    fetchMembers();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== "berita") return;
+
+    if (news.length > 0) return;
+
+    fetchNews();
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (!id || activeTab !== "latihan") return;
 
     fetchTrainings();
-  }, [id, month, year]);
+  }, [id, activeTab, trainingMonth, trainingYear]);
+
+  useEffect(() => {
+    if (activeTab !== "rekap") return;
+
+    fetchRecaps();
+  }, [activeTab, recapMonth, recapYear]);
 
   if (loading) {
     return <div className="p-10 text-center text-gray-500">Memuat dojo...</div>;
@@ -201,33 +268,52 @@ export default function DetailDojoPage() {
         >
           Latihan
         </button>
+
+        <button
+          onClick={() => setActiveTab("rekap")}
+          className={`px-5 h-11 rounded-2xl text-sm font-semibold transition ${
+            activeTab === "rekap"
+              ? "bg-blue-600 text-white"
+              : "text-gray-600 hover:bg-gray-100"
+          }`}
+        >
+          Rekap
+        </button>
       </div>
 
       {activeTab === "anggota" && (
         <div className="space-y-4">
-          <div className="bg-white rounded-3xl border border-gray-100 p-6">
-            <h2 className="text-xl font-black text-gray-950">Daftar Anggota</h2>
+          <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-black text-gray-950">
+                Daftar Anggota
+              </h2>
 
-            <p className="text-sm text-gray-500 mt-1">
-              Seluruh anggota yang terdaftar pada dojo ini.
-            </p>
+              <p className="text-sm text-gray-500 mt-1">
+                Seluruh anggota yang terdaftar pada dojo ini.
+              </p>
+            </div>
           </div>
 
-          <KaratekaTable karateka={members} loading={loading} readOnly />
+          <KaratekaTable karateka={members} loading={loadingMembers} readOnly />
         </div>
       )}
 
       {activeTab === "berita" && (
         <div className="space-y-4">
-          <div className="bg-white rounded-3xl border border-gray-100 p-6">
-            <h2 className="text-xl font-black text-gray-950">Daftar Berita</h2>
+          <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-black text-gray-950">
+                Daftar Berita
+              </h2>
 
-            <p className="text-sm text-gray-500 mt-1">
-              Seluruh berita yang terdaftar pada dojo ini.
-            </p>
+              <p className="text-sm text-gray-500 mt-1">
+                Seluruh berita yang terdaftar pada dojo ini.
+              </p>
+            </div>
           </div>
 
-          <NewsTable news={news} loading={loading} />
+          <NewsTable news={news} loading={loadingNews} />
         </div>
       )}
 
@@ -245,8 +331,8 @@ export default function DetailDojoPage() {
             </div>
             <div className="flex items-center gap-3">
               <select
-                value={month}
-                onChange={(e) => setMonth(Number(e.target.value))}
+                value={trainingMonth}
+                onChange={(e) => setTrainingMonth(Number(e.target.value))}
                 className="h-10 px-3 border border-gray-300 rounded-lg"
               >
                 <option value={1}>Januari</option>
@@ -264,8 +350,8 @@ export default function DetailDojoPage() {
               </select>
 
               <select
-                value={year}
-                onChange={(e) => setYear(Number(e.target.value))}
+                value={trainingYear}
+                onChange={(e) => setTrainingYear(Number(e.target.value))}
                 className="h-10 px-3 border border-gray-300 rounded-lg"
               >
                 {Array.from(
@@ -280,7 +366,65 @@ export default function DetailDojoPage() {
             </div>
           </div>
 
-          <TrainingTable trainings={trainings} loading={loading} readOnly />
+          <TrainingTable
+            trainings={trainings}
+            loading={loadingTrainings}
+            readOnly
+          />
+        </div>
+      )}
+
+      {activeTab === "rekap" && (
+        <div className="space-y-4">
+          <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+              <h2 className="text-xl font-black text-gray-950">
+                Rekap Kehadiran
+              </h2>
+
+              <p className="text-sm text-gray-500 mt-1">
+                Rekap kehadiran anggota dojo.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <select
+                value={recapMonth}
+                onChange={(e) => setRecapMonth(Number(e.target.value))}
+                className="h-10 px-3 border border-gray-300 rounded-lg"
+              >
+                <option value={1}>Januari</option>
+                <option value={2}>Februari</option>
+                <option value={3}>Maret</option>
+                <option value={4}>April</option>
+                <option value={5}>Mei</option>
+                <option value={6}>Juni</option>
+                <option value={7}>Juli</option>
+                <option value={8}>Agustus</option>
+                <option value={9}>September</option>
+                <option value={10}>Oktober</option>
+                <option value={11}>November</option>
+                <option value={12}>Desember</option>
+              </select>
+
+              <select
+                value={recapYear}
+                onChange={(e) => setRecapYear(Number(e.target.value))}
+                className="h-10 px-3 border border-gray-300 rounded-lg"
+              >
+                {Array.from(
+                  { length: 5 },
+                  (_, i) => new Date().getFullYear() - 2 + i,
+                ).map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <AttendanceRecapTable recaps={recaps} loading={loadingRecap} />
         </div>
       )}
     </div>

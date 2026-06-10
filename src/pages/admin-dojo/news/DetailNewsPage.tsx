@@ -1,79 +1,69 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarDays, User } from "lucide-react";
 import { getNewsById } from "@/services/newsService";
 import type { News } from "@/types/news";
 
 export default function DetailNewsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [news, setNews] = useState<News | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!id) {
+      navigate("/dojo/berita");
+      return;
+    }
+
     const fetchNews = async () => {
       try {
-        const response = await getNewsById(id!);
-
+        const response = await getNewsById(id);
         setNews(response || null);
       } catch (error) {
         console.error("Gagal mengambil detail berita:", error);
+        navigate("/dojo/berita");
       } finally {
         setLoading(false);
       }
     };
 
     fetchNews();
-  }, [id]);
+  }, [id, navigate]);
 
-  // Loading
   if (loading) {
     return (
-      <section className="min-h-screen py-24 bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-500">Memuat berita...</p>
-      </section>
+      <div className="text-center py-20 text-gray-500">Memuat berita...</div>
     );
   }
 
-  // Not Found
-  if (!news) {
-    return (
-      <section className="min-h-screen py-24 bg-gray-50 flex items-center justify-center">
-        <p className="text-gray-500">Berita tidak ditemukan.</p>
-      </section>
-    );
-  }
+  if (!news) return null;
 
   return (
-    <section className="py-24 bg-gray-50 min-h-screen">
-      <div className="max-w-4xl mx-auto px-6">
-        {/* Back Button */}
-        <Link
-          to="/dojo/berita"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700 mb-8 group"
-        >
-          <ArrowLeft
-            size={16}
-            className="group-hover:-translate-x-1 transition-transform"
-          />
-          Kembali
-        </Link>
+    <div className="max-w-6xl mx-auto space-y-6">
+      <Link
+        to="/dojo/berita"
+        className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
+      >
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
+        Kembali
+      </Link>
 
-        {/* Thumbnail */}
-        <div className="overflow-hidden rounded-3xl mb-10 shadow-lg">
-          <img
-            src={news.imageUrl}
-            alt={news.title}
-            loading="lazy"
-            className="w-full h-[400px] object-cover"
-          />
-        </div>
+      {/* Header */}
+      <div>
+        {/* Title */}
+        <h1 className="text-3xl md:text-4xl font-black text-gray-950 leading-tight">
+          {news.title}
+        </h1>
 
-        {/* Meta */}
-        <div className="flex flex-wrap items-center gap-4 text-sm text-gray-500 mb-5">
+        {/* Meta Info */}
+        <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500 mt-3">
           {/* Date */}
           <div className="flex items-center gap-1.5">
-            <CalendarDays size={16} />
-
+            <CalendarDays size={14} />
             <span>
               {new Date(news.createdAt)
                 .toLocaleDateString("id-ID", {
@@ -93,33 +83,35 @@ export default function DetailNewsPage() {
 
           {/* Author */}
           <div className="flex items-center gap-1.5">
-            <User size={16} />
-
+            <User size={14} />
             <span>{news.author.name}</span>
           </div>
 
-          {/* Dojo */}
           {news.dojo && (
             <>
               <span>•</span>
-
-              <span className="font-medium text-red-600">
+              <span className="font-semibold text-blue-600">
                 {news.dojo.dojoName}
               </span>
             </>
           )}
         </div>
+      </div>
 
-        {/* Title */}
-        <h1 className="text-4xl md:text-5xl font-black text-gray-900 leading-tight mb-8">
-          {news.title}
-        </h1>
+      <div className="overflow-hidden rounded-3xl mb-10 shadow-lg">
+        <img
+          src={news.imageUrl}
+          alt={news.title}
+          loading="lazy"
+          className="w-full h-[450px] object-cover"
+        />
+      </div>
 
-        {/* Content */}
-        <div className="prose prose-lg max-w-none text-gray-700 leading-relaxed whitespace-pre-line">
+      <div className="bg-white rounded-2xl border border-gray-100 p-6 md:p-8 shadow-sm">
+        <div className="prose prose-base max-w-none text-gray-700 leading-relaxed whitespace-pre-line">
           {news.content}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

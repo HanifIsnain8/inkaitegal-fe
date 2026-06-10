@@ -5,6 +5,8 @@ import {
   Newspaper,
   CalendarDays,
   LogOut,
+  User2,
+  ClipboardList 
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -30,14 +32,19 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
       icon: LayoutDashboard,
     },
     {
-      name: "Data Dojo",
+      name: "Kelola Dojo",
       path: "/pusat/dojo",
       icon: Building2,
     },
     {
-      name: "Berita",
+      name: "Kelola Berita",
       path: "/pusat/berita",
       icon: Newspaper,
+    },
+    {
+      name: "profile",
+      path: "/pusat/profile",
+      icon: User2,
     },
   ];
 
@@ -48,7 +55,7 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
       icon: LayoutDashboard,
     },
     {
-      name: "Anggota",
+      name: "Kelola Anggota",
       path: "/dojo/anggota",
       icon: Users,
     },
@@ -58,9 +65,19 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
       icon: CalendarDays,
     },
     {
-      name: "Berita",
+      name: "Rekap Absensi",
+      path: "/dojo/rekap",
+      icon: ClipboardList,
+    },
+    {
+      name: "Kelola Berita",
       path: "/dojo/berita",
       icon: Newspaper,
+    },
+    {
+      name: "profile",
+      path: "/pusat/profile",
+      icon: User2,
     },
   ];
 

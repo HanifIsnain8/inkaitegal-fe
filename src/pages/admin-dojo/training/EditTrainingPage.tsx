@@ -70,7 +70,7 @@ export default function EditTrainingPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       <div>
         <h1 className="text-2xl font-bold">Edit Jadwal Latihan</h1>
 

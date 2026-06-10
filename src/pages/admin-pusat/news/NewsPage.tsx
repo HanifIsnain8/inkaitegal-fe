@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Plus } from "lucide-react";
 import { Link } from "react-router-dom";
 import { getNewsByAuthorId } from "@/services/newsService";
 import type { News } from "@/types/news";

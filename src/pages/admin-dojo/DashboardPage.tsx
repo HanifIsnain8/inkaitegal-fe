@@ -1,27 +1,67 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Users, UserCheck, Newspaper, Trophy } from "lucide-react";
-import { getDashboardDojo } from "@/services/dashboardService";
+import {
+  getDashboardDojo,
+  getLastAchievement,
+  getLastMember,
+} from "@/services/dashboardService";
 import type { DashboardDojo } from "@/types/dashboard";
+import type { Competition } from "@/types/competition";
+import { getAchievementLabel } from "@/utils/competition";
+import { useAuth } from "@/context/AuthContext";
+import type { Karateka } from "@/types/karateka";
+import BeltBadge from "@/components/ui/BeltBadge";
 
 export default function DashboardDojoPage() {
+  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [dashboard, setDashboard] = useState<DashboardDojo | null>(null);
+  const [latestAchievements, setLatestAchievements] = useState<Competition[]>(
+    [],
+  );
+  const [latestMembers, setLatestMembers] = useState<Karateka[]>([]);
+
+  const fetchDashboard = async () => {
+    try {
+      const response = await getDashboardDojo();
+
+      setDashboard(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchLatestAchievements = async () => {
+    try {
+      const response = await getLastAchievement(user?.dojoId);
+
+      setLatestAchievements(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchLatestMembers = async () => {
+    try {
+      const response = await getLastMember(user?.dojoId);
+
+      setLatestMembers(response.data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchDashboard = async () => {
-      try {
-        const response = await getDashboardDojo();
-
-        setDashboard(response.data);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchDashboard();
+    fetchLatestAchievements();
+    fetchLatestMembers();
   }, []);
 
   const stats = [
@@ -62,62 +102,6 @@ export default function DashboardDojoPage() {
     },
   ];
 
-  const latestMembers = [
-    {
-      name: "Rina Putri",
-      belt: "Hijau",
-      role: "Murid",
-    },
-    {
-      name: "Yoga Pratama",
-      belt: "Coklat I",
-      role: "Murid",
-    },
-    {
-      name: "Dimas Saputra",
-      belt: "Biru II",
-      role: "Murid",
-    },
-    {
-      name: "Ahmad Fauzi",
-      belt: "Kuning II",
-      role: "Murid",
-    },
-  ];
-
-  const latestAchievements = [
-    {
-      name: "Hanif Isnain",
-      competition: "Kejurda Karate Jateng",
-      achievement: "Juara 1",
-    },
-    {
-      name: "Rina Putri",
-      competition: "O2SN Kota Tegal",
-      achievement: "Juara 2",
-    },
-    {
-      name: "Yoga Pratama",
-      competition: "FORKI Open",
-      achievement: "Juara 3",
-    },
-  ];
-
-  const latestNews = [
-    {
-      title: "Latihan Gabungan Inkai Tegal",
-      date: "2 hari lalu",
-    },
-    {
-      title: "Persiapan Kejurda Karate Jawa Tengah",
-      date: "5 hari lalu",
-    },
-    {
-      title: "Ujian Kenaikan Sabuk Periode Juni",
-      date: "1 minggu lalu",
-    },
-  ];
-
   if (loading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
@@ -127,7 +111,7 @@ export default function DashboardDojoPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <div>
         <h1 className="text-3xl font-black text-gray-950">Dashboard Dojo</h1>
@@ -168,66 +152,114 @@ export default function DashboardDojoPage() {
       {/* Members + Achievement */}
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Latest Members */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold">Anggota Terbaru</h2>
+        {/* Anggota Terbaru */}
+        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-bold text-gray-900 tracking-tight">
+                Anggota Terbaru
+              </h2>
+              {latestMembers && latestMembers.length > 0 && (
+                <span className="px-2 py-0.5 text-xs font-medium text-emerald-600 bg-emerald-50 rounded-full">
+                  Baru
+                </span>
+              )}
+            </div>
 
-            <Link
-              to="/dojo/anggota"
-              className="text-sm text-blue-600 font-semibold"
-            >
-              Lihat Semua
-            </Link>
-          </div>
-
-          <div className="space-y-4">
-            {latestMembers.map((member, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between border-b border-gray-100 pb-3 last:border-0"
+            {latestMembers && latestMembers.length > 0 && (
+              <Link
+                to="/dojo/anggota"
+                className="text-sm text-blue-600 font-semibold hover:text-blue-700 transition-colors"
               >
-                <div>
-                  <p className="font-semibold text-gray-900">{member.name}</p>
-
-                  <p className="text-sm text-gray-500">{member.belt}</p>
-                </div>
-
-                <span className="text-sm text-gray-600">{member.role}</span>
-              </div>
-            ))}
+                Lihat Semua
+              </Link>
+            )}
           </div>
+
+          {/* Kondisi Jika Data Belum Ada */}
+          {!latestMembers || latestMembers.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-gray-200 rounded-xl bg-gray-50/30">
+              <p className="text-sm font-medium text-gray-500">
+                Belum ada anggota baru
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                Anggota yang baru bergabung akan muncul di sini.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-1">
+              {latestMembers.map((member, index) => (
+                <div
+                  key={member.karatekaId || index}
+                  className="flex items-center justify-between p-3 rounded-xl hover:bg-gray-50/80 transition-colors group"
+                >
+                  <div className="flex items-center gap-3">
+                    {/* Avatar Inisial Minimalis */}
+                    <div className="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-sm font-bold text-gray-600 border border-gray-200 group-hover:bg-white transition-colors uppercase">
+                      {member.name.substring(0, 2)}
+                    </div>
+
+                    <div>
+                      <p className="font-semibold text-gray-900 text-sm group-hover:text-blue-600 transition-colors">
+                        {member.name}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="shrink-0">
+                    <BeltBadge belt={member.belt} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Achievement */}
-        <div className="bg-white rounded-2xl border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold">Prestasi Terbaru</h2>
-          </div>
+        <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+          <h2 className="text-lg font-bold text-gray-900 tracking-tight mb-6">
+            Prestasi Terbaru
+          </h2>
 
-          <div className="space-y-4">
-            {latestAchievements.map((achievement, index) => (
-              <div
-                key={index}
-                className="border-b border-gray-100 pb-3 last:border-0"
-              >
-                <p className="font-semibold text-gray-900">
-                  {achievement.name}
-                </p>
+          {!latestAchievements || latestAchievements.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-gray-200 rounded-xl bg-gray-50/30">
+              <p className="text-sm font-medium text-gray-500">
+                Belum ada prestasi terbaru
+              </p>
+              <p className="text-xs text-gray-400 mt-1">
+                Riwayat kompetisi dan juara akan tampil di sini.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {latestAchievements.map((item) => (
+                <div
+                  key={item.competitionId}
+                  className="flex items-start justify-between gap-4 p-4 rounded-xl border border-gray-50 hover:border-gray-100 hover:bg-gray-50/50 transition-all"
+                >
+                  <div className="space-y-1">
+                    <p className="font-semibold text-gray-900 text-sm leading-tight">
+                      {item.karateka.name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      <span className="font-medium text-gray-700">
+                        {item.competitionName}
+                      </span>
+                      <span className="mx-1.5 text-gray-300">•</span>
+                      {item.dojo.dojoName}
+                    </p>
+                  </div>
 
-                <p className="text-sm text-gray-500">
-                  {achievement.competition}
-                </p>
-
-                <p className="text-sm font-medium text-green-600 mt-1">
-                  {achievement.achievement}
-                </p>
-              </div>
-            ))}
-          </div>
+                  <span className="shrink-0 inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100/50">
+                    {getAchievementLabel(item.achievement)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* Latest News */}
+      {/* Latest News
       <div className="bg-white rounded-2xl border border-gray-100 p-6">
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-bold">Berita Terbaru</h2>
@@ -251,7 +283,7 @@ export default function DashboardDojoPage() {
             </div>
           ))}
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }

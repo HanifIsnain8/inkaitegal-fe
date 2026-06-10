@@ -4,7 +4,7 @@ import NewsForm from "@/components/news/NewsForm";
 
 export default function CreateNewsPage() {
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Back */}
       <Link
         to="/pusat/berita"

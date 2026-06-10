@@ -52,3 +52,18 @@ export const updateParticipants = async (
 
   return response.data;
 };
+
+export const getAttendanceRecap = async (
+  dojoId: string,
+  month: number,
+  year: number,
+) => {
+  const response = await axiosInstance.get(`/dojo/${dojoId}/attendance-recap`, {
+    params: {
+      month,
+      year,
+    },
+  });
+
+  return response.data;
+};

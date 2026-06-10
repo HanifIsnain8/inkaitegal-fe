@@ -56,6 +56,7 @@ export default function CompetitionTable({
 
     {
       header: "Nama Kompetisi",
+      align: "left" as const,
       render: (item: Competition) => item.competitionName,
     },
 

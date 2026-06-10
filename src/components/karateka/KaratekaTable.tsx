@@ -79,9 +79,7 @@ export default function KaratekaTable({
   if (karateka.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">
-          Belum ada anggota
-        </h3>
+        <h3 className="font-semibold text-gray-700">Belum ada anggota</h3>
       </div>
     );
   }
@@ -95,6 +93,7 @@ export default function KaratekaTable({
 
     {
       header: "Nama",
+      align: "left" as const,
       render: (item: Karateka) => (
         <span className="font-semibold">{item.name}</span>
       ),

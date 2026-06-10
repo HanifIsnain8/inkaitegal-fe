@@ -39,6 +39,7 @@ import CreateTrainingPage from "@/pages/admin-dojo/training/CreateTrainingPage";
 import DetailTrainingPage from "@/pages/admin-dojo/training/DetailTrainingPage";
 import EditTrainingPage from "@/pages/admin-dojo/training/EditTrainingPage";
 import DetailTrainingPageReadOnly from "@/pages/admin-pusat/training/DetailTrainingPage";
+import AttendanceRecapPage from "@/pages/admin-dojo/recap/AttendanceRecapPage";
 
 const router = createBrowserRouter([
   // Landing
@@ -223,6 +224,11 @@ const router = createBrowserRouter([
           {
             path: "/dojo/jadwal/edit/:id",
             element: <EditTrainingPage />,
+          },
+
+          {
+            path: "/dojo/rekap",
+            element: <AttendanceRecapPage />,
           },
         ],
       },

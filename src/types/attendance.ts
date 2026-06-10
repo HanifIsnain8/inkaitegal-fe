@@ -43,3 +43,15 @@ export interface GetKaratekaAttendanceResponse {
   message: string;
   data: KaratekaAttendance[];
 }
+
+export interface AttendanceRecap {
+  karatekaId: string;
+  name: string;
+  totalAttendance: number;
+  notMarked: number;
+  present: number;
+  sick: number;
+  permission: number;
+  absent: number;
+  attendanceRate: number;
+}
