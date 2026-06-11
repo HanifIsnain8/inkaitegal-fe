@@ -25,10 +25,10 @@ export default function Navbar({ sidebarOpen, setSidebarOpen }: NavbarProps) {
       {/* RIGHT */}
       <div className="flex items-center gap-4">
         <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold">
-          {user?.nama ? user.nama.charAt(0) : "U"}
+          {user?.name ? user.name.charAt(0) : "U"}
         </div>
         <div className="text-right">
-          <p className="text-sm font-semibold text-slate-800">{user?.nama}</p>
+          <p className="text-sm font-semibold text-slate-800">{user?.name}</p>
 
           <p className="text-xs text-slate-500 capitalize">{user?.role}</p>
         </div>

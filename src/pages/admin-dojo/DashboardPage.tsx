@@ -36,7 +36,7 @@ export default function DashboardDojoPage() {
 
   const fetchLatestAchievements = async () => {
     try {
-      const response = await getLastAchievement(user?.dojoId);
+      const response = await getLastAchievement(user?.dojo?.dojoId);
 
       setLatestAchievements(response.data);
     } catch (error) {
@@ -48,7 +48,7 @@ export default function DashboardDojoPage() {
 
   const fetchLatestMembers = async () => {
     try {
-      const response = await getLastMember(user?.dojoId);
+      const response = await getLastMember(user?.dojo?.dojoId);
 
       setLatestMembers(response.data);
     } catch (error) {

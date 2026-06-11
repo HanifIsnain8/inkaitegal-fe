@@ -42,6 +42,11 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
       icon: Newspaper,
     },
     {
+      name: "Kelola User",
+      path: "/pusat/user",
+      icon: Users,
+    },
+    {
       name: "profile",
       path: "/pusat/profile",
       icon: User2,
@@ -76,7 +81,7 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
     },
     {
       name: "profile",
-      path: "/pusat/profile",
+      path: "/dojo/profile",
       icon: User2,
     },
   ];

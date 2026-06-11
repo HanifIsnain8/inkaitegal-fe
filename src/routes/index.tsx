@@ -23,6 +23,8 @@ import DetailNewsPagePusat from "@/pages/admin-pusat/news/DetailNewsPage";
 import CreateNewsPagePusat from "@/pages/admin-pusat/news/CreateNewsPage";
 import EditNewsPagePusat from "@/pages/admin-pusat/news/EditNewsPage";
 import DetailKaratekaPagePusat from "@/pages/admin-pusat/karateka/DetailKaratekaPage";
+import UserPage from "@/pages/admin-pusat/user/UserPage";
+import ProfilePagePusat from "@/pages/admin-pusat/profile/ProfilePage";
 
 // Admin Dojo
 import DashboardDojoPage from "@/pages/admin-dojo/DashboardPage";
@@ -40,6 +42,7 @@ import DetailTrainingPage from "@/pages/admin-dojo/training/DetailTrainingPage";
 import EditTrainingPage from "@/pages/admin-dojo/training/EditTrainingPage";
 import DetailTrainingPageReadOnly from "@/pages/admin-pusat/training/DetailTrainingPage";
 import AttendanceRecapPage from "@/pages/admin-dojo/recap/AttendanceRecapPage";
+import ProfilePageDojo from "@/pages/admin-dojo/profile/ProfilePage";
 
 const router = createBrowserRouter([
   // Landing
@@ -145,6 +148,16 @@ const router = createBrowserRouter([
             path: "/pusat/berita/edit/:id",
             element: <EditNewsPagePusat />,
           },
+
+          {
+            path: "/pusat/user",
+            element: <UserPage />,
+          },
+
+          {
+            path: "/pusat/profile",
+            element: <ProfilePagePusat />,
+          },
         ],
       },
     ],
@@ -229,6 +242,11 @@ const router = createBrowserRouter([
           {
             path: "/dojo/rekap",
             element: <AttendanceRecapPage />,
+          },
+
+          {
+            path: "/dojo/profile",
+            element: <ProfilePageDojo />,
           },
         ],
       },

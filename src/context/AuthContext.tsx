@@ -1,14 +1,5 @@
+import type { User } from "@/types/user"
 import { createContext, useContext, useState, type ReactNode } from "react"
-
-export type Role = "admin-pusat" | "admin-dojo"
-
-export interface User {
-  userId: string
-  nama: string
-  role: Role
-  dojoId?: string
-  dojoNama?: string
-}
 
 interface AuthContextType {
   user: User | null

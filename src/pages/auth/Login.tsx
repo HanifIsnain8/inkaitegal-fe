@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, Lock, User } from "lucide-react";
 import { loginService } from "@/services/authService";
+import { toast } from "sonner";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -30,14 +31,14 @@ export default function Login() {
         username,
         password,
       });
-      
+
       localStorage.setItem("access_token", result.access_token);
       login({
         userId: result.data.userId,
-        nama: result.data.name,
+        name: result.data.name,
+        username: result.data.username,
         role: result.data.role === "ADMIN_PUSAT" ? "admin-pusat" : "admin-dojo",
-        dojoId: result.data.dojoId,
-        dojoNama: "",
+        dojo: result.data.dojo,
       });
 
       if (result.data.role === "ADMIN_PUSAT") {
@@ -45,8 +46,9 @@ export default function Login() {
       } else {
         navigate("/dojo/dashboard");
       }
+      toast.success("Login berhasil");
     } catch (error: any) {
-      setError(error?.response?.data?.message || "Login gagal");
+      toast.error(error.response.data.message);
     } finally {
       setIsLoading(false);
     }

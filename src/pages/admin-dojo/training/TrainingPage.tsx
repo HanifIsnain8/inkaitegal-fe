@@ -18,7 +18,7 @@ export default function TrainingPage() {
       setLoading(true);
 
       const response = await getTrainings(
-        user?.dojoId!,
+        user?.dojo?.dojoId!,
         String(month),
         String(year),
       );

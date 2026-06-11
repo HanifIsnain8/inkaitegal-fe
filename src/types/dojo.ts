@@ -20,3 +20,10 @@ export interface CreateDojoPayload {
   location: string;
   numberPhone: string;
 }
+
+export interface updateDojoPayload {
+  dojoName: string | null;
+  location: string | null;
+  numberPhone: string | null;
+  trainingInfo: string | null;
+}

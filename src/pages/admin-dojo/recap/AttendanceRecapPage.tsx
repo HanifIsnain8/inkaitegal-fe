@@ -15,7 +15,7 @@ export default function AttendanceRecapPage() {
     try {
       setLoading(true);
 
-      const response = await getAttendanceRecap(user?.dojoId!, month, year);
+      const response = await getAttendanceRecap(user?.dojo?.dojoId!, month, year);
 
       setRecaps(response.data);
     } catch (error) {

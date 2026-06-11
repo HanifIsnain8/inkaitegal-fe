@@ -40,7 +40,6 @@ export default function DetailDojoPage() {
   >("anggota");
   const [trainingMonth, setTrainingMonth] = useState(new Date().getMonth() + 1);
   const [trainingYear, setTrainingYear] = useState(new Date().getFullYear());
-
   const [recapMonth, setRecapMonth] = useState(new Date().getMonth() + 1);
   const [recapYear, setRecapYear] = useState(new Date().getFullYear());
 

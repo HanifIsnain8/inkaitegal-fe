@@ -20,14 +20,14 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           className={cn(
             "w-full px-3 py-2 border border-gray-300 rounded-lg hover:shadow-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors",
             error && "border-red-300 focus:ring-red-500 focus:border-red-500",
-            className
+            className,
           )}
           {...props}
         />
         {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
       </div>
     );
-  }
+  },
 );
 
 Input.displayName = "Input";

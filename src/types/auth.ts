@@ -11,7 +11,10 @@ export interface LoginResponse {
     name: string;
     username: string;
     role: "ADMIN_PUSAT" | "ADMIN_DOJO";
-    dojoId?: string;
+    dojo?: {
+      dojoId: string;
+      dojoName: string;
+    };
   };
   access_token: string;
 }
