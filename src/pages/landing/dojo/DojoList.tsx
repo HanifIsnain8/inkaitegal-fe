@@ -5,21 +5,21 @@ import Pagination from "@/components/ui/Pagination";
 import { getAllDojo } from "@/services/dojoService";
 import DojoCard from "@/components/dojo/DojoCard";
 import type { Dojo } from "@/types/dojo";
-
-const ITEMS_PER_PAGE = 6;
+import type { PaginationData } from "@/types/pagination";
 
 export default function DojoListPage() {
   const [dojos, setDojos] = useState<Dojo[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
 
-  // Fetch dojo
   useEffect(() => {
     const fetchDojos = async () => {
       try {
-        const response = await getAllDojo();
+        const response = await getAllDojo(page, 6);
 
-        setDojos(response.data);
+        setDojos(response.data.items);
+        setPagination(response.data.pagination);
       } catch (error) {
         console.error("Gagal mengambil dojo:", error);
       } finally {
@@ -29,17 +29,6 @@ export default function DojoListPage() {
 
     fetchDojos();
   }, []);
-
-  // Pagination
-  const totalPages = Math.ceil(dojos.length / ITEMS_PER_PAGE);
-
-  const currentDojos = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-
-    const endIndex = startIndex + ITEMS_PER_PAGE;
-
-    return dojos.slice(startIndex, endIndex);
-  }, [currentPage, dojos]);
 
   return (
     <section id="dojo" className="min-h-screen py-24 bg-gray-50">
@@ -83,7 +72,7 @@ export default function DojoListPage() {
               <>
                 {/* Dojo Grid */}
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {currentDojos.map((dojo) => (
+                  {dojos.map((dojo) => (
                     <DojoCard
                       key={dojo.dojoId}
                       id={dojo.dojoId}
@@ -97,9 +86,9 @@ export default function DojoListPage() {
 
                 {/* Pagination */}
                 <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
+                  currentPage={pagination?.page ?? 1}
+                  totalPages={pagination?.totalPages ?? 1}
+                  onPageChange={setPage}
                 />
               </>
             )}

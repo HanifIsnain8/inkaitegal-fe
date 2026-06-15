@@ -7,14 +7,16 @@ import {
   getAttendancesByKaratekaId,
   getKaratekaById,
 } from "@/services/karatekaService";
-import { getCompetitionByKaratekaId } from "@/services/competitionService";
+import { getAllCompetition } from "@/services/competitionService";
 import type { Karateka } from "@/types/karateka";
 import type { Competition } from "@/types/competition";
 import type { KaratekaAttendance } from "@/types/attendance";
 import AttendanceTab from "@/components/karateka/AttendanceTab";
-import CompetitionTab from "@/components/competition/CompetitionTab";
 import InfoItem from "@/components/ui/InfoItem";
 import { calculateAge } from "@/utils/date";
+import type { PaginationData } from "@/types/pagination";
+import CompetitionTable from "@/components/competition/CompetitionTable";
+import Pagination from "@/components/ui/Pagination";
 
 export default function DetailKaratekaPage() {
   const { id } = useParams();
@@ -35,12 +37,20 @@ export default function DetailKaratekaPage() {
   const alpha = attendances.filter((item) => item.status === 4).length;
   const attendancePercentage =
     totalTraining === 0 ? 0 : Math.round((hadir / totalTraining) * 100);
+  const [pageCompetitions, setPageCompetitions] = useState(1);
+  const [paginationCompetitions, setPaginationCompetitions] =
+    useState<PaginationData | null>(null);
 
   const fetchKaratekaCompetitions = async () => {
     try {
-      const competitionResponse = await getCompetitionByKaratekaId(id!);
+      const competitionResponse = await getAllCompetition(
+        pageCompetitions,
+        1,
+        id,
+      );
 
-      setCompetitions(competitionResponse.data);
+      setCompetitions(competitionResponse.data.items);
+      setPaginationCompetitions(competitionResponse.data.pagination);
     } catch (error) {
       console.error(error);
     }
@@ -77,6 +87,10 @@ export default function DetailKaratekaPage() {
 
     fetchKarateka();
   }, [id]);
+
+  useEffect(() => {
+    fetchKaratekaCompetitions();
+  }, [pageCompetitions]);
 
   useEffect(() => {
     if (!id) return;
@@ -256,13 +270,24 @@ export default function DetailKaratekaPage() {
 
       {activeTab === "competition" ? (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
-          <CompetitionTab
-            competitions={competitions}
-            onAdd={() => {}}
-            onEdit={() => {}}
-            onDelete={() => {}}
-            readOnly
-          />
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-bold">Riwayat Prestasi</h2>
+          </div>
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <CompetitionTable
+              competitions={competitions}
+              currentPage={paginationCompetitions?.page ?? 1}
+              limit={paginationCompetitions?.limit ?? 10}
+              readOnly
+            />
+            <div className="p-6 border-t border-gray-100">
+              <Pagination
+                currentPage={paginationCompetitions?.page ?? 1}
+                totalPages={paginationCompetitions?.totalPages ?? 1}
+                onPageChange={setPageCompetitions}
+              />
+            </div>
+          </div>
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">

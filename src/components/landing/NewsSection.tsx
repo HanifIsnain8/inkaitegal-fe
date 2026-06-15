@@ -11,9 +11,9 @@ export default function NewsSection() {
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const response = await getAllNews();
+        const response = await getAllNews(1, 3);
 
-        setNews(response.data);
+        setNews(response.data.items);
       } catch (error) {
         console.error("Gagal mengambil berita:", error);
       } finally {
@@ -23,6 +23,7 @@ export default function NewsSection() {
 
     fetchNews();
   }, []);
+
   return (
     <section className="py-24 bg-gray-50" id="berita">
       <div className="max-w-7xl mx-auto px-6">
@@ -32,6 +33,7 @@ export default function NewsSection() {
             <h2 className="text-4xl font-black text-gray-900 tracking-tight mb-4">
               Berita
             </h2>
+
             <div className="w-16 h-1 bg-red-600 rounded-full"></div>
           </div>
 
@@ -47,24 +49,34 @@ export default function NewsSection() {
           </a>
         </div>
 
-        {/* Cards */}
-        <div className="grid md:grid-cols-3 gap-8">
-          {news.map((item) => (
-            <NewsCard
-              key={item.newsId}
-              newsId={item.newsId}
-              title={item.title}
-              description={item.content}
-              date={new Date(item.createdAt).toLocaleDateString("id-ID", {
-                day: "2-digit",
-                month: "long",
-                year: "numeric",
-              })}
-              image={item.imageUrl}
-              author={item.author.name}
-            />
-          ))}
-        </div>
+        {/* Loading */}
+        {loading ? (
+          <div className="text-center text-gray-500 py-10">
+            Memuat berita...
+          </div>
+        ) : news.length === 0 ? (
+          <div className="text-center text-gray-500 py-10">
+            Belum ada berita.
+          </div>
+        ) : (
+          <div className="grid md:grid-cols-3 gap-8">
+            {news.map((item) => (
+              <NewsCard
+                key={item.newsId}
+                newsId={item.newsId}
+                title={item.title}
+                description={item.content}
+                date={new Date(item.createdAt).toLocaleDateString("id-ID", {
+                  day: "2-digit",
+                  month: "long",
+                  year: "numeric",
+                })}
+                image={item.imageUrl}
+                author={item.author.name}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

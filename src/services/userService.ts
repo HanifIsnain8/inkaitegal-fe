@@ -1,7 +1,13 @@
 import axiosInstance from "@/lib/axios";
+import type { GetAllUserResponse } from "@/types/user";
 
-export const getAllUser = async () => {
-  const response = await axiosInstance.get("/user");
+export const getAllUser = async (page = 1, limit = 10) => {
+  const response = await axiosInstance.get<GetAllUserResponse>("/user",{
+    params: {
+      page,
+      limit,
+    },
+  });
 
   return response.data;
 };

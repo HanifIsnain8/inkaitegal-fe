@@ -1,3 +1,5 @@
+import type { PaginationData } from "./pagination";
+
 export interface News {
   newsId: string;
   title: string;
@@ -18,7 +20,10 @@ export interface News {
 export interface GetAllNewsResponse {
   status: string;
   message: string;
-  data: News[];
+  data: {
+    items: News[];
+    pagination: PaginationData;
+  };
 }
 
 export interface CreateNewsPayload {

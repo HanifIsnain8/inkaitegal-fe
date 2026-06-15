@@ -13,8 +13,10 @@ export const createKarateka = async (data: CreateKaratekaRequest) => {
   return response.data;
 };
 
-export const getKaratekaByDojoId = async (
-  dojoId: string,
+export const getAllKarateka = async (
+  page = 1,
+  limit = 10,
+  dojoId?: string,
   status?: "ACTIVE" | "INACTIVE",
   role?: Role,
 ): Promise<GetAllKaratekaResponse> => {
@@ -22,6 +24,8 @@ export const getKaratekaByDojoId = async (
     "/karateka",
     {
       params: {
+        page,
+        limit,
         dojoId,
         status,
         role,
@@ -47,10 +51,12 @@ export const getAttendancesByKaratekaId = async (
 ) => {
   const response = await axiosInstance.get(
     `/karateka/${karatekaId}/attendances`,
-    {params: {
-      month,
-      year
-    }},
+    {
+      params: {
+        month,
+        year,
+      },
+    },
   );
 
   return response.data;

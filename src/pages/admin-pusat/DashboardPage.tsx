@@ -35,9 +35,9 @@ export default function DashboardPusatPage() {
 
   const fetchTopDojo = async () => {
     try {
-      const response = await getAllDojo();
+      const response = await getAllDojo(1, 5);
 
-      setTopDojo(response.data.slice(0, 5));
+      setTopDojo(response.data.items);
     } catch (error) {
       console.error(error);
     }

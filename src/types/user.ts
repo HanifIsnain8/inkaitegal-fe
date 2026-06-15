@@ -1,3 +1,5 @@
+import type { PaginationData } from "./pagination";
+
 export type Role = "admin-pusat" | "admin-dojo";
 
 export interface User {
@@ -8,5 +10,14 @@ export interface User {
   dojo?: {
     dojoId: string;
     dojoName: string;
+  };
+}
+
+export interface GetAllUserResponse {
+  status: string;
+  message: string;
+  data: {
+    items: User[];
+    pagination: PaginationData;
   };
 }

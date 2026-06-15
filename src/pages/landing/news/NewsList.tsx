@@ -1,25 +1,29 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import NewsCard from "@/components/news/NewsCard";
 import Pagination from "@/components/ui/Pagination";
 import { getAllNews } from "@/services/newsService";
 import type { News } from "@/types/news";
+import type { PaginationData } from "@/types/pagination";
 
 const ITEMS_PER_PAGE = 6;
 
 export default function NewsListPage() {
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [page, setPage] = useState(1);
+
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
 
   // Fetch news
   useEffect(() => {
     const fetchNews = async () => {
       try {
-        const response = await getAllNews();
+        const response = await getAllNews(page, 6);
 
-        setNews(response.data);
+        setNews(response.data.items);
+        setPagination(response.data.pagination);
       } catch (error) {
         console.error("Gagal mengambil berita:", error);
       } finally {
@@ -29,17 +33,6 @@ export default function NewsListPage() {
 
     fetchNews();
   }, []);
-
-  // Pagination
-  const totalPages = Math.ceil(news.length / ITEMS_PER_PAGE);
-
-  const currentNews = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-
-    const endIndex = startIndex + ITEMS_PER_PAGE;
-
-    return news.slice(startIndex, endIndex);
-  }, [currentPage, news]);
 
   return (
     <section id="berita" className="min-h-screen py-24 bg-gray-50">
@@ -84,7 +77,7 @@ export default function NewsListPage() {
               <>
                 {/* News Grid */}
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {currentNews.map((article) => (
+                  {news.map((article) => (
                     <NewsCard
                       key={article.newsId}
                       newsId={article.newsId}
@@ -108,9 +101,9 @@ export default function NewsListPage() {
 
                 {/* Pagination */}
                 <Pagination
-                  currentPage={currentPage}
-                  totalPages={totalPages}
-                  onPageChange={setCurrentPage}
+                  currentPage={pagination?.page ?? 1}
+                  totalPages={pagination?.totalPages ?? 1}
+                  onPageChange={setPage}
                 />
               </>
             )}

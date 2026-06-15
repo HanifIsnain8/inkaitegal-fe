@@ -1,29 +1,26 @@
-import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import Table from "@/components/ui/Table";
-import Pagination from "@/components/ui/Pagination";
 import type { Training } from "@/types/training";
 
 interface Props {
   trainings: Training[];
   loading: boolean;
+  currentPage?: number;
+  limit?: number;
+  onDeleted?: () => Promise<void>;
+  onRefresh?: () => Promise<void>;
   readOnly?: boolean;
 }
 
-const ITEMS_PER_PAGE = 5;
-
-export default function TrainingTable({ trainings, loading, readOnly }: Props) {
+export default function TrainingTable({
+  trainings,
+  loading,
+  currentPage = 1,
+  limit = 10,
+  readOnly,
+}: Props) {
   const navigate = useNavigate();
-  const [currentPage, setCurrentPage] = useState(1);
-
-  const totalPages = Math.ceil(trainings.length / ITEMS_PER_PAGE);
-
-  const currentData = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-
-    return trainings.slice(start, start + ITEMS_PER_PAGE);
-  }, [trainings, currentPage]);
 
   if (loading) {
     return (
@@ -47,7 +44,7 @@ export default function TrainingTable({ trainings, loading, readOnly }: Props) {
     {
       header: "No",
       render: (_: Training, index: number) =>
-        (currentPage - 1) * ITEMS_PER_PAGE + index + 1,
+        (currentPage - 1) * limit + index + 1,
     },
 
     {
@@ -121,20 +118,10 @@ export default function TrainingTable({ trainings, loading, readOnly }: Props) {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
-      <Table
-        data={currentData}
-        columns={columns}
-        keyExtractor={(item) => item.trainingId}
-      />
-
-      <div className="p-6 border-t border-gray-100">
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
-    </div>
+    <Table
+      data={trainings}
+      columns={columns}
+      keyExtractor={(item) => item.trainingId}
+    />
   );
 }

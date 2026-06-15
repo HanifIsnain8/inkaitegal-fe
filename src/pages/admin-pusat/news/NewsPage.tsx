@@ -1,31 +1,45 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getNewsByAuthorId } from "@/services/newsService";
+import { Button } from "@/components/ui/Button";
+import Pagination from "@/components/ui/Pagination";
+import { getAllNews } from "@/services/newsService";
 import type { News } from "@/types/news";
 import NewsTable from "@/components/news/NewsTable";
 import { useAuth } from "@/context/AuthContext";
-import { Button } from "@/components/ui/Button";
+import type { PaginationData } from "@/types/pagination";
 
 export default function NewsPage() {
+  const { user } = useAuth();
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
-  const { user } = useAuth();
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
+
+  const fetchNews = async () => {
+    if (!user?.userId) return;
+    try {
+      setLoading(true);
+
+      const response = await getAllNews(
+        page,
+        10,
+        undefined,
+        user?.userId,
+        undefined,
+      );
+
+      setNews(response.data.items);
+      setPagination(response.data.pagination);
+    } catch (error) {
+      console.error("Gagal mengambil berita:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchNews = async () => {
-      try {
-        const response = await getNewsByAuthorId(user?.userId || "");
-
-        setNews(response.data);
-      } catch (error) {
-        console.error("Gagal mengambil berita:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchNews();
-  }, []);
+  }, [user?.userId, page]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -42,7 +56,25 @@ export default function NewsPage() {
         </Button>
       </div>
 
-      <NewsTable news={news} loading={loading} />
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <NewsTable
+          news={news}
+          loading={loading}
+          currentPage={pagination?.page ?? 1}
+          limit={pagination?.limit ?? 10}
+          onDeleted={fetchNews}
+        />
+        
+        {pagination && pagination.totalItems > 0 && (
+          <div className="p-6 border-t border-gray-100">
+            <Pagination
+              currentPage={pagination.page}
+              totalPages={pagination.totalPages}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

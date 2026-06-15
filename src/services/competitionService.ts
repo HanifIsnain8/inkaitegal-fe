@@ -1,6 +1,6 @@
 import axiosInstance from "@/lib/axios";
 import type {
-  GetCompetitionResponse,
+  GetAllCompetitionResponse,
   CreateCompetitionRequest,
   UpdateCompetitionRequest,
 } from "@/types/competition";
@@ -11,12 +11,18 @@ export const createCompetition = async (data: CreateCompetitionRequest) => {
   return response.data;
 };
 
-export const getCompetitionByKaratekaId = async (
-  karatekaId: string,
-): Promise<GetCompetitionResponse> => {
-  const response = await axiosInstance.get(
-    `/competitions?karatekaId=${karatekaId}`,
-  );
+export const getAllCompetition = async (
+  page = 1,
+  limit = 10,
+  karatekaId?: string,
+): Promise<GetAllCompetitionResponse> => {
+  const response = await axiosInstance.get("/competitions", {
+    params: {
+      page,
+      limit,
+      karatekaId,
+    },
+  });
 
   return response.data;
 };

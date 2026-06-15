@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { MapPin, Users, CalendarDays, ArrowLeft } from "lucide-react";
 import NewsCard from "@/components/news/NewsCard";
@@ -6,29 +6,33 @@ import Pagination from "@/components/ui/Pagination";
 import { getDojoById } from "@/services/dojoService";
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
-import { getNewsByDojoId } from "@/services/newsService";
+import { getAllNews, } from "@/services/newsService";
+import type { PaginationData } from "@/types/pagination";
 
 export default function DojoDetailPage() {
   const { id } = useParams();
   const [dojo, setDojo] = useState<Dojo | null>(null);
   const [dojoNews, setDojoNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentPage, setCurrentPage] = useState(1);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
 
-  // Fetch dojo & news
   useEffect(() => {
     const fetchData = async () => {
       try {
         setLoading(true);
-
-        const [dojoResponse, newsResponse] = await Promise.all([
-          getDojoById(id!),
-          getNewsByDojoId(id!),
-        ]);
+        const dojoResponse = await getDojoById(id!);
+        const newsResponse = await getAllNews(
+          page,
+          2,
+          undefined,
+          undefined,
+          id,
+        );
 
         setDojo(dojoResponse);
-
-        setDojoNews(newsResponse.data);
+        setDojoNews(newsResponse.data.items);
+        setPagination(newsResponse.data.pagination);
       } catch (error) {
         console.error("Gagal mengambil data dojo:", error);
       } finally {
@@ -39,16 +43,7 @@ export default function DojoDetailPage() {
     if (id) {
       fetchData();
     }
-  }, [id]);
-
-  // Pagination
-  const ITEMS_PER_PAGE = 2;
-  const totalPages = Math.ceil(dojoNews.length / ITEMS_PER_PAGE);
-  const currentNews = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    const endIndex = startIndex + ITEMS_PER_PAGE;
-    return dojoNews.slice(startIndex, endIndex);
-  }, [currentPage, dojoNews]);
+  }, [id, page]);
 
   if (loading) {
     return (
@@ -189,7 +184,7 @@ export default function DojoDetailPage() {
                 </div>
               ) : (
                 <div className="grid md:grid-cols-2 gap-6">
-                  {currentNews.map((news) => (
+                  {dojoNews.map((news) => (
                     <NewsCard
                       key={news.newsId}
                       newsId={news.newsId}
@@ -212,9 +207,9 @@ export default function DojoDetailPage() {
 
               {/* Pagination */}
               <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={setCurrentPage}
+                currentPage={pagination?.page ?? 1}
+                totalPages={pagination?.totalPages ?? 1}
+                onPageChange={setPage}
               />
             </div>
           </div>

@@ -2,9 +2,11 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import TrainingTable from "@/components/training/TrainingTable";
-import { getTrainings } from "@/services/trainingService";
+import { getAllTrainings } from "@/services/trainingService";
 import type { Training } from "@/types/training";
 import { useAuth } from "@/context/AuthContext";
+import type { PaginationData } from "@/types/pagination";
+import Pagination from "@/components/ui/Pagination";
 
 export default function TrainingPage() {
   const { user } = useAuth();
@@ -12,18 +14,23 @@ export default function TrainingPage() {
   const [loading, setLoading] = useState(true);
   const [month, setMonth] = useState(new Date().getMonth() + 1);
   const [year, setYear] = useState(new Date().getFullYear());
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
 
   const fetchTrainings = async () => {
     try {
       setLoading(true);
 
-      const response = await getTrainings(
+      const response = await getAllTrainings(
+        page,
+        10,
         user?.dojo?.dojoId!,
         String(month),
         String(year),
       );
 
-      setTrainings(response.data);
+      setTrainings(response.data.items);
+      setPagination(response.data.pagination);
     } catch (error) {
       console.error(error);
     } finally {
@@ -87,7 +94,23 @@ export default function TrainingPage() {
         </div>
       </div>
 
-      <TrainingTable trainings={trainings} loading={loading} />
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <TrainingTable
+          trainings={trainings}
+          loading={loading}
+          currentPage={pagination?.page ?? 1}
+          limit={pagination?.limit ?? 10}
+        />
+        {pagination && pagination.totalItems > 0 && (
+          <div className="p-6 border-t border-gray-100">
+            <Pagination
+              currentPage={pagination?.page ?? 1}
+              totalPages={pagination?.totalPages ?? 1}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

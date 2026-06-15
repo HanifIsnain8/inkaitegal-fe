@@ -1,30 +1,34 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Plus } from "lucide-react";
 import DojoTable from "@/components/dojo/DojoTable";
 import { getAllDojo } from "@/services/dojoService";
 import type { Dojo } from "@/types/dojo";
 import { Button } from "@/components/ui/Button";
+import type { PaginationData } from "@/types/pagination";
+import Pagination from "@/components/ui/Pagination";
 
 export default function DojoPage() {
   const [dojos, setDojos] = useState<Dojo[]>([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pagination, setPagination] = useState<PaginationData | null>(null);
+
+  const fetchDojos = async () => {
+    try {
+      const response = await getAllDojo(page, 10);
+
+      setDojos(response.data.items);
+      setPagination(response.data.pagination);
+    } catch (error) {
+      console.error("Gagal mengambil dojo:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchDojos = async () => {
-      try {
-        const response = await getAllDojo();
-
-        setDojos(response.data);
-      } catch (error) {
-        console.error("Gagal mengambil dojo:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchDojos();
-  }, []);
+  }, [page]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -42,7 +46,23 @@ export default function DojoPage() {
       </div>
 
       {/* Table */}
-      <DojoTable dojos={dojos} loading={loading} />
+      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <DojoTable
+          dojos={dojos}
+          loading={loading}
+          currentPage={pagination?.page ?? 1}
+          limit={pagination?.limit ?? 10}
+        />
+        {pagination && pagination.totalItems > 0 && (
+          <div className="p-6 border-t border-gray-100">
+            <Pagination
+              currentPage={pagination?.page ?? 1}
+              totalPages={pagination?.totalPages ?? 1}
+              onPageChange={setPage}
+            />
+          </div>
+        )}
+      </div>
     </div>
   );
 }

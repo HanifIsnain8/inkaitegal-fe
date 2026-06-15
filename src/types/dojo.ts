@@ -1,3 +1,5 @@
+import type { PaginationData } from "./pagination";
+
 export interface Dojo {
   dojoId: string;
   dojoName: string;
@@ -10,7 +12,10 @@ export interface Dojo {
 export interface GetAllDojoResponse {
   status: string;
   message: string;
-  data: Dojo[];
+  data: {
+    items: Dojo[];
+    pagination: PaginationData;
+  };
 }
 
 export interface CreateDojoPayload {

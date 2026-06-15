@@ -1,28 +1,20 @@
-import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import Pagination from "@/components/ui/Pagination";
 import Table from "@/components/ui/Table";
 import type { Dojo } from "@/types/dojo";
 
 interface Props {
   dojos: Dojo[];
   loading: boolean;
+  currentPage?: number;
+  limit?: number;
 }
 
-const ITEMS_PER_PAGE = 5;
-
-export default function DojoTable({ dojos, loading }: Props) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = Math.ceil(dojos.length / ITEMS_PER_PAGE);
-
-  const currentDojos = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-
-    const endIndex = startIndex + ITEMS_PER_PAGE;
-
-    return dojos.slice(startIndex, endIndex);
-  }, [currentPage, dojos]);
-
+export default function DojoTable({
+  dojos,
+  loading,
+  currentPage = 1,
+  limit = 10,
+}: Props) {
   if (loading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-500">
@@ -43,8 +35,8 @@ export default function DojoTable({ dojos, loading }: Props) {
     {
       header: "No",
       render: (_: Dojo, index: number) => (
-        <span className="text-sm text-gray-700">
-          {(currentPage - 1) * ITEMS_PER_PAGE + index + 1}
+        <span className="text-sm font-medium text-gray-700">
+          {(currentPage - 1) * limit + index + 1}
         </span>
       ),
     },
@@ -90,21 +82,12 @@ export default function DojoTable({ dojos, loading }: Props) {
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div>
       <Table
-        data={currentDojos}
+        data={dojos}
         columns={columns}
         keyExtractor={(dojo) => dojo.dojoId}
       />
-
-      {/* Pagination */}
-      <div className="p-6 border-t border-gray-100">
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
     </div>
   );
 }

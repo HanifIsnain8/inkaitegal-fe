@@ -1,6 +1,4 @@
-import { useMemo, useState } from "react";
 import Table from "@/components/ui/Table";
-import Pagination from "@/components/ui/Pagination";
 import { Button } from "@/components/ui/Button";
 import {
   getAchievementLabel,
@@ -11,29 +9,30 @@ import type { Competition } from "@/types/competition";
 
 interface Props {
   competitions: Competition[];
-  onEdit: (competition: Competition) => void;
-  onDelete: (competition: Competition) => void;
+  loading?: boolean;
+  currentPage?: number;
+  limit?: number;
+  onEdit?: (competition: Competition) => void;
+  onDelete?: (competition: Competition) => void;
   readOnly?: boolean;
 }
 
-const ITEMS_PER_PAGE = 5;
-
 export default function CompetitionTable({
   competitions,
+  loading,
+  currentPage = 1,
+  limit = 10,
   onEdit,
   onDelete,
   readOnly,
 }: Props) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = Math.ceil(competitions.length / ITEMS_PER_PAGE);
-  const currentData = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-
-    const end = start + ITEMS_PER_PAGE;
-
-    return competitions.slice(start, end);
-  }, [competitions, currentPage]);
-
+  if (loading) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
+        Memuat anggota...
+      </div>
+    );
+  }
   if (competitions.length === 0) {
     return (
       <div className="bg-white rounded-3xl border border-dashed border-gray-200 p-10 text-center">
@@ -51,7 +50,7 @@ export default function CompetitionTable({
     {
       header: "No",
       render: (_: Competition, index: number) =>
-        (currentPage - 1) * ITEMS_PER_PAGE + index + 1,
+        (currentPage - 1) * limit + index + 1,
     },
 
     {
@@ -90,11 +89,11 @@ export default function CompetitionTable({
       render: (item: Competition) =>
         !readOnly && (
           <div className="flex gap-2">
-            <Button variant="edit" onClick={() => onEdit(item)}>
+            <Button variant="edit" onClick={() => onEdit?.(item)}>
               Edit
             </Button>
 
-            <Button variant="danger" onClick={() => onDelete(item)}>
+            <Button variant="danger" onClick={() => onDelete?.(item)}>
               Hapus
             </Button>
           </div>
@@ -103,19 +102,12 @@ export default function CompetitionTable({
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div>
       <Table
-        data={currentData}
+        data={competitions}
         columns={columns}
         keyExtractor={(item) => item.competitionId}
       />
-      <div className="p-6 border-t border-gray-100">
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
     </div>
   );
 }

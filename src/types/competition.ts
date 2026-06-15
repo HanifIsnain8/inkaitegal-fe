@@ -1,3 +1,5 @@
+import type { PaginationData } from "./pagination";
+
 export type CompetitionLevel =
   | "DISTRICT"
   | "CITY"
@@ -30,10 +32,13 @@ export interface Competition {
   };
 }
 
-export interface GetCompetitionResponse {
+export interface GetAllCompetitionResponse {
   status: string;
   message: string;
-  data: Competition[];
+  data: {
+    items: Competition[];
+    pagination: PaginationData;
+  };
 }
 
 export interface CreateCompetitionRequest {

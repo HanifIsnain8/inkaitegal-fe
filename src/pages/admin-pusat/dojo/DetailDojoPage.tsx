@@ -11,17 +11,19 @@ import {
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
 import { getDojoById } from "@/services/dojoService";
-import { getNewsByDojoId } from "@/services/newsService";
+import { getAllNews } from "@/services/newsService";
 import type { Karateka } from "@/types/karateka";
-import { getKaratekaByDojoId } from "@/services/karatekaService";
+import { getAllKarateka } from "@/services/karatekaService";
 import KaratekaTable from "@/components/karateka/KaratekaTable";
 import NewsTable from "@/components/news/NewsTable";
 import type { Training } from "@/types/training";
-import { getTrainings } from "@/services/trainingService";
+import { getAllTrainings } from "@/services/trainingService";
 import TrainingTable from "@/components/training/TrainingTable";
 import type { AttendanceRecap } from "@/types/attendance";
 import { getAttendanceRecap } from "@/services/attendanceService";
-import AttendanceRecapTable from "@/components/recap/RecapTable";
+import AttendanceRecapTable from "@/components/attendances/AttendanceRecapTable";
+import type { PaginationData } from "@/types/pagination";
+import Pagination from "@/components/ui/Pagination";
 
 export default function DetailDojoPage() {
   const { id } = useParams();
@@ -42,6 +44,16 @@ export default function DetailDojoPage() {
   const [trainingYear, setTrainingYear] = useState(new Date().getFullYear());
   const [recapMonth, setRecapMonth] = useState(new Date().getMonth() + 1);
   const [recapYear, setRecapYear] = useState(new Date().getFullYear());
+  const [pageNews, setPageNews] = useState(1);
+  const [paginationNews, setPaginationNews] = useState<PaginationData | null>(
+    null,
+  );
+  const [pageKaratekas, setPageKaratekas] = useState(1);
+  const [paginationKaratekas, setPaginationKaratekas] =
+    useState<PaginationData | null>(null);
+  const [pageTrainings, setPageTrainings] = useState(1);
+  const [paginationTrainings, setPaginationTrainings] =
+    useState<PaginationData | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -63,9 +75,10 @@ export default function DetailDojoPage() {
     try {
       setLoadingMembers(true);
 
-      const response = await getKaratekaByDojoId(id!);
+      const response = await getAllKarateka(pageKaratekas, 5, id);
 
-      setMembers(response.data);
+      setMembers(response.data.items);
+      setPaginationKaratekas(response.data.pagination);
     } catch (error) {
       console.error(error);
     } finally {
@@ -77,9 +90,16 @@ export default function DetailDojoPage() {
     try {
       setLoadingNews(true);
 
-      const response = await getNewsByDojoId(id!);
+      const response = await await getAllNews(
+        pageNews,
+        2,
+        undefined,
+        undefined,
+        id,
+      );
 
-      setNews(response.data);
+      setNews(response.data.items);
+      setPaginationNews(response.data.pagination);
     } catch (error) {
       console.error(error);
     } finally {
@@ -91,9 +111,16 @@ export default function DetailDojoPage() {
     try {
       setLoadingTrainings(true);
 
-      const response = await getTrainings(id, String(trainingMonth), String(trainingYear));
+      const response = await getAllTrainings(
+        pageTrainings,
+        5,
+        id,
+        String(trainingMonth),
+        String(trainingYear),
+      );
 
-      setTrainings(response.data);
+      setTrainings(response.data.items);
+      setPaginationTrainings(response.data.pagination);
     } catch (error) {
       console.error(error);
     } finally {
@@ -226,7 +253,7 @@ export default function DetailDojoPage() {
               </div>
 
               <h2 className="text-3xl font-black text-gray-950">
-                {news.length}
+                {paginationNews?.totalItems ?? 0}
               </h2>
             </div>
           </div>
@@ -294,7 +321,26 @@ export default function DetailDojoPage() {
             </div>
           </div>
 
-          <KaratekaTable karateka={members} loading={loadingMembers} readOnly />
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <KaratekaTable
+              karateka={members}
+              loading={loadingMembers}
+              currentPage={paginationKaratekas?.page ?? 1}
+              limit={paginationKaratekas?.limit ?? 10}
+              onDeleted={fetchMembers}
+              onRefresh={fetchMembers}
+            />
+
+            {paginationKaratekas && paginationKaratekas.totalItems > 0 && (
+              <div className="p-6 border-t border-gray-100">
+                <Pagination
+                  currentPage={paginationKaratekas?.page ?? 1}
+                  totalPages={paginationKaratekas?.totalPages ?? 1}
+                  onPageChange={setPageKaratekas}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -312,7 +358,25 @@ export default function DetailDojoPage() {
             </div>
           </div>
 
-          <NewsTable news={news} loading={loadingNews} />
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <NewsTable
+              news={news}
+              loading={loading}
+              currentPage={paginationNews?.page ?? 1}
+              limit={paginationNews?.limit ?? 10}
+              onDeleted={fetchNews}
+            />
+
+            {paginationNews && paginationNews.totalItems > 0 && (
+              <div className="p-6 border-t border-gray-100">
+                <Pagination
+                  currentPage={paginationNews?.page ?? 1}
+                  totalPages={paginationNews?.totalPages ?? 1}
+                  onPageChange={setPageNews}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -365,11 +429,25 @@ export default function DetailDojoPage() {
             </div>
           </div>
 
-          <TrainingTable
-            trainings={trainings}
-            loading={loadingTrainings}
-            readOnly
-          />
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <TrainingTable
+              trainings={trainings}
+              loading={loadingTrainings}
+              currentPage={paginationNews?.page ?? 1}
+              limit={paginationNews?.limit ?? 10}
+              readOnly
+            />
+
+            {paginationTrainings && paginationTrainings.totalItems > 0 && (
+              <div className="p-6 border-t border-gray-100">
+                <Pagination
+                  currentPage={paginationTrainings?.page ?? 1}
+                  totalPages={paginationTrainings?.totalPages ?? 1}
+                  onPageChange={setPageTrainings}
+                />
+              </div>
+            )}
+          </div>
         </div>
       )}
 

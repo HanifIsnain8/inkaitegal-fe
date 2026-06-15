@@ -12,9 +12,9 @@ export default function DojoSection() {
   useEffect(() => {
     const fetchDojos = async () => {
       try {
-        const response = await getAllDojo();
+        const response = await getAllDojo(1, 3);
 
-        setDojos(response.data);
+        setDojos(response.data.items);
       } catch (error) {
         console.error("Gagal mengambil dojo:", error);
       } finally {
@@ -39,7 +39,11 @@ export default function DojoSection() {
 
         {/* Cards */}
         {loading ? (
-          <div className="text-center text-gray-500">Memuat dojo...</div>
+          <div className="text-center text-gray-500 py-10">Memuat dojo...</div>
+        ) : dojos.length === 0 ? (
+          <div className="text-center text-gray-500 py-10">
+            Belum ada dojo.
+          </div>
         ) : (
           <div className="grid md:grid-cols-3 gap-8">
             {dojos.map((dojo) => (

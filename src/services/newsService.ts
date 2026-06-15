@@ -22,8 +22,22 @@ export const createNews = async (payload: CreateNewsPayload) => {
   return response.data;
 };
 
-export const getAllNews = async (): Promise<GetAllNewsResponse> => {
-  const response = await axiosInstance.get<GetAllNewsResponse>("/news");
+export const getAllNews = async (
+  page = 1,
+  limit = 10,
+  title?: string,
+  authorId?: string,
+  dojoId?: string,
+): Promise<GetAllNewsResponse> => {
+  const response = await axiosInstance.get<GetAllNewsResponse>("/news", {
+    params: {
+      page,
+      limit,
+      title,
+      authorId,
+      dojoId,
+    },
+  });
 
   return response.data;
 };

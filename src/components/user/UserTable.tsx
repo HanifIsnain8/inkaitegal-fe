@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import Table from "@/components/ui/Table";
-import Pagination from "@/components/ui/Pagination";
 import { Button } from "@/components/ui/Button";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { resetPassword } from "@/services/userService";
@@ -10,19 +9,18 @@ import type { User } from "@/types/user";
 interface Props {
   users: User[];
   loading: boolean;
+  currentPage?: number;
+  limit?: number;
 }
 
-const ITEMS_PER_PAGE = 5;
-
-export default function UserTable({ users, loading }: Props) {
-  const [currentPage, setCurrentPage] = useState(1);
+export default function UserTable({
+  users,
+  loading,
+  currentPage = 1,
+  limit = 10,
+}: Props) {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const totalPages = Math.ceil(users.length / ITEMS_PER_PAGE);
-  const currentData = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    return users.slice(start, start + ITEMS_PER_PAGE);
-  }, [users, currentPage]);
 
   if (loading) {
     return (
@@ -67,8 +65,7 @@ export default function UserTable({ users, loading }: Props) {
   const columns = [
     {
       header: "No",
-      render: (_: User, index: number) =>
-        (currentPage - 1) * ITEMS_PER_PAGE + index + 1,
+      render: (_: User, index: number) => (currentPage - 1) * limit + index + 1,
     },
 
     {
@@ -101,35 +98,27 @@ export default function UserTable({ users, loading }: Props) {
 
   return (
     <>
-      <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+      <div>
         <Table
-          data={currentData}
+          data={users}
           columns={columns}
           keyExtractor={(item) => item.userId}
         />
 
-        <div className="p-6 border-t border-gray-100">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={setCurrentPage}
-          />
-        </div>
+        <ConfirmDialog
+          open={openDialog}
+          title="Reset Password"
+          description={`Yakin ingin mereset password akun ${selectedUser?.username}?`}
+          confirmText="Reset Password"
+          cancelText="Batal"
+          danger
+          onConfirm={handleResetPassword}
+          onCancel={() => {
+            setOpenDialog(false);
+            setSelectedUser(null);
+          }}
+        />
       </div>
-
-      <ConfirmDialog
-        open={openDialog}
-        title="Reset Password"
-        description={`Yakin ingin mereset password akun ${selectedUser?.username}?`}
-        confirmText="Reset Password"
-        cancelText="Batal"
-        danger
-        onConfirm={handleResetPassword}
-        onCancel={() => {
-          setOpenDialog(false);
-          setSelectedUser(null);
-        }}
-      />
     </>
   );
 }

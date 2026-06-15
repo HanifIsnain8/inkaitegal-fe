@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import TrainingForm from "@/components/training/TrainingForm";
 import { getTrainingById } from "@/services/trainingService";
-import { getKaratekaByDojoId } from "@/services/karatekaService";
+import { getAllKarateka } from "@/services/karatekaService";
 import { getAttendancesByTrainingId } from "@/services/attendanceService";
 import type { Karateka } from "@/types/karateka";
 import type { Training } from "@/types/training";
@@ -35,14 +35,18 @@ export default function EditTrainingPage() {
         );
 
         const [instructorResponse, studentResponse] = await Promise.all([
-          getKaratekaByDojoId(trainingData.dojo.dojoId, "ACTIVE", "INSTRUCTOR"),
-
-          getKaratekaByDojoId(trainingData.dojo.dojoId, "ACTIVE", "STUDENT"),
+          getAllKarateka(
+            1,
+            100,
+            trainingData.dojo.dojoId,
+            "ACTIVE",
+            "INSTRUCTOR",
+          ),
+          getAllKarateka(1, 100, trainingData.dojo.dojoId, "ACTIVE", "STUDENT"),
         ]);
 
-        setInstructors(instructorResponse.data);
-
-        setStudents(studentResponse.data);
+        setInstructors(instructorResponse.data.items);
+        setStudents(studentResponse.data.items);
       } catch (error) {
         console.error(error);
       } finally {

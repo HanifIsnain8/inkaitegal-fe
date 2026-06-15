@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import type { AttendanceRecap } from "@/types/attendance";
 import { getAttendanceRecap } from "@/services/attendanceService";
-import AttendanceRecapTable from "@/components/recap/RecapTable";
+import AttendanceRecapTable from "@/components/attendances/AttendanceRecapTable";
 
 export default function AttendanceRecapPage() {
   const { user } = useAuth();
@@ -15,7 +15,11 @@ export default function AttendanceRecapPage() {
     try {
       setLoading(true);
 
-      const response = await getAttendanceRecap(user?.dojo?.dojoId!, month, year);
+      const response = await getAttendanceRecap(
+        user?.dojo?.dojoId!,
+        month,
+        year,
+      );
 
       setRecaps(response.data);
     } catch (error) {

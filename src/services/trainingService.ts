@@ -5,13 +5,17 @@ import type {
   UpdateTrainingRequest,
 } from "@/types/training";
 
-export const getTrainings = async (
+export const getAllTrainings = async (
+  page = 1,
+  limit = 10,
   dojoId?: string,
   month?: string,
   year?: string,
 ) => {
   const response = await axiosInstance.get<GetTrainingResponse>("/trainings", {
     params: {
+      page,
+      limit,
       dojoId,
       month,
       year,

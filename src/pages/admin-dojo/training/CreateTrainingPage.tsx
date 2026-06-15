@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import TrainingForm from "@/components/training/TrainingForm";
-import { getKaratekaByDojoId } from "@/services/karatekaService";
+import { getAllKarateka } from "@/services/karatekaService";
 import type { Karateka } from "@/types/karateka";
 
 export default function CreateTrainingPage() {
@@ -14,14 +14,12 @@ export default function CreateTrainingPage() {
     const fetchData = async () => {
       try {
         const [instructorResponse, studentResponse] = await Promise.all([
-          getKaratekaByDojoId(user?.dojo?.dojoId!, "ACTIVE", "INSTRUCTOR"),
-
-          getKaratekaByDojoId(user?.dojo?.dojoId!, "ACTIVE", "STUDENT"),
+          getAllKarateka(1, 100, user?.dojo?.dojoId!, "ACTIVE", "INSTRUCTOR"),
+          getAllKarateka(1, 100, user?.dojo?.dojoId!, "ACTIVE", "STUDENT"),
         ]);
 
-        setInstructors(instructorResponse.data);
-
-        setStudents(studentResponse.data);
+        setInstructors(instructorResponse.data.items);
+        setStudents(studentResponse.data.items);
       } catch (error) {
         console.error(error);
       } finally {

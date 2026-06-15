@@ -1,5 +1,10 @@
 import axiosInstance from "@/lib/axios";
-import type { CreateDojoPayload, Dojo, GetAllDojoResponse, updateDojoPayload } from "@/types/dojo";
+import type {
+  CreateDojoPayload,
+  Dojo,
+  GetAllDojoResponse,
+  updateDojoPayload,
+} from "@/types/dojo";
 
 export const createDojo = async (payload: CreateDojoPayload) => {
   const response = await axiosInstance.post("/dojo", payload);
@@ -7,8 +12,16 @@ export const createDojo = async (payload: CreateDojoPayload) => {
   return response.data;
 };
 
-export const getAllDojo = async (): Promise<GetAllDojoResponse> => {
-  const response = await axiosInstance.get<GetAllDojoResponse>("/dojo");
+export const getAllDojo = async (
+  page = 1,
+  limit = 10,
+): Promise<GetAllDojoResponse> => {
+  const response = await axiosInstance.get<GetAllDojoResponse>("/dojo", {
+    params: {
+      page,
+      limit,
+    },
+  });
 
   return response.data;
 };
@@ -23,7 +36,10 @@ export const getDojoById = async (dojoId: string): Promise<Dojo> => {
   return response.data.data;
 };
 
-export const updateDojo = async (dojoId: string, payload: updateDojoPayload) => {
+export const updateDojo = async (
+  dojoId: string,
+  payload: updateDojoPayload,
+) => {
   const response = await axiosInstance.put(`/dojo/${dojoId}`, payload);
 
   return response.data;

@@ -1,7 +1,6 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Table from "@/components/ui/Table";
-import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import BeltBadge from "@/components/ui/BeltBadge";
@@ -16,15 +15,19 @@ import { useAuth } from "@/context/AuthContext";
 interface Props {
   karateka: Karateka[];
   loading: boolean;
+  currentPage?: number;
+  limit?: number;
+  onDeleted?: () => Promise<void>;
   onRefresh?: () => Promise<void>;
   readOnly?: boolean;
 }
 
-const ITEMS_PER_PAGE = 5;
-
 export default function KaratekaTable({
   karateka,
   loading,
+  currentPage = 1,
+  limit = 10,
+  onDeleted,
   onRefresh,
   readOnly,
 }: Props) {
@@ -32,14 +35,6 @@ export default function KaratekaTable({
 
   const { user } = useAuth();
   const routePrefix = getRoutePrefix(user?.role);
-  const [currentPage, setCurrentPage] = useState(1);
-  const totalPages = Math.ceil(karateka.length / ITEMS_PER_PAGE);
-  const currentData = useMemo(() => {
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    const end = start + ITEMS_PER_PAGE;
-    return karateka.slice(start, end);
-  }, [karateka, currentPage]);
-
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedKarateka, setSelectedKarateka] = useState<Karateka | null>(
     null,
@@ -88,7 +83,7 @@ export default function KaratekaTable({
     {
       header: "No",
       render: (_: Karateka, index: number) =>
-        (currentPage - 1) * ITEMS_PER_PAGE + index + 1,
+        (currentPage - 1) * limit + index + 1,
     },
 
     {
@@ -164,20 +159,12 @@ export default function KaratekaTable({
   ];
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+    <div>
       <Table
-        data={currentData}
+        data={karateka}
         columns={columns}
         keyExtractor={(item) => item.karatekaId}
       />
-
-      <div className="p-6 border-t border-gray-100">
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-        />
-      </div>
 
       {!readOnly && (
         <ConfirmDialog

@@ -1,3 +1,5 @@
+import type { PaginationData } from "./pagination";
+
 export type Gender = "MALE" | "FEMALE";
 
 export type Status = "ACTIVE" | "INACTIVE";
@@ -46,7 +48,10 @@ export interface InstructorOption {
 export interface GetAllKaratekaResponse {
   status: string;
   message: string;
-  data: Karateka[];
+  data: {
+    items: Karateka[];
+    pagination: PaginationData;
+  };
 }
 
 export interface CreateKaratekaRequest {
