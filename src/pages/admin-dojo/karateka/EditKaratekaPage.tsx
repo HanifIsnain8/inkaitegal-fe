@@ -54,6 +54,7 @@ export default function EditKaratekaPage() {
           parentPhone: karateka.parentPhone,
           belt: karateka.belt,
           role: karateka.role,
+          joinedAt: karateka.joinedAt,
         }}
       />
     </div>

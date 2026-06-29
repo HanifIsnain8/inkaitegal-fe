@@ -6,6 +6,7 @@ export interface User {
   userId: string;
   name: string;
   username: string;
+  email: string;
   role: "admin-pusat" | "admin-dojo";
   dojo?: {
     dojoId: string;
@@ -20,4 +21,14 @@ export interface GetAllUserResponse {
     items: User[];
     pagination: PaginationData;
   };
+}
+
+export interface UpdateProfilePayload {
+  name?: string;
+  username?: string;
+  email?: string;
+}
+
+export interface ResetUserPasswordPayload {
+  newPassword: string;
 }

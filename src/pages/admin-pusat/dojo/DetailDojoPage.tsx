@@ -7,6 +7,7 @@ import {
   Users,
   Newspaper,
   CalendarDays,
+  Mail,
 } from "lucide-react";
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
@@ -75,7 +76,7 @@ export default function DetailDojoPage() {
     try {
       setLoadingMembers(true);
 
-      const response = await getAllKarateka(pageKaratekas, 5, id);
+      const response = await getAllKarateka(pageKaratekas, 5, undefined, id);
 
       setMembers(response.data.items);
       setPaginationKaratekas(response.data.pagination);
@@ -90,13 +91,7 @@ export default function DetailDojoPage() {
     try {
       setLoadingNews(true);
 
-      const response = await await getAllNews(
-        pageNews,
-        2,
-        undefined,
-        undefined,
-        id,
-      );
+      const response = await getAllNews(pageNews, 5, undefined, undefined, id);
 
       setNews(response.data.items);
       setPaginationNews(response.data.pagination);
@@ -145,24 +140,20 @@ export default function DetailDojoPage() {
   useEffect(() => {
     if (activeTab !== "anggota") return;
 
-    if (members.length > 0) return;
-
     fetchMembers();
-  }, [activeTab]);
+  }, [activeTab, pageKaratekas]);
 
   useEffect(() => {
     if (activeTab !== "berita") return;
 
-    if (news.length > 0) return;
-
     fetchNews();
-  }, [activeTab]);
+  }, [activeTab, pageNews]);
 
   useEffect(() => {
     if (!id || activeTab !== "latihan") return;
 
     fetchTrainings();
-  }, [id, activeTab, trainingMonth, trainingYear]);
+  }, [id, activeTab, trainingMonth, trainingYear, pageTrainings]);
 
   useEffect(() => {
     if (activeTab !== "rekap") return;
@@ -214,6 +205,13 @@ export default function DetailDojoPage() {
               </div>
 
               {/* Phone */}
+              {/* <div className="flex items-center gap-2">
+                <Mail size={18} className="text-blue-600" />
+
+                {dojo.email}
+              </div> */}
+
+              {/* Phone */}
               <div className="flex items-center gap-2">
                 <Phone size={18} className="text-blue-600" />
 
@@ -236,7 +234,7 @@ export default function DetailDojoPage() {
               <div className="flex items-center gap-2 mb-2">
                 <Users size={18} className="text-blue-600" />
 
-                <p className="text-sm font-semibold text-gray-500">Anggota</p>
+                <p className="text-sm font-semibold text-gray-500">Karateka</p>
               </div>
 
               <h2 className="text-3xl font-black text-gray-950">
@@ -261,7 +259,7 @@ export default function DetailDojoPage() {
       </div>
 
       {/* Tabs */}
-      <div className="bg-white rounded-3xl border border-gray-100 p-2 flex gap-2 w-fit">
+      <div className="bg-white rounded-3xl border border-gray-100 p-2 flex gap-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab("anggota")}
           className={`px-5 h-11 rounded-2xl text-sm font-semibold transition ${
@@ -329,6 +327,7 @@ export default function DetailDojoPage() {
               limit={paginationKaratekas?.limit ?? 10}
               onDeleted={fetchMembers}
               onRefresh={fetchMembers}
+              readOnly
             />
 
             {paginationKaratekas && paginationKaratekas.totalItems > 0 && (
@@ -361,7 +360,7 @@ export default function DetailDojoPage() {
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <NewsTable
               news={news}
-              loading={loading}
+              loading={loadingNews}
               currentPage={paginationNews?.page ?? 1}
               limit={paginationNews?.limit ?? 10}
               onDeleted={fetchNews}
@@ -395,7 +394,10 @@ export default function DetailDojoPage() {
             <div className="flex items-center gap-3">
               <select
                 value={trainingMonth}
-                onChange={(e) => setTrainingMonth(Number(e.target.value))}
+                onChange={(e) => {
+                  setPageTrainings(1);
+                  setTrainingMonth(Number(e.target.value));
+                }}
                 className="h-10 px-3 border border-gray-300 rounded-lg"
               >
                 <option value={1}>Januari</option>
@@ -414,7 +416,10 @@ export default function DetailDojoPage() {
 
               <select
                 value={trainingYear}
-                onChange={(e) => setTrainingYear(Number(e.target.value))}
+                onChange={(e) => {
+                  setPageTrainings(1);
+                  setTrainingYear(Number(e.target.value));
+                }}
                 className="h-10 px-3 border border-gray-300 rounded-lg"
               >
                 {Array.from(
@@ -433,8 +438,8 @@ export default function DetailDojoPage() {
             <TrainingTable
               trainings={trainings}
               loading={loadingTrainings}
-              currentPage={paginationNews?.page ?? 1}
-              limit={paginationNews?.limit ?? 10}
+              currentPage={paginationTrainings?.page ?? 1}
+              limit={paginationTrainings?.limit ?? 10}
               readOnly
             />
 

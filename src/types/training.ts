@@ -40,3 +40,15 @@ export interface UpdateTrainingRequest {
   trainingEnd: string;
   instructorId: string;
 }
+
+export interface TrainingLed {
+  trainingId: string;
+  title: string;
+  trainingStart: string;
+  trainingEnd: string;
+  dojo: {
+    dojoId: string;
+    dojoName: string;
+  };
+  participantCount: number;
+}

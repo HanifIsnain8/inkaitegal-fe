@@ -54,4 +54,5 @@ export interface AttendanceRecap {
   permission: number;
   absent: number;
   attendanceRate: number;
+  prediction?: "ACTIVE" | "INACTIVE";
 }

@@ -26,24 +26,30 @@ export default function DojoSection() {
   }, []);
 
   return (
-    <section id="dojo" className="py-24 bg-gray-50">
+    <section id="dojo" className="py-24 bg-gray-100">
       <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-black text-gray-950 tracking-tight">
-            Dojo Kami
-          </h2>
+        <div className="max-w-3xl mx-auto text-center mb-16">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="w-10 h-[2px] bg-blue-600"></div>
 
-          <div className="w-16 h-1 bg-red-600 rounded-full mx-auto mt-5"></div>
+            <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Dojo INKAI
+            </span>
+
+            <div className="w-10 h-[2px] bg-blue-600"></div>
+          </div>
+
+          <h1 className="text-5xl font-black text-gray-950 tracking-tight">
+            Daftar Dojo INKAI
+          </h1>
         </div>
 
         {/* Cards */}
         {loading ? (
           <div className="text-center text-gray-500 py-10">Memuat dojo...</div>
         ) : dojos.length === 0 ? (
-          <div className="text-center text-gray-500 py-10">
-            Belum ada dojo.
-          </div>
+          <div className="text-center text-gray-500 py-10">Belum ada dojo.</div>
         ) : (
           <div className="grid md:grid-cols-3 gap-8">
             {dojos.map((dojo) => (
@@ -63,7 +69,7 @@ export default function DojoSection() {
         <div className="flex justify-center mt-14">
           <Link
             to="/dojo"
-            className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-red-600 transition-colors uppercase tracking-wider group"
+            className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-blue-600 transition-colors uppercase tracking-wider group"
           >
             Lihat Semua Dojo
             <ArrowRight

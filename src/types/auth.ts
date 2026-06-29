@@ -10,6 +10,7 @@ export interface LoginResponse {
     userId: string;
     name: string;
     username: string;
+    email: string;
     role: "ADMIN_PUSAT" | "ADMIN_DOJO";
     dojo?: {
       dojoId: string;
@@ -17,4 +18,13 @@ export interface LoginResponse {
     };
   };
   access_token: string;
+}
+
+export interface ForgotPasswordPayload {
+  email: string;
+}
+
+export interface ResetPasswordPayload {
+  token: string;
+  newPassword: string;
 }

@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { getDojoById, updateDojo } from "@/services/dojoService";
-import { changePassword, getProfile } from "@/services/userService";
+import {
+  changePassword,
+  getProfile,
+  updateProfile,
+} from "@/services/userService";
 import type { Dojo } from "@/types/dojo";
 import type { User } from "@/types/user";
-import EditDojoModal from "@/components/dojo/EditDojoModal";
+import EditDojoModal from "@/components/profile/EditDojoModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import { toast } from "sonner";
+import EditProfileModal from "@/components/profile/EditProfileModal";
+import InfoItem from "@/components/ui/InfoItem";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [dojo, setDojo] = useState<Dojo | null>(null);
   const [loading, setLoading] = useState(true);
   const [openChangePassword, setOpenChangePassword] = useState(false);
+  const [openEditProfile, setOpenEditProfile] = useState(false);
   const [openEditDojo, setOpenEditDojo] = useState(false);
 
   useEffect(() => {
@@ -44,6 +51,48 @@ export default function ProfilePage() {
     newPassword: string;
   }) => {
     return await changePassword(data);
+  };
+
+  const handleUpdateProfile = async (data: {
+    name: string;
+    username: string;
+    email: string;
+  }) => {
+    if (!user) return;
+
+    try {
+      const payload: {
+        name?: string;
+        username?: string;
+        email?: string;
+      } = {};
+
+      if (data.name !== user.name) {
+        payload.name = data.name;
+      }
+
+      if (data.username !== user.username) {
+        payload.username = data.username;
+      }
+
+      if (data.email !== user.email) {
+        payload.email = data.email;
+      }
+      if (Object.keys(payload).length === 0) {
+        toast.info("Tidak ada perubahan data");
+        return;
+      }
+
+      await updateProfile(payload);
+
+      const profileResponse = await getProfile();
+
+      setUser(profileResponse.data);
+      setOpenEditProfile(false);
+      toast.success("Profil berhasil diperbarui");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Gagal memperbarui profil");
+    }
   };
 
   const handleUpdateDojo = async (data: {
@@ -125,13 +174,17 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-bold">Informasi Akun</h2>
 
-            <Button variant="edit">Edit</Button>
+            <Button variant="edit" onClick={() => setOpenEditProfile(true)}>
+              Edit
+            </Button>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
-            <InfoItem label="Nama" value={user.name} />
+            <InfoItem label="Nama Akun" value={user.name} />
 
             <InfoItem label="Username" value={user.username} />
+
+            <InfoItem label="Email Akun" value={user.email} />
 
             <InfoItem
               label="Role"
@@ -179,16 +232,17 @@ export default function ProfilePage() {
         onClose={() => setOpenEditDojo(false)}
         onSubmit={handleUpdateDojo}
       />
-    </div>
-  );
-}
 
-function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-sm text-gray-500 mb-1">{label}</p>
-
-      <p className="font-semibold text-gray-900">{value}</p>
+      <EditProfileModal
+        open={openEditProfile}
+        profile={{
+          name: user.name,
+          username: user.username,
+          email: user.email,
+        }}
+        onClose={() => setOpenEditProfile(false)}
+        onSubmit={handleUpdateProfile}
+      />
     </div>
   );
 }

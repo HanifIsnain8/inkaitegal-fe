@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { getRoutePrefix } from "@/lib/route";
 import { useAuth } from "@/context/AuthContext";
+import { Textarea } from "../ui/Textarea";
+import { toast } from "sonner";
 
 interface Props {
   type: "create" | "edit";
@@ -44,7 +46,7 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
       // CREATE
       if (type === "create") {
         if (!image) {
-          alert("Gambar wajib dipilih");
+          toast.error("Gambar wajib dipilih");
           return;
         }
 
@@ -78,43 +80,26 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
       className="bg-white rounded-3xl border border-gray-100 p-8 space-y-6"
     >
       {/* Title */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Judul
-        </label>
-
-        <div className="relative">
-          <FileText
-            size={18}
-            className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 z-10"
-          />
-
-          <Input
-            type="text"
-            placeholder="Masukkan judul berita"
-            className="h-12 pl-11 pr-4"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            required
-          />
-        </div>
-      </div>
+      <Input
+        label="Judul"
+        type="text"
+        placeholder="Masukkan judul berita"
+        value={title}
+        leftIcon={<FileText size={18} />}
+        className="h-12"
+        onChange={(e) => setTitle(e.target.value)}
+        required
+      />
 
       {/* Content */}
-      <div>
-        <label className="block text-sm font-semibold text-gray-700 mb-2">
-          Content
-        </label>
-
-        <textarea
-          rows={10}
-          placeholder="Masukkan isi berita"
-          value={content}
-          onChange={(e) => setContent(e.target.value)}
-          className="w-full px-4 py-3 rounded-xl border border-gray-300 hover:shadow-sm text-gray-700 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors resize-none"
-          required
-        />
-      </div>
+      <Textarea
+        label="Content"
+        rows={10}
+        placeholder="Masukkan isi berita"
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        required
+      />
 
       {/* Image Upload */}
       <div>
@@ -157,7 +142,7 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
               const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
 
               if (!allowedTypes.includes(file.type)) {
-                alert("File harus berupa JPG, JPEG, atau PNG");
+                toast.error("File harus berupa JPG, JPEG, atau PNG");
                 e.target.value = "";
                 return;
               }
@@ -165,7 +150,7 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
               const maxSize = 1024 * 1024; // 1 MB
 
               if (file.size > maxSize) {
-                alert("Ukuran gambar maksimal 1 MB");
+                toast.error("Ukuran gambar maksimal 1 MB");
                 e.target.value = "";
                 return;
               }
@@ -184,12 +169,8 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
 
       {/* Actions */}
       <div className="flex justify-end gap-3 pt-4">
-        <Button type="submit" disabled={loading}>
-          {loading
-            ? "Menyimpan..."
-            : type === "create"
-              ? "Tambah Berita"
-              : "Simpan Perubahan"}
+        <Button type="submit" isLoading={loading}>
+          {type === "create" ? "Tambah Berita" : "Simpan Perubahan"}
         </Button>
       </div>
     </form>

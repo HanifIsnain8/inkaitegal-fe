@@ -43,6 +43,8 @@ import EditTrainingPage from "@/pages/admin-dojo/training/EditTrainingPage";
 import DetailTrainingPageReadOnly from "@/pages/admin-pusat/training/DetailTrainingPage";
 import AttendanceRecapPage from "@/pages/admin-dojo/recap/AttendanceRecapPage";
 import ProfilePageDojo from "@/pages/admin-dojo/profile/ProfilePage";
+import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
+import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
 
 const router = createBrowserRouter([
   // Landing
@@ -83,6 +85,14 @@ const router = createBrowserRouter([
       {
         path: "/login",
         element: <Login />,
+      },
+      {
+        path: "/forgot-password",
+        element: <ForgotPasswordPage />,
+      },
+      {
+        path: "/reset-password",
+        element: <ResetPasswordPage />,
       },
     ],
   },

@@ -12,7 +12,7 @@ export default function UserPage() {
   const [pagination, setPagination] = useState<PaginationData | null>(null);
 
   useEffect(() => {
-    const fetchNews = async () => {
+    const fetchUser = async () => {
       try {
         const response = await getAllUser(page, 10);
 
@@ -25,16 +25,16 @@ export default function UserPage() {
       }
     };
 
-    fetchNews();
+    fetchUser();
   }, []);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">User</h1>
+          <h1 className="text-2xl font-bold">Pengguna</h1>
 
-          <p className="text-sm text-gray-500">Kelola user.</p>
+          <p className="text-sm text-gray-500">Kelola pengguna.</p>
         </div>
       </div>
 

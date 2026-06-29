@@ -10,15 +10,10 @@ import { toast } from "sonner";
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-
   const [error, setError] = useState("");
-
   const [showPassword, setShowPassword] = useState(false);
-
   const [isLoading, setIsLoading] = useState(false);
-
   const { login } = useAuth();
-
   const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -37,6 +32,7 @@ export default function Login() {
         userId: result.data.userId,
         name: result.data.name,
         username: result.data.username,
+        email: result.data.email,
         role: result.data.role === "ADMIN_PUSAT" ? "admin-pusat" : "admin-dojo",
         dojo: result.data.dojo,
       });
@@ -85,17 +81,6 @@ export default function Login() {
       {/* Right Side */}
       <div className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-md">
-          {/* Mobile Logo */}
-          <div className="lg:hidden flex justify-center mb-8">
-            <div className="w-24 h-24 rounded-3xl bg-white shadow-xl flex items-center justify-center">
-              <img
-                src="/logo.png"
-                alt="logo"
-                className="w-16 h-16 object-contain"
-              />
-            </div>
-          </div>
-
           {/* Card */}
           <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 border border-slate-200">
             {/* Header */}
@@ -110,58 +95,37 @@ export default function Login() {
             {/* Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Username */}
-              <div>
-                <label className="text-sm font-medium text-slate-700 mb-2 block">
-                  Username
-                </label>
 
-                <div className="relative">
-                  <User
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
+              <Input
+                type="text"
+                label="Username"
+                placeholder="Masukkan username"
+                className="h-12"
+                value={username}
+                leftIcon={<User size={18} />}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
 
-                  <Input
-                    type="text"
-                    placeholder="Masukkan username"
-                    className="h-12 pl-11 pr-4"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="text-sm font-medium text-slate-700 mb-2 block">
-                  Password
-                </label>
-
-                <div className="relative">
-                  <Lock
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
-                  />
-
-                  <Input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Masukkan password"
-                    className="h-12 pl-11 pr-12"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-
+              <Input
+                label="Password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Masukkan password"
+                className="h-12"
+                value={password}
+                leftIcon={<Lock size={18} />}
+                onChange={(e) => setPassword(e.target.value)}
+                rightIcon={
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition"
+                    className="flex items-center"
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
-                </div>
-              </div>
+                }
+                required
+              />
 
               {/* Error */}
               {error && (
@@ -170,7 +134,7 @@ export default function Login() {
                 </div>
               )}
 
-              {/* Forgot Password */}
+              {/* Forgot Password  */}
               <div className="flex justify-end">
                 <Link
                   to="/forgot-password"

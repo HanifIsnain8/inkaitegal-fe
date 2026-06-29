@@ -23,14 +23,6 @@ export default function DojoTable({
     );
   }
 
-  if (dojos.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-500">
-        Belum ada dojo.
-      </div>
-    );
-  }
-
   const columns = [
     {
       header: "No",
@@ -58,7 +50,7 @@ export default function DojoTable({
     },
 
     {
-      header: "Anggota",
+      header: "Karateka",
       render: (dojo: Dojo) => (
         <span className="text-sm text-gray-700">
           {dojo.totalMembers || "0"}

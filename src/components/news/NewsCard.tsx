@@ -48,7 +48,7 @@ export default function NewsCard({
         </div>
 
         {/* Title */}
-        <h3 className="text-lg font-bold text-gray-950 group-hover:text-red-600 transition-colors line-clamp-2">
+        <h3 className="text-lg font-bold text-gray-950 group-hover:text-blue-600 transition-colors line-clamp-2">
           {title}
         </h3>
 
@@ -61,7 +61,7 @@ export default function NewsCard({
         <div className="mt-auto pt-4 border-t border-gray-50">
           <Link
             to={`/berita/${newsId}`}
-            className="inline-flex items-center text-sm font-bold text-red-600 hover:text-red-700 transition-colors gap-1 group/btn"
+            className="inline-flex items-center text-sm font-bold text-blue-600 hover:text-blue-700 transition-colors gap-1 group/btn"
           >
             Lihat Detail
 

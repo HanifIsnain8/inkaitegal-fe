@@ -23,7 +23,7 @@ export default function TrainingPage() {
 
       const response = await getAllTrainings(
         page,
-        10,
+        5,
         user?.dojo?.dojoId!,
         String(month),
         String(year),

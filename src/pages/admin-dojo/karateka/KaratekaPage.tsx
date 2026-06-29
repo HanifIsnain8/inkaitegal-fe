@@ -11,17 +11,23 @@ import Pagination from "@/components/ui/Pagination";
 export default function KaratekaPage() {
   const { user } = useAuth();
   const [karateka, setKarateka] = useState<Karateka[]>([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationData | null>(null);
 
-  const fetchKarateka = async () => {
+  const fetchKarateka = async (pageNumber = page, keyword = search) => {
     if (!user?.dojo?.dojoId) return;
 
     try {
       setLoading(true);
 
-      const response = await getAllKarateka(page, 10, user.dojo.dojoId);
+      const response = await getAllKarateka(
+        pageNumber,
+        5,
+        keyword,
+        user.dojo.dojoId,
+      );
 
       setKarateka(response.data.items);
       setPagination(response.data.pagination);
@@ -54,6 +60,49 @@ export default function KaratekaPage() {
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        {/* Filter */}
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    setPage(1);
+                    fetchKarateka(1, search);
+                  }
+                }}
+                placeholder="Cari nama anggota..."
+                className="h-10 w-64 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+
+              <Button
+                onClick={() => {
+                  setPage(1);
+                  fetchKarateka(1, search);
+                }}
+              >
+                Cari
+              </Button>
+
+              {search && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                    fetchKarateka(1, "");
+                  }}
+                >
+                  Reset
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
         <KaratekaTable
           karateka={karateka}
           loading={loading}

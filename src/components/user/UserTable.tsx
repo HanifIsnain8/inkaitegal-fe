@@ -2,9 +2,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import Table from "@/components/ui/Table";
 import { Button } from "@/components/ui/Button";
-import ConfirmDialog from "@/components/ui/ConfirmDialog";
-import { resetPassword } from "@/services/userService";
+import ResetUserPasswordModal from "@/components/user/ResetUserPasswordModal";
 import type { User } from "@/types/user";
+import { resetUserPassword } from "@/services/userService";
 
 interface Props {
   users: User[];
@@ -19,7 +19,7 @@ export default function UserTable({
   currentPage = 1,
   limit = 10,
 }: Props) {
-  const [openDialog, setOpenDialog] = useState(false);
+  const [openModal, setOpenModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
   if (loading) {
@@ -38,27 +38,31 @@ export default function UserTable({
     );
   }
 
-  const handleOpenDialog = (user: User) => {
+  const handleOpenModal = (user: User) => {
     setSelectedUser(user);
-    setOpenDialog(true);
+    setOpenModal(true);
   };
 
-  const handleResetPassword = async () => {
+  const handleResetPassword = async (newPassword: string) => {
     if (!selectedUser) return;
 
     try {
-      const response = await resetPassword(selectedUser.userId);
+      const response = await resetUserPassword(selectedUser.userId, {
+        newPassword,
+      });
 
       toast.success("Berhasil", {
         description: response.message,
       });
 
-      setOpenDialog(false);
+      setOpenModal(false);
       setSelectedUser(null);
     } catch (error: any) {
       toast.error("Gagal", {
-        description: error.response?.data?.message || "Gagal mereset password",
+        description: error.response?.data?.message ?? "Gagal mereset password",
       });
+
+      throw error;
     }
   };
 
@@ -81,6 +85,12 @@ export default function UserTable({
     },
 
     {
+      header: "Email",
+      align: "left" as const,
+      render: (item: User) => item.email,
+    },
+
+    {
       header: "Dojo",
       align: "left" as const,
       render: (item: User) => item.dojo?.dojoName || "-",
@@ -89,7 +99,7 @@ export default function UserTable({
     {
       header: "Action",
       render: (item: User) => (
-        <Button variant="danger" onClick={() => handleOpenDialog(item)}>
+        <Button variant="danger" onClick={() => handleOpenModal(item)}>
           Reset Password
         </Button>
       ),
@@ -105,18 +115,14 @@ export default function UserTable({
           keyExtractor={(item) => item.userId}
         />
 
-        <ConfirmDialog
-          open={openDialog}
-          title="Reset Password"
-          description={`Yakin ingin mereset password akun ${selectedUser?.username}?`}
-          confirmText="Reset Password"
-          cancelText="Batal"
-          danger
-          onConfirm={handleResetPassword}
-          onCancel={() => {
-            setOpenDialog(false);
+        <ResetUserPasswordModal
+          open={openModal}
+          username={selectedUser?.username}
+          onClose={() => {
+            setOpenModal(false);
             setSelectedUser(null);
           }}
+          onSubmit={handleResetPassword}
         />
       </div>
     </>

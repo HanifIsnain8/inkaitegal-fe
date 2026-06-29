@@ -29,8 +29,7 @@ export default function Navbar({ sidebarOpen, setSidebarOpen }: NavbarProps) {
         </div>
         <div className="text-right">
           <p className="text-sm font-semibold text-slate-800">{user?.name}</p>
-
-          <p className="text-xs text-slate-500 capitalize">{user?.role}</p>
+          <p className="text-xs text-slate-500 capitalize">{user?.username}</p>
         </div>
       </div>
     </header>

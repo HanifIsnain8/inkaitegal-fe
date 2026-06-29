@@ -7,8 +7,6 @@ import { getAllNews } from "@/services/newsService";
 import type { News } from "@/types/news";
 import type { PaginationData } from "@/types/pagination";
 
-const ITEMS_PER_PAGE = 6;
-
 export default function NewsListPage() {
   const [news, setNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,30 +15,30 @@ export default function NewsListPage() {
   const [pagination, setPagination] = useState<PaginationData | null>(null);
 
   // Fetch news
+  const fetchNews = async () => {
+    try {
+      const response = await getAllNews(page, 6);
+
+      setNews(response.data.items);
+      setPagination(response.data.pagination);
+    } catch (error) {
+      console.error("Gagal mengambil berita:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchNews = async () => {
-      try {
-        const response = await getAllNews(page, 6);
-
-        setNews(response.data.items);
-        setPagination(response.data.pagination);
-      } catch (error) {
-        console.error("Gagal mengambil berita:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchNews();
-  }, []);
+  }, [page]);
 
   return (
-    <section id="berita" className="min-h-screen py-24 bg-gray-50">
+    <section id="berita" className="min-h-screen py-24 bg-gray-100">
       <div className="max-w-7xl mx-auto px-6">
         {/* Back */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-red-600 transition-colors mb-10 group"
+          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors mb-10 group"
         >
           <ArrowLeft
             size={16}
@@ -50,17 +48,25 @@ export default function NewsListPage() {
         </Link>
 
         {/* Header */}
-        <div className="text-center mb-16">
+        <div className="max-w-3xl mx-auto text-center mb-16">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="w-10 h-[2px] bg-blue-600"></div>
+
+            <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Berita INKAI
+            </span>
+
+            <div className="w-10 h-[2px] bg-blue-600"></div>
+          </div>
+
           <h1 className="text-5xl font-black text-gray-950 tracking-tight">
-            Semua Berita
+            Informasi & Kegiatan Terkini
           </h1>
 
-          <p className="mt-5 text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Informasi terbaru mengenai kegiatan, prestasi, dan agenda INKAI Kota
-            Tegal.
+          <p className="mt-5 text-gray-600 leading-relaxed">
+            Ikuti perkembangan terbaru, kegiatan dojo, prestasi karateka, dan
+            berbagai informasi seputar INKAI Kota Tegal.
           </p>
-
-          <div className="w-20 h-1 bg-red-600 rounded-full mx-auto mt-6"></div>
         </div>
 
         {/* Loading */}

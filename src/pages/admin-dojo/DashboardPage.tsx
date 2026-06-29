@@ -72,7 +72,7 @@ export default function DashboardDojoPage() {
     },
     {
       title: "Total Pelatih",
-      value: dashboard?.totalInstructor ?? 0,
+      value: dashboard?.totalCoach ?? 0,
       icon: UserCheck,
     },
     // {

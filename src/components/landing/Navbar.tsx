@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
+import logo from "../../assets/logo.png";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
   const location = useLocation();
+  const isHomePage = location.pathname === "/";
 
   const navItems = [
     { label: "Home", href: "/#home", id: "home" },
@@ -49,6 +51,19 @@ export default function Navbar() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, [location.pathname]);
 
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   // Navigation handler
   const handleNavigation = (id: string, href: string) => {
     const section = document.getElementById(id);
@@ -66,14 +81,24 @@ export default function Navbar() {
   };
 
   return (
-    <header className="fixed top-0 left-0 w-full bg-white/90 backdrop-blur-md border-b border-gray-100 z-50">
+    <header
+      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+        !isHomePage || scrolled
+          ? "bg-slate-900/95 backdrop-blur-md shadow-md"
+          : "bg-transparent"
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-6 h-16 relative flex items-center">
         {/* Logo */}
-        <div className="flex items-center gap-2 z-10">
-          <span className="text-xl font-black tracking-wider text-gray-950">
-            INKAI
-            <span className="text-red-600">.</span>
-            TEGAL
+        <div className="flex items-center gap-3 z-10">
+          <img
+            src={logo}
+            alt="INKAI Tegal"
+            className="h-8 w-8 object-contain"
+          />
+
+          <span className="text-xl font-black tracking-wider text-white">
+            INKAI TEGAL
           </span>
         </div>
 
@@ -86,15 +111,19 @@ export default function Navbar() {
               <button
                 key={item.label}
                 onClick={() => handleNavigation(item.id, item.href)}
-                className={`relative transition-colors duration-200 ${
-                  isActive ? "text-red-600" : "text-gray-600 hover:text-red-600"
+                className={`relative transition-colors duration-200 font-bold ${
+                  isActive
+                    ? "text-white"
+                    : scrolled
+                      ? "text-gray-300 hover:text-white"
+                      : "text-white/80 hover:text-white"
                 }`}
               >
                 {item.label}
 
                 {/* Active Line */}
                 <span
-                  className={`absolute left-0 -bottom-2 h-[2px] bg-red-600 rounded-full transition-all duration-300 ${
+                  className={`absolute left-0 -bottom-2 h-[2px] bg-white rounded-full transition-all duration-300 ${
                     isActive ? "w-full" : "w-0"
                   }`}
                 ></span>
@@ -130,7 +159,9 @@ export default function Navbar() {
                 key={item.label}
                 onClick={() => handleNavigation(item.id, item.href)}
                 className={`transition-colors py-1 text-left ${
-                  isActive ? "text-red-600" : "text-gray-700 hover:text-red-600"
+                  isActive
+                    ? "text-blue-600"
+                    : "text-gray-700 hover:text-blue-600"
                 }`}
               >
                 {item.label}

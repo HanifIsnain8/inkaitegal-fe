@@ -6,7 +6,8 @@ import {
   CalendarDays,
   LogOut,
   User2,
-  ClipboardList 
+  ClipboardList,
+  X,
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -19,7 +20,7 @@ interface SidebarProps {
   setSidebarOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-export default function Sidebar({ sidebarOpen }: SidebarProps) {
+export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const role = user?.role;
@@ -42,7 +43,7 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
       icon: Newspaper,
     },
     {
-      name: "Kelola User",
+      name: "Kelola Pengguna",
       path: "/pusat/user",
       icon: Users,
     },
@@ -109,18 +110,23 @@ export default function Sidebar({ sidebarOpen }: SidebarProps) {
   `}
     >
       {/* Header */}
-      <div className="h-16 border-b border-slate-800 flex items-center px-5">
-        <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold">
-          I
+      <div className="h-16 border-b border-slate-800 flex items-center justify-between px-5">
+        <div className="flex items-center">
+          <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center font-bold">
+            I
+          </div>
+
+          {sidebarOpen && (
+            <div className="ml-3">
+              <h1 className="font-bold">INKAI</h1>
+              <p className="text-xs text-slate-400">Kota Tegal</p>
+            </div>
+          )}
         </div>
 
-        {sidebarOpen && (
-          <div className="ml-3">
-            <h1 className="font-bold">INKAI</h1>
-
-            <p className="text-xs text-slate-400">Kota Tegal</p>
-          </div>
-        )}
+        <button className="lg:hidden" onClick={() => setSidebarOpen(false)}>
+          <X size={20} />
+        </button>
       </div>
 
       {/* Menu */}

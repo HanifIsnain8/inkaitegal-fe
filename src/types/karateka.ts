@@ -4,7 +4,7 @@ export type Gender = "MALE" | "FEMALE";
 
 export type Status = "ACTIVE" | "INACTIVE";
 
-export type Role = "STUDENT" | "INSTRUCTOR";
+export type Role = "COACH" | "MEMBER";
 
 export type Belt =
   | "WHITE"
@@ -18,7 +18,14 @@ export type Belt =
   | "BROWN_THREE"
   | "BLACK_ONE"
   | "BLACK_TWO"
-  | "BLACK_THREE";
+  | "BLACK_THREE"
+  | "BLACK_FOUR"
+  | "BLACK_FIVE"
+  | "BLACK_SIX"
+  | "BLACK_SEVEN"
+  | "BLACK_EIGHT"
+  | "BLACK_NINE"
+  | "BLACK_TEN";
 
 export interface Karateka {
   karatekaId: string;
@@ -64,6 +71,7 @@ export interface CreateKaratekaRequest {
   parentPhone: string;
   belt: Belt;
   role: Role;
+  joinedAt: string;
 }
 
 export interface UpdateKaratekaRequest {
@@ -76,4 +84,5 @@ export interface UpdateKaratekaRequest {
   parentPhone: string;
   belt: Belt;
   role: Role;
+  joinedAt: string;
 }

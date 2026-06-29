@@ -1,19 +1,21 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { getDojoById, updateDojo } from "@/services/dojoService";
-import { changePassword, getProfile } from "@/services/userService";
-import type { Dojo } from "@/types/dojo";
+import {
+  changePassword,
+  getProfile,
+  updateProfile,
+} from "@/services/userService";
 import type { User } from "@/types/user";
-import EditDojoModal from "@/components/dojo/EditDojoModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import { toast } from "sonner";
+import EditProfileModal from "@/components/profile/EditProfileModal";
+import InfoItem from "@/components/ui/InfoItem";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
-  const [dojo, setDojo] = useState<Dojo | null>(null);
   const [loading, setLoading] = useState(true);
   const [openChangePassword, setOpenChangePassword] = useState(false);
-  const [openEditDojo, setOpenEditDojo] = useState(false);
+  const [openEditProfile, setOpenEditProfile] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -23,12 +25,6 @@ export default function ProfilePage() {
         const profile = profileResponse.data;
 
         setUser(profile);
-
-        if (profile.dojo?.dojoId) {
-          const dojoResponse = await getDojoById(profile.dojo.dojoId);
-
-          setDojo(dojoResponse);
-        }
       } catch (error) {
         console.error(error);
       } finally {
@@ -39,33 +35,53 @@ export default function ProfilePage() {
     fetchData();
   }, []);
 
+  const handleUpdateProfile = async (data: {
+    name: string;
+    username: string;
+    email: string;
+  }) => {
+    if (!user) return;
+
+    try {
+      const payload: {
+        name?: string;
+        username?: string;
+        email?: string;
+      } = {};
+
+      if (data.name !== user.name) {
+        payload.name = data.name;
+      }
+
+      if (data.username !== user.username) {
+        payload.username = data.username;
+      }
+
+      if (data.email !== user.email) {
+        payload.email = data.email;
+      }
+      if (Object.keys(payload).length === 0) {
+        toast.info("Tidak ada perubahan data");
+        return;
+      }
+
+      await updateProfile(payload);
+
+      const profileResponse = await getProfile();
+
+      setUser(profileResponse.data);
+      setOpenEditProfile(false);
+      toast.success("Profil berhasil diperbarui");
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Gagal memperbarui profil");
+    }
+  };
+
   const handleChangePassword = async (data: {
     oldPassword: string;
     newPassword: string;
   }) => {
     return await changePassword(data);
-  };
-
-  const handleUpdateDojo = async (data: {
-    dojoName: string;
-    location: string;
-    numberPhone: string;
-    trainingInfo: string;
-  }) => {
-    if (!dojo) return;
-
-    try {
-      await updateDojo(dojo.dojoId, data);
-
-      const updatedDojo = await getDojoById(dojo.dojoId);
-
-      setDojo(updatedDojo);
-
-      setOpenEditDojo(false);
-      toast.success("Profil dojo berhasil diubah");
-    } catch (error: any) {
-      toast.error(error.response.data.message);
-    }
   };
 
   if (loading) {
@@ -125,7 +141,9 @@ export default function ProfilePage() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-bold">Informasi Akun</h2>
 
-            <Button variant="edit">Edit</Button>
+            <Button variant="edit" onClick={() => setOpenEditProfile(true)}>
+              Edit
+            </Button>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6">
@@ -133,38 +151,14 @@ export default function ProfilePage() {
 
             <InfoItem label="Username" value={user.username} />
 
+            {/* <InfoItem label="Email Akun" value={user.email} /> */}
+
             <InfoItem
               label="Role"
               value={user.role === "admin-pusat" ? "Admin Pusat" : "Admin Dojo"}
             />
           </div>
         </div>
-
-        {/* Informasi Dojo */}
-        {dojo && (
-          <div className="bg-white rounded-3xl border border-gray-100 p-8">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-lg font-bold">Informasi Dojo</h2>
-
-              <Button variant="edit" onClick={() => setOpenEditDojo(true)}>
-                Edit
-              </Button>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              <InfoItem label="Nama Dojo" value={dojo.dojoName} />
-
-              <InfoItem label="Nomor Telepon" value={dojo.numberPhone || "-"} />
-
-              <InfoItem label="Lokasi" value={dojo.location || "-"} />
-
-              <InfoItem
-                label="Jadwal Latihan"
-                value={dojo.trainingInfo || "-"}
-              />
-            </div>
-          </div>
-        )}
       </div>
 
       <ChangePasswordModal
@@ -173,22 +167,16 @@ export default function ProfilePage() {
         onSubmit={handleChangePassword}
       />
 
-      <EditDojoModal
-        open={openEditDojo}
-        dojo={dojo}
-        onClose={() => setOpenEditDojo(false)}
-        onSubmit={handleUpdateDojo}
+      <EditProfileModal
+        open={openEditProfile}
+        profile={{
+          name: user.name,
+          username: user.username,
+          email: user.email,
+        }}
+        onClose={() => setOpenEditProfile(false)}
+        onSubmit={handleUpdateProfile}
       />
-    </div>
-  );
-}
-
-function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div>
-      <p className="text-sm text-gray-500 mb-1">{label}</p>
-
-      <p className="font-semibold text-gray-900">{value}</p>
     </div>
   );
 }

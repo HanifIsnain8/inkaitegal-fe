@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { createKarateka, updateKarateka } from "@/services/karatekaService";
 import type { Gender, Role, Belt } from "@/types/karateka";
+import { Select } from "../ui/Select";
 
 interface Props {
   type: "create" | "edit";
@@ -18,6 +19,7 @@ interface Props {
     parentPhone: string;
     belt: Belt;
     role: Role;
+    joinedAt: string;
   };
 }
 
@@ -38,7 +40,11 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
     initialData?.parentPhone || "",
   );
   const [belt, setBelt] = useState<Belt>(initialData?.belt || "WHITE");
-  const [role, setRole] = useState<Role>(initialData?.role || "STUDENT");
+  const [role, setRole] = useState<Role>(initialData?.role || "MEMBER");
+  const [joinedAt, setjoinedAt] = useState(
+    initialData?.joinedAt?.split("T")[0] ||
+      new Date().toISOString().split("T")[0],
+  );
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,6 +62,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
         parentPhone,
         belt,
         role,
+        joinedAt: new Date(joinedAt).toISOString(),
       };
 
       if (type === "create") {
@@ -88,21 +95,14 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
         />
 
         {/* Gender */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Jenis Kelamin
-          </label>
-
-          <select
-            value={gender}
-            onChange={(e) => setGender(e.target.value as Gender)}
-            className="w-full h-10 border border-gray-300 rounded-lg px-3"
-          >
-            <option value="MALE">Laki-laki</option>
-
-            <option value="FEMALE">Perempuan</option>
-          </select>
-        </div>
+        <Select
+          label="Jenis Kelamin"
+          value={gender}
+          onChange={(e) => setGender(e.target.value as Gender)}
+        >
+          <option value="MALE">Laki-laki</option>
+          <option value="FEMALE">Perempuan</option>
+        </Select>
 
         {/* Birth Date */}
         <Input
@@ -116,11 +116,11 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
         {/* Number Phone */}
         <Input
           label="No HP"
+          placeholder=""
           value={numberPhone}
           onChange={(e) =>
             setNumberPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
           }
-          required
         />
 
         {/* Parent Name */}
@@ -142,71 +142,55 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
         />
 
         {/* Belt */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Sabuk
-          </label>
-
-          <select
-            value={belt}
-            onChange={(e) => setBelt(e.target.value as Belt)}
-            className="w-full h-10 border border-gray-300 rounded-lg px-3"
-          >
-            <option value="WHITE">Putih</option>
-
-            <option value="YELLOW_ONE">Kuning I</option>
-
-            <option value="YELLOW_TWO">Kuning II</option>
-
-            <option value="GREEN">Hijau</option>
-
-            <option value="BLUE_ONE">Biru I</option>
-
-            <option value="BLUE_TWO">Biru II</option>
-
-            <option value="BROWN_ONE">Coklat I</option>
-
-            <option value="BROWN_TWO">Coklat II</option>
-
-            <option value="BROWN_THREE">Coklat III</option>
-
-            <option value="BLACK_ONE">Hitam DAN I</option>
-
-            <option value="BLACK_TWO">Hitam DAN II</option>
-
-            <option value="BLACK_THREE">Hitam DAN III</option>
-          </select>
-        </div>
+        <Select
+          label="Sabuk"
+          value={belt}
+          onChange={(e) => setBelt(e.target.value as Belt)}
+        >
+          <option value="WHITE">Putih</option>
+          <option value="YELLOW_ONE">Kuning I</option>
+          <option value="YELLOW_TWO">Kuning II</option>
+          <option value="GREEN">Hijau</option>
+          <option value="BLUE_ONE">Biru I</option>
+          <option value="BLUE_TWO">Biru II</option>
+          <option value="BROWN_ONE">Coklat I</option>
+          <option value="BROWN_TWO">Coklat II</option>
+          <option value="BROWN_THREE">Coklat III</option>
+          <option value="BLACK_ONE">Hitam DAN I</option>
+          <option value="BLACK_TWO">Hitam DAN II</option>
+          <option value="BLACK_THREE">Hitam DAN III</option>
+          <option value="BLACK_FOUR">Hitam DAN IV</option>
+          <option value="BLACK_FIVE">Hitam DAN V</option>
+          <option value="BLACK_SIX">Hitam DAN VI</option>
+          <option value="BLACK_SEVEN">Hitam DAN VII</option>
+          <option value="BLACK_EIGHT">Hitam DAN VIII</option>
+          <option value="BLACK_NINE">Hitam DAN IX</option>
+          <option value="BLACK_TEN">Hitam DAN X</option>
+        </Select>
 
         {/* Role */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Role
-          </label>
+        <Select
+          label="Role"
+          value={role}
+          onChange={(e) => setRole(e.target.value as Role)}
+        >
+          <option value="MEMBER">Anggota</option>
+          <option value="COACH">Pelatih</option>
+        </Select>
 
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value as Role)}
-            className="w-full h-10 border border-gray-300 rounded-lg px-3"
-          >
-            <option value="STUDENT">Murid</option>
-
-            <option value="INSTRUCTOR">Pelatih</option>
-          </select>
-        </div>
-      </div>
-
-      {/* Address */}
-      <div className="mt-6">
-        <label className="block text-sm font-medium text-gray-700 mb-1">
-          Alamat
-        </label>
-
-        <textarea
-          rows={4}
+        <Input
+          label="Alamat"
+          placeholder="Masukkan alamat"
           value={address}
           onChange={(e) => setAddress(e.target.value)}
-          className="w-full border border-gray-300 rounded-lg p-3"
+          required
+        />
+
+        <Input
+          type="date"
+          label="Tanggal Bergabung"
+          value={joinedAt}
+          onChange={(e) => setjoinedAt(e.target.value)}
           required
         />
       </div>

@@ -50,7 +50,9 @@ export default function TrainingTable({
     {
       header: "Judul",
       align: "left" as const,
-      render: (item: Training) => item.title,
+      render: (item: Training) => (
+        <span className="font-semibold">{item.title}</span>
+      ),
     },
 
     {
@@ -102,7 +104,7 @@ export default function TrainingTable({
               )
             }
           >
-            Detail
+            Absensi
           </Button>
           {!readOnly && (
             <Button

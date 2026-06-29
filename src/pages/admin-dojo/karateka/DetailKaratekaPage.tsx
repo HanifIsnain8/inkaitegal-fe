@@ -9,6 +9,7 @@ import CompetitionModal from "@/components/competition/CompetitionModal";
 import {
   getAttendancesByKaratekaId,
   getKaratekaById,
+  getTrainingLedByKaratekaId,
   updateKaratekaStatus,
 } from "@/services/karatekaService";
 import {
@@ -18,12 +19,15 @@ import {
 import type { Karateka } from "@/types/karateka";
 import type { Competition } from "@/types/competition";
 import type { KaratekaAttendance } from "@/types/attendance";
+import type { TrainingLed } from "@/types/training";
 import InfoItem from "@/components/ui/InfoItem";
 import { calculateAge } from "@/utils/date";
 import CompetitionTable from "@/components/competition/CompetitionTable";
 import AttendanceTable from "@/components/attendances/AtendancesTable";
 import type { PaginationData } from "@/types/pagination";
 import Pagination from "@/components/ui/Pagination";
+import TrainingLedTable from "@/components/training/TrainingLedTable";
+import MonthYearFilter from "@/components/ui/MonthYearFilter";
 
 export default function DetailKaratekaPage() {
   const { id } = useParams();
@@ -32,7 +36,11 @@ export default function DetailKaratekaPage() {
   const [loading, setLoading] = useState(true);
   const [competitions, setCompetitions] = useState<Competition[]>([]);
   const [attendances, setAttendances] = useState<KaratekaAttendance[]>([]);
+  const [trainingsLed, setTrainingsLed] = useState<TrainingLed[]>([]);
   const [openCompetitionModal, setOpenCompetitionModal] = useState(false);
+  const [activeTab, setActiveTab] = useState<
+    "competition" | "attendance" | "teaching"
+  >("competition");
   const [selectedCompetition, setSelectedCompetition] =
     useState<Competition | null>(null);
   const [selectedDeleteCompetition, setSelectedDeleteCompetition] =
@@ -40,18 +48,11 @@ export default function DetailKaratekaPage() {
   const [openDialog, setOpenDialog] = useState(false);
   const [openDeleteCompetitionDialog, setOpenDeleteCompetitionDialog] =
     useState(false);
-  const [activeTab, setActiveTab] = useState<"competition" | "attendance">(
-    "competition",
-  );
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
-  const [year, setYear] = useState(new Date().getFullYear());
-  const totalTraining = attendances.length;
-  const hadir = attendances.filter((item) => item.status === 1).length;
-  const sakit = attendances.filter((item) => item.status === 2).length;
-  const izin = attendances.filter((item) => item.status === 3).length;
-  const alpha = attendances.filter((item) => item.status === 4).length;
-  const attendancePercentage =
-    totalTraining === 0 ? 0 : Math.round((hadir / totalTraining) * 100);
+  const [pageAttendances, setPageAttendances] = useState(1);
+  const [paginationAttendances, setPaginationAttendances] =
+    useState<PaginationData | null>(null);
+  const [teachingMonth, setTeachingMonth] = useState(new Date().getMonth() + 1);
+  const [teachingYear, setTeachingYear] = useState(new Date().getFullYear());
   const [pageCompetitions, setPageCompetitions] = useState(1);
   const [paginationCompetitions, setPaginationCompetitions] =
     useState<PaginationData | null>(null);
@@ -117,11 +118,26 @@ export default function DetailKaratekaPage() {
     try {
       const response = await getAttendancesByKaratekaId(
         id!,
-        String(month),
-        String(year),
+        pageAttendances,
+        10,
       );
 
-      setAttendances(response.data);
+      setAttendances(response.data.items);
+      setPaginationAttendances(response.data.pagination);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const fetchTrainingLed = async () => {
+    try {
+      const response = await getTrainingLedByKaratekaId(
+        id!,
+        String(teachingMonth),
+        String(teachingYear),
+      );
+
+      setTrainingsLed(response.data);
     } catch (error) {
       console.error(error);
     }
@@ -133,8 +149,10 @@ export default function DetailKaratekaPage() {
         const response = await getKaratekaById(id!);
         setKarateka(response);
         await fetchAttendances();
-
         await fetchKaratekaCompetitions();
+        if (response.role === "COACH") {
+          await fetchTrainingLed();
+        }
       } catch (error) {
         console.error(error);
       } finally {
@@ -153,7 +171,13 @@ export default function DetailKaratekaPage() {
     if (!id) return;
 
     fetchAttendances();
-  }, [month, year]);
+  }, [id, pageAttendances]);
+
+  useEffect(() => {
+    if (karateka?.role === "COACH" && karateka?.karatekaId) {
+      fetchTrainingLed();
+    }
+  }, [teachingMonth, teachingYear]);
 
   if (loading) {
     return (
@@ -212,10 +236,8 @@ export default function DetailKaratekaPage() {
             <div className="flex flex-wrap justify-center gap-2 mt-3">
               <BeltBadge belt={karateka.belt} />
 
-              <Badge
-                variant={karateka.role === "INSTRUCTOR" ? "info" : "success"}
-              >
-                {karateka.role === "INSTRUCTOR" ? "Pelatih" : "Murid"}
+              <Badge variant={karateka.role === "COACH" ? "info" : "success"}>
+                {karateka.role === "COACH" ? "Pelatih" : "Anggota"}
               </Badge>
 
               <Badge
@@ -330,6 +352,19 @@ export default function DetailKaratekaPage() {
             Prestasi
           </button>
 
+          {karateka.role === "COACH" && (
+            <button
+              onClick={() => setActiveTab("teaching")}
+              className={`px-4 py-2 rounded-xl font-medium transition ${
+                activeTab === "teaching"
+                  ? "bg-blue-600 text-white"
+                  : "text-gray-600 hover:bg-gray-100"
+              }`}
+            >
+              Riwayat Melatih
+            </button>
+          )}
+
           <button
             onClick={() => setActiveTab("attendance")}
             className={`px-4 py-2 rounded-xl font-medium transition ${
@@ -343,7 +378,7 @@ export default function DetailKaratekaPage() {
         </div>
       </div>
 
-      {activeTab === "competition" ? (
+      {activeTab === "competition" && (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-bold">Riwayat Prestasi</h2>
@@ -369,79 +404,48 @@ export default function DetailKaratekaPage() {
             </div>
           </div>
         </div>
-      ) : (
+      )}
+
+      {activeTab === "attendance" && (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-bold">Riwayat Latihan</h2>
+            <div>
+              <h2 className="text-lg font-bold">10 Latihan Terakhir</h2>
 
-            <div className="flex gap-2">
-              <select
-                value={month}
-                onChange={(e) => setMonth(Number(e.target.value))}
-                className="border border-gray-300 rounded-lg px-3 py-2"
-              >
-                {Array.from({ length: 12 }, (_, i) => (
-                  <option key={i + 1} value={i + 1}>
-                    {new Date(2026, i).toLocaleString("id-ID", {
-                      month: "long",
-                    })}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={year}
-                onChange={(e) => setYear(Number(e.target.value))}
-                className="border border-gray-300 rounded-lg px-3 py-2"
-              >
-                {Array.from({ length: 5 }, (_, i) => {
-                  const yearValue = new Date().getFullYear() - i;
-
-                  return (
-                    <option key={yearValue} value={yearValue}>
-                      {yearValue}
-                    </option>
-                  );
-                })}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-            <div className="bg-green-50 border border-green-100 rounded-xl p-4">
-              <p className="text-sm text-gray-500">Kehadiran</p>
-
-              <p className="text-2xl font-bold text-green-600">
-                {attendancePercentage}%
+              <p className="text-sm text-gray-500 mt-1">
+                Menampilkan riwayat latihan terbaru anggota.
               </p>
-            </div>
-
-            <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
-              <p className="text-sm text-gray-500">Hadir</p>
-
-              <p className="text-2xl font-bold text-blue-600">{hadir}</p>
-            </div>
-
-            <div className="bg-yellow-50 border border-yellow-100 rounded-xl p-4">
-              <p className="text-sm text-gray-500">Sakit</p>
-
-              <p className="text-2xl font-bold text-yellow-600">{sakit}</p>
-            </div>
-
-            <div className="bg-cyan-50 border border-cyan-100 rounded-xl p-4">
-              <p className="text-sm text-gray-500">Izin</p>
-
-              <p className="text-2xl font-bold text-cyan-600">{izin}</p>
-            </div>
-
-            <div className="bg-red-50 border border-red-100 rounded-xl p-4">
-              <p className="text-sm text-gray-500">Alpha</p>
-
-              <p className="text-2xl font-bold text-red-600">{alpha}</p>
             </div>
           </div>
 
           <AttendanceTable attendances={attendances} />
+
+          {paginationAttendances && (
+            <div className="p-6 border-t border-gray-100">
+              <Pagination
+                currentPage={paginationAttendances.page}
+                totalPages={paginationAttendances.totalPages}
+                onPageChange={setPageAttendances}
+              />
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === "teaching" && (
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-lg font-bold">Riwayat Melatih</h2>
+
+            <MonthYearFilter
+              month={teachingMonth}
+              year={teachingYear}
+              onMonthChange={setTeachingMonth}
+              onYearChange={setTeachingYear}
+            />
+          </div>
+
+          <TrainingLedTable trainings={trainingsLed} />
         </div>
       )}
 

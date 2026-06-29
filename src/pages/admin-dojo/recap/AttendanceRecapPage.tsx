@@ -3,6 +3,8 @@ import { useAuth } from "@/context/AuthContext";
 import type { AttendanceRecap } from "@/types/attendance";
 import { getAttendanceRecap } from "@/services/attendanceService";
 import AttendanceRecapTable from "@/components/attendances/AttendanceRecapTable";
+import { exportAttendanceRecapPdf } from "@/utils/exportAttendanceRecapPdf";
+import { Button } from "@/components/ui/Button";
 
 export default function AttendanceRecapPage() {
   const { user } = useAuth();
@@ -45,6 +47,21 @@ export default function AttendanceRecapPage() {
         </div>
 
         <div className="flex items-center gap-3">
+          <Button
+            variant="primary"
+            onClick={() =>
+              exportAttendanceRecapPdf(
+                recaps,
+                month,
+                year,
+                user?.dojo?.dojoName,
+              )
+            }
+          >
+            Export PDF
+          </Button>
+
+
           <select
             value={month}
             onChange={(e) => setMonth(Number(e.target.value))}

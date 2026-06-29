@@ -62,12 +62,12 @@ export default function DojoDetailPage() {
   }
 
   return (
-    <section className="min-h-screen py-24 bg-gray-50">
+    <section className="min-h-screen py-24 bg-gray-100">
       <div className="max-w-4xl mx-auto px-6">
         {/* Back */}
         <Link
           to="/dojo"
-          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-red-600 transition-colors mb-10 group"
+          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors mb-10 group"
         >
           <ArrowLeft
             size={16}
@@ -80,13 +80,13 @@ export default function DojoDetailPage() {
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
           {/* Header */}
           <div className="relative px-8 py-10 border-b border-gray-100">
-            <div className="absolute top-0 left-0 w-full h-1 bg-red-600"></div>
+            <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
 
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               {/* Left */}
               <div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-gray-400 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 mb-5">
-                  <MapPin size={12} className="text-red-500" />
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 mb-5">
+                  <MapPin size={12} className="text-blue-500" />
 
                   {dojo.location}
                 </span>
@@ -98,7 +98,7 @@ export default function DojoDetailPage() {
 
               {/* Members */}
               <div className="bg-gray-50 border border-gray-100 rounded-2xl px-6 py-5 min-w-[220px]">
-                <p className="text-xs uppercase tracking-widest text-gray-400 font-black mb-1">
+                <p className="text-xs uppercase tracking-widest text-gray-500 font-black mb-1">
                   Total Anggota
                 </p>
 
@@ -116,7 +116,7 @@ export default function DojoDetailPage() {
             {/* Training */}
             <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <CalendarDays size={22} />
                 </div>
 
@@ -135,7 +135,7 @@ export default function DojoDetailPage() {
             {/* Contact */}
             <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6">
               <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <Users size={22} />
                 </div>
 
@@ -158,7 +158,7 @@ export default function DojoDetailPage() {
               href={`https://wa.me/${dojo.numberPhone?.replace(/^0/, "62")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-5 py-3 rounded-2xl font-semibold transition-colors"
+              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-semibold transition-colors"
             >
               Hubungi Dojo
             </a>

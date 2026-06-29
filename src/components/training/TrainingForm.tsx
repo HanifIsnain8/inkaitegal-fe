@@ -8,6 +8,7 @@ import {
   updateParticipants,
 } from "@/services/attendanceService";
 import type { Karateka } from "@/types/karateka";
+import { toast } from "sonner";
 
 interface Props {
   type: "create" | "edit";
@@ -71,12 +72,12 @@ export default function TrainingForm({
       const end = new Date(`${trainingDate}T${endTime}`);
 
       if (start >= end) {
-        alert("Waktu selesai harus setelah waktu mulai");
+        toast.error("Tanggal akhir harus lebih besar dari tanggal awal");
         return;
       }
 
       if (selectedKaratekas.length === 0) {
-        alert("Pilih minimal 1 peserta");
+        toast.error("Pilih minimal satu anggota");
         return;
       }
 
@@ -103,6 +104,7 @@ export default function TrainingForm({
 
       navigate("/dojo/jadwal");
     } catch (error) {
+      toast.error("Gagal membuat latihan");
       console.error(error);
     } finally {
       setLoading(false);

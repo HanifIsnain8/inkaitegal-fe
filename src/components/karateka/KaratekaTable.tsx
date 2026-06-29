@@ -107,7 +107,7 @@ export default function KaratekaTable({
     {
       header: "Role",
       render: (item: Karateka) => (
-        <Badge variant={item.role === "INSTRUCTOR" ? "info" : "success"}>
+        <Badge variant={item.role === "MEMBER" ? "info" : "success"}>
           {getRoleLabel(item.role)}
         </Badge>
       ),

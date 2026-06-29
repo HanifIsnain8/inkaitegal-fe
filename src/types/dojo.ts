@@ -23,6 +23,7 @@ export interface CreateDojoPayload {
   username: string;
   password: string;
   location: string;
+  email: string;
   numberPhone: string;
 }
 

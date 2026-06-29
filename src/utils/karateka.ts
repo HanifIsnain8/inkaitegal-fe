@@ -1,10 +1,10 @@
 export const getRoleLabel = (role: string) => {
   switch (role) {
-    case "INSTRUCTOR":
+    case "COACH":
       return "Pelatih";
 
-    case "STUDENT":
-      return "Murid";
+    case "MEMBER":
+      return "Anggota";
 
     default:
       return role;

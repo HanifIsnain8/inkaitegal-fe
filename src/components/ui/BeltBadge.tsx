@@ -70,6 +70,41 @@ const beltConfig: Record<
     label: "DAN III",
     className: "bg-gray-900 text-white border border-gray-900",
   },
+
+  BLACK_FOUR: {
+    label: "DAN IV",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
+
+  BLACK_FIVE: {
+    label: "DAN V",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
+
+  BLACK_SIX: {
+    label: "DAN VI",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
+
+  BLACK_SEVEN: {
+    label: "DAN VII",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
+
+  BLACK_EIGHT: {
+    label: "DAN VIII",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
+
+  BLACK_NINE: {
+    label: "DAN IX",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
+
+  BLACK_TEN: {
+    label: "DAN X",
+    className: "bg-gray-900 text-white border border-gray-900",
+  },
 };
 
 export default function BeltBadge({ belt }: BeltBadgeProps) {

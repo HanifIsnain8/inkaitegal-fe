@@ -45,12 +45,12 @@ export default function NewsDetailPage() {
   }
 
   return (
-    <section className="py-24 bg-gray-50 min-h-screen">
+    <section className="py-24 bg-gray-100 min-h-screen">
       <div className="max-w-4xl mx-auto px-6">
         {/* Back Button */}
         <Link
           to="/berita"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700 mb-8 group"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 mb-8 group"
         >
           <ArrowLeft
             size={16}
@@ -65,7 +65,7 @@ export default function NewsDetailPage() {
             src={news.imageUrl}
             alt={news.title}
             loading="lazy"
-            className="w-full h-[400px] object-cover"
+            className="w-full object-cover"
           />
         </div>
 
@@ -104,7 +104,7 @@ export default function NewsDetailPage() {
             <>
               <span>•</span>
 
-              <span className="font-medium text-red-600">
+              <span className="font-medium text-blue-600">
                 {news.dojo.dojoName}
               </span>
             </>

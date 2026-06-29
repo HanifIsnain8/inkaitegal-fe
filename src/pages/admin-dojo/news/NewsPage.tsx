@@ -11,19 +11,20 @@ import type { PaginationData } from "@/types/pagination";
 export default function NewsPage() {
   const { user } = useAuth();
   const [news, setNews] = useState<News[]>([]);
+  const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationData | null>(null);
 
-  const fetchNews = async () => {
+  const fetchNews = async (pageNumber = page, keyword = search) => {
     if (!user?.userId) return;
     try {
       setLoading(true);
 
       const response = await getAllNews(
-        page,
-        10,
-        undefined,
+        pageNumber,
+        5,
+        keyword,
         user?.userId,
         undefined,
       );
@@ -58,6 +59,48 @@ export default function NewsPage() {
       </div>
 
       <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+        <div className="p-4 border-b border-gray-100">
+          <div className="flex flex-col sm:flex-row gap-3 sm:justify-end">
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    setPage(1);
+                    fetchNews(1, search);
+                  }
+                }}
+                placeholder="Cari berita..."
+                className="h-10 w-64 px-3 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+
+              <Button
+                onClick={() => {
+                  setPage(1);
+                  fetchNews(1, search);
+                }}
+              >
+                Cari
+              </Button>
+
+              {search && (
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setSearch("");
+                    setPage(1);
+                    fetchNews(1, "");
+                  }}
+                >
+                  Reset
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
         <NewsTable
           news={news}
           loading={loading}

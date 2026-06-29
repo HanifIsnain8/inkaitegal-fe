@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Pagination from "@/components/ui/Pagination";
@@ -13,30 +13,30 @@ export default function DojoListPage() {
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationData | null>(null);
 
+  const fetchDojos = async () => {
+    try {
+      const response = await getAllDojo(page, 6);
+
+      setDojos(response.data.items);
+      setPagination(response.data.pagination);
+    } catch (error) {
+      console.error("Gagal mengambil dojo:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchDojos = async () => {
-      try {
-        const response = await getAllDojo(page, 6);
-
-        setDojos(response.data.items);
-        setPagination(response.data.pagination);
-      } catch (error) {
-        console.error("Gagal mengambil dojo:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchDojos();
-  }, []);
+  }, [page]);
 
   return (
-    <section id="dojo" className="min-h-screen py-24 bg-gray-50">
+    <section id="dojo" className="min-h-screen py-24 bg-gray-100">
       <div className="max-w-7xl mx-auto px-6">
         {/* Back */}
         <Link
           to="/"
-          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-red-600 transition-colors mb-10 group"
+          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors mb-10 group"
         >
           <ArrowLeft
             size={16}
@@ -46,16 +46,25 @@ export default function DojoListPage() {
         </Link>
 
         {/* Header */}
-        <div className="text-center mb-16">
+        <div className="max-w-3xl mx-auto text-center mb-16">
+          <div className="flex items-center justify-center gap-3 mb-4">
+            <div className="w-10 h-[2px] bg-blue-600"></div>
+
+            <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+              Dojo INKAI
+            </span>
+
+            <div className="w-10 h-[2px] bg-blue-600"></div>
+          </div>
+
           <h1 className="text-5xl font-black text-gray-950 tracking-tight">
-            Semua Dojo
+            Daftar Dojo INKAI
           </h1>
 
-          <p className="mt-5 text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Daftar dojo aktif INKAI Kota Tegal beserta informasi dojo.
+          <p className="mt-5 text-gray-600 leading-relaxed">
+            Dojo-dojo resmi INKAI Kota Tegal yang menjadi pusat pembinaan
+            karateka dari berbagai usia dan tingkatan.
           </p>
-
-          <div className="w-20 h-1 bg-red-600 rounded-full mx-auto mt-6"></div>
         </div>
 
         {/* Loading */}
@@ -71,7 +80,7 @@ export default function DojoListPage() {
             ) : (
               <>
                 {/* Dojo Grid */}
-                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
                   {dojos.map((dojo) => (
                     <DojoCard
                       key={dojo.dojoId}

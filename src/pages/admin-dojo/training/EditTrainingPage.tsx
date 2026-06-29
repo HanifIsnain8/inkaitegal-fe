@@ -38,11 +38,12 @@ export default function EditTrainingPage() {
           getAllKarateka(
             1,
             100,
+            undefined,
             trainingData.dojo.dojoId,
             "ACTIVE",
-            "INSTRUCTOR",
+            "COACH",
           ),
-          getAllKarateka(1, 100, trainingData.dojo.dojoId, "ACTIVE", "STUDENT"),
+          getAllKarateka(1, 100, undefined, trainingData.dojo.dojoId, "ACTIVE", "MEMBER"),
         ]);
 
         setInstructors(instructorResponse.data.items);

@@ -79,13 +79,13 @@ export default function DashboardPusatPage() {
       icon: Building2,
     },
     {
-      title: "Total Anggota",
-      value: dashboard?.totalStudent ?? 0,
+      title: "Total Karateka Aktif",
+      value: dashboard?.activeKarateka ?? 0,
       icon: Users,
     },
     {
       title: "Total Pelatih",
-      value: dashboard?.totalInstructor ?? 0,
+      value: dashboard?.totalCoach ?? 0,
       icon: UserCheck,
     },
     // {

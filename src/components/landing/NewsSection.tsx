@@ -25,27 +25,30 @@ export default function NewsSection() {
   }, []);
 
   return (
-    <section className="py-24 bg-gray-50" id="berita">
+    <section className="py-24 bg-gray-100" id="berita">
       <div className="max-w-7xl mx-auto px-6">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-14 pb-4 border-b border-gray-200">
-          <div>
-            <h2 className="text-4xl font-black text-gray-900 tracking-tight mb-4">
-              Berita
-            </h2>
+          <div className="max-w-3xl">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-[2px] bg-blue-600"></div>
 
-            <div className="w-16 h-1 bg-red-600 rounded-full"></div>
+              <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+                Berita Terbaru
+              </span>
+            </div>
+
+            <h2 className="text-4xl md:text-5xl font-black text-gray-950 tracking-tight">
+              Informasi & Kegiatan Terkini
+            </h2>
           </div>
 
           <a
             href="/berita"
-            className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-red-600 transition-colors uppercase tracking-wider group shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-bold text-gray-900 hover:text-blue-600 transition-colors uppercase tracking-wider group shrink-0"
           >
             Lihat Semua Berita
-            <ArrowRight
-              size={16}
-              className="group-hover:translate-x-1 transition-transform"
-            />
+            <ArrowRight size={18} />
           </a>
         </div>
 

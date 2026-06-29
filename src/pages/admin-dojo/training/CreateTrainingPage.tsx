@@ -14,8 +14,8 @@ export default function CreateTrainingPage() {
     const fetchData = async () => {
       try {
         const [instructorResponse, studentResponse] = await Promise.all([
-          getAllKarateka(1, 100, user?.dojo?.dojoId!, "ACTIVE", "INSTRUCTOR"),
-          getAllKarateka(1, 100, user?.dojo?.dojoId!, "ACTIVE", "STUDENT"),
+          getAllKarateka(1, 100, undefined, user?.dojo?.dojoId!, "ACTIVE", "COACH"),
+          getAllKarateka(1, 100, undefined, user?.dojo?.dojoId!, "ACTIVE", "MEMBER"),
         ]);
 
         setInstructors(instructorResponse.data.items);

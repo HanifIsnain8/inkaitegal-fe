@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
+import { Eye, EyeOff, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { Eye, EyeOff } from "lucide-react";
 
 interface Props {
   open: boolean;
@@ -27,52 +27,79 @@ export default function ChangePasswordModal({
   const [formData, setFormData] = useState(initialFormState);
   const [errors, setErrors] = useState(initialFormState);
   const [loading, setLoading] = useState(false);
+
   const [showOldPassword, setShowOldPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    setFormData(initialFormState);
+    setErrors(initialFormState);
+
+    setShowOldPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+  }, [open]);
 
   if (!open) return null;
 
   const handleChange =
     (field: keyof typeof initialFormState) =>
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+      setFormData((prev) => ({
+        ...prev,
+        [field]: e.target.value,
+      }));
+
       if (errors[field]) {
-        setErrors((prev) => ({ ...prev, [field]: "" }));
+        setErrors((prev) => ({
+          ...prev,
+          [field]: "",
+        }));
       }
     };
 
   const handleClose = () => {
     setFormData(initialFormState);
     setErrors(initialFormState);
+
+    setShowOldPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+
     onClose();
   };
 
-  const validateForm = (): boolean => {
+  const validateForm = () => {
     const newErrors = { ...initialFormState };
-    let isValid = true;
+    let valid = true;
 
     if (!formData.oldPassword.trim()) {
       newErrors.oldPassword = "Password lama wajib diisi";
-      isValid = false;
+      valid = false;
     }
+
     if (!formData.newPassword.trim()) {
       newErrors.newPassword = "Password baru wajib diisi";
-      isValid = false;
+      valid = false;
     } else if (formData.newPassword.length < 8) {
       newErrors.newPassword = "Password minimal 8 karakter";
-      isValid = false;
+      valid = false;
     }
+
     if (!formData.confirmPassword.trim()) {
       newErrors.confirmPassword = "Konfirmasi password wajib diisi";
-      isValid = false;
-    } else if (formData.newPassword !== formData.confirmPassword) {
+      valid = false;
+    } else if (formData.confirmPassword !== formData.newPassword) {
       newErrors.confirmPassword = "Konfirmasi password tidak sesuai";
-      isValid = false;
+      valid = false;
     }
 
     setErrors(newErrors);
-    return isValid;
+
+    return valid;
   };
 
   const handleSubmit = async () => {
@@ -80,14 +107,16 @@ export default function ChangePasswordModal({
 
     try {
       setLoading(true);
+
       const response = await onSubmit({
         oldPassword: formData.oldPassword,
         newPassword: formData.newPassword,
       });
 
       toast.success("Berhasil", {
-        description: response.message || "Password Anda berhasil diperbarui.",
+        description: response.message || "Password berhasil diperbarui.",
       });
+
       handleClose();
     } catch (error: any) {
       setErrors((prev) => ({
@@ -100,118 +129,87 @@ export default function ChangePasswordModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50  flex items-center justify-center p-4 transition-all duration-300">
-      {/* Modal Card */}
-      <div className="w-full max-w-md bg-white rounded-2xl border border-gray-100 shadow-2xl p-6 transform transition-all scale-100 animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-6 shadow-2xl">
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900 tracking-tight">
-            Ubah Password
-          </h2>
-          <p className="text-xs text-gray-500 mt-1">
+          <h2 className="text-xl font-bold text-gray-900">Ubah Password</h2>
+
+          <p className="mt-1 text-sm text-gray-500">
             Demi keamanan akun Anda, jangan bagikan password kepada siapa pun.
           </p>
         </div>
 
-        {/* Form Fields */}
         <div className="space-y-4">
-          <div>
-            <label className="text-sm font-medium text-slate-700 mb-2 block">
-              Password Lama
-            </label>
-
-            <div className="relative">
-              <Input
-                type={showOldPassword ? "text" : "password"}
-                placeholder="Password lama"
-                className="pr-12"
-                value={formData.oldPassword}
-                error={errors.oldPassword}
-                onChange={handleChange("oldPassword")}
-              />
-
+          <Input
+            label="Password Lama"
+            type={showOldPassword ? "text" : "password"}
+            placeholder="Masukkan password lama"
+            value={formData.oldPassword}
+            error={errors.oldPassword}
+            leftIcon={<Lock size={18} />}
+            rightIcon={
               <button
                 type="button"
-                onClick={() => setShowOldPassword(!showOldPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                onClick={() => setShowOldPassword((prev) => !prev)}
+                className="text-gray-400 hover:text-gray-600"
               >
                 {showOldPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
-          </div>
+            }
+            onChange={handleChange("oldPassword")}
+            required
+          />
 
-          <div>
-            <label className="text-sm font-medium text-slate-700 mb-2 block">
-              Password Baru
-            </label>
-
-            <div className="relative">
-              <Input
-                type={showNewPassword ? "text" : "password"}
-                placeholder="Minimal 8 karakter"
-                value={formData.newPassword}
-                error={errors.newPassword}
-                onChange={handleChange("newPassword")}
-              />
-
+          <Input
+            label="Password Baru"
+            type={showNewPassword ? "text" : "password"}
+            placeholder="Minimal 8 karakter"
+            value={formData.newPassword}
+            error={errors.newPassword}
+            leftIcon={<Lock size={18} />}
+            rightIcon={
               <button
                 type="button"
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition"
+                onClick={() => setShowNewPassword((prev) => !prev)}
+                className="text-gray-400 hover:text-gray-600"
               >
                 {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
-          </div>
+            }
+            onChange={handleChange("newPassword")}
+            required
+            minLength={8}
+          />
 
-          <div>
-            <label className="text-sm font-medium text-slate-700 mb-2 block">
-              Password Lama
-            </label>
-
-            <div className="relative">
-              <Input
-                type={showConfirmPassword ? "text" : "password"}
-                placeholder="Ulangi password baru"
-                value={formData.confirmPassword}
-                error={errors.confirmPassword}
-                onChange={handleChange("confirmPassword")}
-              />
-
+          <Input
+            label="Konfirmasi Password"
+            type={showConfirmPassword ? "text" : "password"}
+            placeholder="Ulangi password baru"
+            value={formData.confirmPassword}
+            error={errors.confirmPassword}
+            leftIcon={<Lock size={18} />}
+            rightIcon={
               <button
                 type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700 transition"
+                onClick={() => setShowConfirmPassword((prev) => !prev)}
+                className="text-gray-400 hover:text-gray-600"
               >
                 {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
-          </div>
+            }
+            onChange={handleChange("confirmPassword")}
+            required
+            minLength={8}
+          />
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex justify-end gap-3 mt-8">
-          <Button
-            variant="outline"
-            onClick={handleClose}
-            disabled={loading}
-            className="text-gray-500 hover:text-gray-700 font-medium"
-          >
+        <div className="mt-8 flex justify-end gap-3">
+          <Button variant="outline" onClick={handleClose} disabled={loading}>
             Batal
           </Button>
 
-          <Button
-            onClick={handleSubmit}
-            disabled={loading}
-            className="px-5 font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition-colors"
-          >
-            {loading ? (
-              <div className="flex items-center gap-2">
-                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                <span>Menyimpan...</span>
-              </div>
-            ) : (
-              "Simpan"
-            )}
+          <Button onClick={handleSubmit} isLoading={loading}>
+            Simpan
           </Button>
         </div>
       </div>
