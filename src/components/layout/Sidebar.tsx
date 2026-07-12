@@ -8,6 +8,7 @@ import {
   User2,
   ClipboardList,
   X,
+  UserRound,
 } from "lucide-react";
 
 import { NavLink, useNavigate } from "react-router-dom";
@@ -36,6 +37,11 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       name: "Kelola Dojo",
       path: "/pusat/dojo",
       icon: Building2,
+    },
+    {
+      name: "Daftar Anggota",
+      path: "/pusat/anggota",
+      icon: UserRound,
     },
     {
       name: "Kelola Berita",

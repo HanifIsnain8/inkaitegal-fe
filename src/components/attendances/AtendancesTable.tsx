@@ -31,8 +31,9 @@ export default function AttendanceTable({ attendances }: Props) {
     },
 
     {
-      header: "Pelatih",
-      render: (item: KaratekaAttendance) => item.training.instructor.name,
+      header: "Tempat",
+      align: "left" as const,
+      render: (item: KaratekaAttendance) => item.training.dojo.dojoName,
     },
 
     {

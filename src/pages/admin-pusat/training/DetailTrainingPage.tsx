@@ -118,7 +118,10 @@ export default function DetailTrainingPageReadOnly() {
         <h1 className="text-2xl font-bold text-gray-900">{training.title}</h1>
 
         <div className="grid md:grid-cols-3 gap-4 mt-6">
-          <InfoItem label="Pelatih" value={training.instructor.name} />
+          <InfoItem
+            label="Pelatih"
+            value={training.coaches.map((coach) => coach.name).join(", ")}
+          />
           <InfoItem label="Dojo" value={training.dojo.dojoName} />
           <InfoItem
             label="Jadwal"

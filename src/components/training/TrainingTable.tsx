@@ -58,7 +58,15 @@ export default function TrainingTable({
     {
       header: "Pelatih",
       align: "left" as const,
-      render: (item: Training) => item.instructor.name,
+      render: (item: Training) => {
+        const names = item.coaches.map((coach) => coach.name);
+
+        if (names.length <= 2) {
+          return names.join(", ");
+        }
+
+        return `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
+      },
     },
 
     {

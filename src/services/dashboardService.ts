@@ -12,6 +12,22 @@ export const getDashboardDojo = async () => {
   return response.data;
 };
 
+export const getAttendanceTrend = async (
+  month: number,
+  year: number,
+  dojoId?: string,
+) => {
+  const response = await axiosInstance.get("/dashboard/attendance-trend", {
+    params: {
+      month,
+      year,
+      dojoId,
+    },
+  });
+
+  return response.data;
+};
+
 export const getLastAchievement = async (dojoId?: string) => {
   const response = await axiosInstance.get("/dashboard/last-achievement", {
     params: {

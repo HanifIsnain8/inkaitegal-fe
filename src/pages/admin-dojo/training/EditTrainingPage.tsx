@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import TrainingForm from "@/components/training/TrainingForm";
 import { getTrainingById } from "@/services/trainingService";
 import { getAllKarateka } from "@/services/karatekaService";
 import { getAttendancesByTrainingId } from "@/services/attendanceService";
 import type { Karateka } from "@/types/karateka";
 import type { Training } from "@/types/training";
+import type { Dojo } from "@/types/dojo";
+import { getAllDojo } from "@/services/dojoService";
+import { ArrowLeft } from "lucide-react";
 
 export default function EditTrainingPage() {
   const { id } = useParams();
@@ -13,41 +16,67 @@ export default function EditTrainingPage() {
   const [training, setTraining] = useState<Training | null>(null);
   const [instructors, setInstructors] = useState<Karateka[]>([]);
   const [students, setStudents] = useState<Karateka[]>([]);
+  const [externalStudents, setExternalStudents] = useState<Karateka[]>([]);
   const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
     [],
   );
+  const [dojos, setDojos] = useState<Dojo[]>([]);
 
   useEffect(() => {
+    if (!id) return;
+
     const fetchData = async () => {
       try {
-        const trainingResponse = await getTrainingById(id!);
+        setLoading(true);
+
+        const [trainingResponse, attendanceResponse] = await Promise.all([
+          getTrainingById(id),
+          getAttendancesByTrainingId(id),
+        ]);
 
         const trainingData = trainingResponse.data;
+        const currentDojoId = trainingData.dojo.dojoId;
 
         setTraining(trainingData);
 
-        const attendanceResponse = await getAttendancesByTrainingId(id!);
+        const rawAttendances = attendanceResponse.data || [];
 
-        setSelectedParticipants(
-          attendanceResponse.data.map(
-            (attendance: any) => attendance.karateka.karatekaId,
+        const participantIds = rawAttendances.map(
+          (attendance: any) => attendance.karateka.karatekaId,
+        );
+        setSelectedParticipants(participantIds);
+
+        const [instructorResponse, studentResponse, dojoResponse] =
+          await Promise.all([
+            getAllKarateka(1, 100, undefined, currentDojoId, "ACTIVE", "COACH"),
+            getAllKarateka(
+              1,
+              100,
+              undefined,
+              currentDojoId,
+              "ACTIVE",
+              "MEMBER",
+            ),
+            getAllDojo(1, 100),
+          ]);
+
+        const internalStudentsData = studentResponse.data.items || [];
+        setInstructors(instructorResponse.data.items || []);
+        setStudents(internalStudentsData);
+        setDojos(
+          (dojoResponse.data.items || []).filter(
+            (dojo: Dojo) => dojo.dojoId !== currentDojoId,
           ),
         );
 
-        const [instructorResponse, studentResponse] = await Promise.all([
-          getAllKarateka(
-            1,
-            100,
-            undefined,
-            trainingData.dojo.dojoId,
-            "ACTIVE",
-            "COACH",
-          ),
-          getAllKarateka(1, 100, undefined, trainingData.dojo.dojoId, "ACTIVE", "MEMBER"),
-        ]);
+        const externalParticipants: Karateka[] = rawAttendances
+          .map((att: any) => att.karateka)
+          .filter(
+            (karateka: any) =>
+              karateka && karateka.dojo?.dojoId !== currentDojoId,
+          );
 
-        setInstructors(instructorResponse.data.items);
-        setStudents(studentResponse.data.items);
+        setExternalStudents(externalParticipants);
       } catch (error) {
         console.error(error);
       } finally {
@@ -60,7 +89,7 @@ export default function EditTrainingPage() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center">
+      <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center text-gray-500">
         Memuat data latihan...
       </div>
     );
@@ -68,7 +97,7 @@ export default function EditTrainingPage() {
 
   if (!training) {
     return (
-      <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center">
+      <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center text-gray-500">
         Data latihan tidak ditemukan.
       </div>
     );
@@ -76,9 +105,18 @@ export default function EditTrainingPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
+      <Link
+        to="/dojo/jadwal"
+        className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
+      >
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
+        Kembali
+      </Link>
       <div>
         <h1 className="text-2xl font-bold">Edit Jadwal Latihan</h1>
-
         <p className="text-sm text-gray-500">
           Perbarui informasi jadwal latihan.
         </p>
@@ -89,13 +127,15 @@ export default function EditTrainingPage() {
         trainingId={training.trainingId}
         instructors={instructors}
         students={students}
+        initialExternalStudents={externalStudents}
         selectedParticipants={selectedParticipants}
         initialData={{
           title: training.title,
           trainingStart: training.trainingStart,
           trainingEnd: training.trainingEnd,
-          instructorId: training.instructor.karatekaId,
+          coachIds: training.coaches.map((coach) => coach.karatekaId),
         }}
+        dojos={dojos}
       />
     </div>
   );

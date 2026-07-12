@@ -46,6 +46,7 @@ export default function DojoForm() {
       });
 
       navigate("/pusat/dojo");
+      toast.success("Dojo berhasil dibuat");
     } catch (error: any) {
       console.error("Gagal membuat dojo:", error);
       toast.error(error.response.data.message);

@@ -67,8 +67,10 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
       }
 
       navigate(`${routePrefix}/berita`);
-    } catch (error) {
+      toast.success("Berita berhasil disimpan");
+    } catch (error: any) {
       console.error("Gagal menyimpan berita:", error);
+      toast.error(error.response.data.message);
     } finally {
       setLoading(false);
     }
@@ -107,26 +109,27 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
           Gambar
         </label>
 
-        <label className="border-2 border-dashed border-gray-200 rounded-2xl min-h-[240px] flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 transition overflow-hidden relative">
+        <label className="border-2 border-dashed border-gray-200 rounded-2xl w-full aspect-video md:max-h-[360px] flex flex-col items-center justify-center cursor-pointer hover:border-blue-400 transition overflow-hidden relative bg-gray-50/50">
           {/* Preview */}
           {previewImage ? (
             <img
               src={previewImage}
               alt="preview"
-              className="absolute inset-0 w-full h-full object-cover"
+              className="absolute inset-0 w-full h-full object-cover object-center"
             />
           ) : (
-            <div className="flex flex-col items-center justify-center">
+            <div className="flex flex-col items-center justify-center p-4">
               <ImagePlus size={42} className="text-gray-400 mb-3" />
-
-              <p className="text-sm text-gray-500">Klik untuk upload gambar</p>
+              <p className="text-sm text-gray-500 text-center">
+                Klik untuk upload gambar
+              </p>
             </div>
           )}
 
           {/* Overlay */}
           {previewImage && (
             <div className="absolute inset-0 bg-black/40 opacity-0 hover:opacity-100 transition flex items-center justify-center">
-              <p className="text-white font-semibold">Ganti Gambar</p>
+              <p className="text-white font-semibold text-sm">Ganti Gambar</p>
             </div>
           )}
 
@@ -136,11 +139,9 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0];
-
               if (!file) return;
 
               const allowedTypes = ["image/jpeg", "image/jpg", "image/png"];
-
               if (!allowedTypes.includes(file.type)) {
                 toast.error("File harus berupa JPG, JPEG, atau PNG");
                 e.target.value = "";
@@ -148,7 +149,6 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
               }
 
               const maxSize = 1024 * 1024; // 1 MB
-
               if (file.size > maxSize) {
                 toast.error("Ukuran gambar maksimal 1 MB");
                 e.target.value = "";

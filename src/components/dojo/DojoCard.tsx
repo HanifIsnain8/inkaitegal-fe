@@ -7,6 +7,7 @@ interface DojoCardProps {
   location: string;
   totalMembers: number | null;
   trainingInfo?: string | null;
+  dojoStatus: "ACTIVE" | "INACTIVE";
 }
 
 export default function DojoCard({
@@ -15,6 +16,7 @@ export default function DojoCard({
   location,
   totalMembers,
   trainingInfo,
+  dojoStatus,
 }: DojoCardProps) {
   return (
     <Link
@@ -26,10 +28,21 @@ export default function DojoCard({
 
       {/* Top */}
       <div className="mb-2">
-        {/* Title */}
-        <h3 className="text-xl font-black text-gray-950 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
-          {name}
-        </h3>
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-xl font-black text-gray-950 leading-snug line-clamp-2 group-hover:text-blue-600 transition-colors">
+            {name}
+          </h3>
+
+          <span
+            className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              dojoStatus === "ACTIVE"
+                ? "bg-green-100 text-green-700"
+                : "bg-red-100 text-red-700"
+            }`}
+          >
+            {dojoStatus === "ACTIVE" ? "Aktif" : "Tidak Aktif"}
+          </span>
+        </div>
 
         <span className="inline-flex items-center gap-1 text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 mt-3">
           <MapPin size={12} className="text-blue-500" />

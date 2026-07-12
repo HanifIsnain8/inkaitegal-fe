@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { MapPin, Users, CalendarDays, ArrowLeft } from "lucide-react";
+import {
+  MapPin,
+  CalendarDays,
+  ArrowLeft,
+  Phone,
+  MessageCircle,
+  Users,
+} from "lucide-react";
 import NewsCard from "@/components/news/NewsCard";
 import Pagination from "@/components/ui/Pagination";
 import { getDojoById } from "@/services/dojoService";
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
-import { getAllNews, } from "@/services/newsService";
+import { getAllNews } from "@/services/newsService";
 import type { PaginationData } from "@/types/pagination";
 
 export default function DojoDetailPage() {
@@ -16,6 +23,9 @@ export default function DojoDetailPage() {
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationData | null>(null);
+  const whatsappNumber = dojo?.numberPhone
+    ? dojo.numberPhone.replace(/^0/, "62").replace(/[^0-9]/g, "")
+    : "";
 
   useEffect(() => {
     const fetchData = async () => {
@@ -62,127 +72,192 @@ export default function DojoDetailPage() {
   }
 
   return (
-    <section className="min-h-screen py-24 bg-gray-100">
-      <div className="max-w-4xl mx-auto px-6">
-        {/* Back */}
+    <section className="min-h-screen py-20 bg-gray-50">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        {/* Tombol Kembali */}
         <Link
           to="/dojo"
-          className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors mb-10 group"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors mb-6 group"
         >
           <ArrowLeft
             size={16}
-            className="group-hover:-translate-x-1 transition-transform"
+            className="group-hover:-translate-x-1 transition-transform duration-200"
           />
           Kembali
         </Link>
 
         {/* Main Card */}
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
-          {/* Header */}
-          <div className="relative px-8 py-10 border-b border-gray-100">
-            <div className="absolute top-0 left-0 w-full h-1 bg-blue-600"></div>
+          {/* HEADER SECTION */}
+          <div className="relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-600 px-8 py-10 sm:px-10">
+            {/* Decoration */}
+            <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-3xl" />
+            <div className="absolute -left-20 -bottom-20 h-56 w-56 rounded-full bg-cyan-300/20 blur-3xl" />
 
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div className="relative flex flex-col lg:flex-row lg:items-start lg:justify-between gap-8">
               {/* Left */}
-              <div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-gray-500 bg-gray-50 px-3 py-1.5 rounded-full border border-gray-100 mb-5">
-                  <MapPin size={12} className="text-blue-500" />
+              <div className="flex-1">
+                {/* Status */}
+                <span
+                  className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold backdrop-blur-md border ${
+                    dojo.dojoStatus === "ACTIVE"
+                      ? "bg-green-500/20 text-green-100 border-green-300/30"
+                      : "bg-red-500/20 text-red-100 border-red-300/30"
+                  }`}
+                >
+                  <span
+                    className={`mr-2 h-2 w-2 rounded-full ${
+                      dojo.dojoStatus === "ACTIVE"
+                        ? "bg-green-300"
+                        : "bg-red-300"
+                    }`}
+                  />
 
-                  {dojo.location}
+                  {dojo.dojoStatus === "ACTIVE"
+                    ? "Dojo Aktif"
+                    : "Dojo Tidak Aktif"}
                 </span>
 
-                <h1 className="text-4xl font-black text-gray-950 tracking-tight">
+                {/* Title */}
+                <h1 className="mt-4 text-4xl lg:text-5xl font-black text-white leading-tight">
                   {dojo.dojoName}
                 </h1>
+
+                {/* Description */}
+                {dojo.description && (
+                  <p className="mt-4 max-w-3xl text-blue-50 leading-7">
+                    {dojo.description || "-"}
+                  </p>
+                )}
+
+                {/* Location */}
+                <div className="mt-6 flex items-center gap-2 text-blue-100">
+                  <MapPin size={18} />
+
+                  <span>{dojo.location || "-"}</span>
+                </div>
               </div>
 
-              {/* Members */}
-              <div className="bg-gray-50 border border-gray-100 rounded-2xl px-6 py-5 min-w-[220px]">
-                <p className="text-xs uppercase tracking-widest text-gray-500 font-black mb-1">
-                  Total Anggota
-                </p>
+              {/* Right */}
+              <div className="lg:min-w-[260px] rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-6">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/15">
+                    <Users className="text-white" size={22} />
+                  </div>
 
-                <h2 className="text-4xl font-black text-gray-950">
-                  {dojo.totalMembers !== null ? dojo.totalMembers : "-"}
+                  <div>
+                    <p className="text-xs uppercase tracking-widest text-blue-100 font-bold">
+                      Total Karateka
+                    </p>
+
+                    <h2 className="text-4xl font-black text-white">
+                      {dojo.totalMembers ?? 0}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="mt-6 h-px bg-white/10" />
+
+                <div className="mt-6 space-y-4">
+                  <div className="flex items-start gap-3">
+                    <CalendarDays size={18} className="text-cyan-200 mt-0.5" />
+
+                    <div>
+                      <p className="text-xs uppercase tracking-widest text-blue-100 font-bold">
+                        Jadwal Latihan
+                      </p>
+
+                      <p className="text-sm text-white mt-1">
+                        {dojo.trainingInfo || "-"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <Phone size={18} className="text-cyan-200 mt-0.5" />
+
+                    <div>
+                      <p className="text-xs uppercase tracking-widest text-blue-100 font-bold">
+                        Kontak
+                      </p>
+
+                      <p className="text-sm text-white mt-1">
+                        {dojo.numberPhone || "-"}
+                      </p>
+                    </div>
+                  </div>
+
+                  {dojo.numberPhone && (
+                    <a
+                      href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                        `Halo, saya ingin bertanya mengenai ${dojo.dojoName}.`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 text-white hover:bg-green-500 px-4 py-3 text-sm font-bold hover:bg-blue-50 transition"
+                    >
+                      <MessageCircle size={18} />
+                      Hubungi via WhatsApp
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* NEWS SECTION  */}
+          <div className="p-8 sm:p-10">
+            {/* Section Header */}
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-[0.25em] text-blue-600">
+                  Berita
+                </span>
+
+                <h2 className="mt-2 text-3xl font-black text-gray-950">
+                  Berita Terbaru Dojo
                 </h2>
 
-                <p className="text-sm text-gray-500 mt-1">Karateka Aktif</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Info */}
-          <div className="p-8 grid md:grid-cols-2 gap-6">
-            {/* Training */}
-            <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                  <CalendarDays size={22} />
-                </div>
-
-                <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">
-                    Informasi Latihan
-                  </p>
-
-                  <h3 className="text-lg font-bold text-gray-950">
-                    {dojo.trainingInfo || "-"}
-                  </h3>
-                </div>
-              </div>
-            </div>
-
-            {/* Contact */}
-            <div className="bg-gray-50 border border-gray-100 rounded-2xl p-6">
-              <div className="flex items-start gap-4">
-                <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-                  <Users size={22} />
-                </div>
-
-                <div>
-                  <p className="text-xs font-black uppercase tracking-widest text-gray-400 mb-2">
-                    Pelatih Utama
-                  </p>
-
-                  <h3 className="text-lg font-bold text-gray-950">
-                    Master Dojo
-                  </h3>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Contact Button */}
-          <div className="px-8 pb-2">
-            <a
-              href={`https://wa.me/${dojo.numberPhone?.replace(/^0/, "62")}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-2xl font-semibold transition-colors"
-            >
-              Hubungi Dojo
-            </a>
-          </div>
-
-          {/* News */}
-          <div className="px-8 pb-8">
-            <div className="pt-8">
-              <div className="mb-8">
-                <h2 className="text-2xl font-black text-gray-950">
-                  Berita Dojo
-                </h2>
-
-                <p className="text-sm text-gray-500 mt-1">
-                  Informasi dan kegiatan terbaru dojo.
+                <p className="mt-2 text-gray-500 max-w-xl">
+                  Ikuti informasi, kegiatan, dan pengumuman terbaru dari{" "}
+                  <span className="font-semibold text-gray-700">
+                    {dojo.dojoName}
+                  </span>
+                  .
                 </p>
               </div>
 
-              {/* News Cards */}
-              {dojoNews.length === 0 ? (
-                <div className="text-center text-gray-500 py-10">
-                  Belum ada berita dojo.
+              {pagination && pagination.totalItems > 0 && (
+                <div className="text-sm text-gray-500">
+                  Total Berita{" "}
+                  <span className="font-bold text-gray-900">
+                    {pagination.totalItems}
+                  </span>
                 </div>
-              ) : (
+              )}
+            </div>
+
+            {/* Divider */}
+            <div className="h-px bg-gray-100 mb-8" />
+
+            {/* News */}
+            {dojoNews.length === 0 ? (
+              <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-gray-200 bg-gray-50 py-16">
+                <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center mb-5">
+                  <CalendarDays className="text-blue-600" size={28} />
+                </div>
+
+                <h3 className="text-lg font-bold text-gray-900">
+                  Belum Ada Berita
+                </h3>
+
+                <p className="mt-2 text-center text-gray-500 max-w-sm">
+                  Saat ini dojo belum membagikan informasi ataupun kegiatan
+                  terbaru.
+                </p>
+              </div>
+            ) : (
+              <>
                 <div className="grid md:grid-cols-2 gap-6">
                   {dojoNews.map((news) => (
                     <NewsCard
@@ -203,15 +278,21 @@ export default function DojoDetailPage() {
                     />
                   ))}
                 </div>
-              )}
 
-              {/* Pagination */}
-              <Pagination
-                currentPage={pagination?.page ?? 1}
-                totalPages={pagination?.totalPages ?? 1}
-                onPageChange={setPage}
-              />
-            </div>
+                {/* Pagination */}
+                {pagination && pagination.totalPages > 1 && (
+                  <div className="mt-10 pt-8 border-t border-gray-100">
+                    <Pagination
+                      currentPage={pagination.page}
+                      totalPages={pagination.totalPages}
+                      onPageChange={setPage}
+                      totalItems={pagination.totalItems}
+                      itemsPerPage={pagination.limit}
+                    />
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>

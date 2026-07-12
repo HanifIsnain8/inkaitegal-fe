@@ -52,6 +52,7 @@ export default function DojoPage() {
           loading={loading}
           currentPage={pagination?.page ?? 1}
           limit={pagination?.limit ?? 10}
+          onRefresh={fetchDojos}
         />
         {pagination && pagination.totalItems > 0 && (
           <div className="p-6 border-t border-gray-100">
@@ -59,6 +60,8 @@ export default function DojoPage() {
               currentPage={pagination?.page ?? 1}
               totalPages={pagination?.totalPages ?? 1}
               onPageChange={setPage}
+              totalItems={pagination?.totalItems ?? 0}
+              itemsPerPage={pagination?.limit ?? 10}
             />
           </div>
         )}

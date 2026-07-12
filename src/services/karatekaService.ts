@@ -8,11 +8,21 @@ import type {
 } from "@/types/karateka";
 
 export const createKarateka = async (data: CreateKaratekaRequest) => {
-  const response = await axiosInstance.post("/karateka", data);
+  const formData = new FormData();
 
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value);
+    }
+  });
+
+  const response = await axiosInstance.post("/karateka", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
   return response.data;
 };
-
 export const getAllKarateka = async (
   page = 1,
   limit = 10,
@@ -50,6 +60,8 @@ export const getAttendancesByKaratekaId = async (
   karatekaId: string,
   page = 1,
   limit = 10,
+  month?: string,
+  year?: string,
 ) => {
   const response = await axiosInstance.get(
     `/karateka/${karatekaId}/attendances`,
@@ -57,6 +69,8 @@ export const getAttendancesByKaratekaId = async (
       params: {
         page,
         limit,
+        month,
+        year,
       },
     },
   );
@@ -64,14 +78,23 @@ export const getAttendancesByKaratekaId = async (
   return response.data;
 };
 
-export const getTrainingLedByKaratekaId = async (karatekaId: string, month?: string, year?: string) => {
+export const getTrainingLedByKaratekaId = async (
+  karatekaId: string,
+  page = 1,
+  limit = 10,
+  month?: string,
+  year?: string,
+) => {
   const response = await axiosInstance.get(
-    `/karateka/${karatekaId}/training-led`, {
+    `/karateka/${karatekaId}/training-led`,
+    {
       params: {
+        page,
+        limit,
         month,
         year,
       },
-    }
+    },
   );
 
   return response.data;
@@ -81,7 +104,23 @@ export const updateKarateka = async (
   karatekaId: string,
   data: UpdateKaratekaRequest,
 ) => {
-  const response = await axiosInstance.put(`/karateka/${karatekaId}`, data);
+  const formData = new FormData();
+
+  Object.entries(data).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) {
+      formData.append(key, value);
+    }
+  });
+
+  const response = await axiosInstance.put(
+    `/karateka/${karatekaId}`,
+    formData,
+    {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    },
+  );
 
   return response.data;
 };

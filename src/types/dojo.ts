@@ -1,11 +1,15 @@
 import type { PaginationData } from "./pagination";
 
+export type DojoStatus = "ACTIVE" | "INACTIVE";
+
 export interface Dojo {
   dojoId: string;
   dojoName: string;
   location: string;
   numberPhone: string;
+  description: string | null;
   trainingInfo: string | null;
+  dojoStatus: DojoStatus;
   totalMembers: number | null;
 }
 
@@ -31,5 +35,6 @@ export interface updateDojoPayload {
   dojoName: string | null;
   location: string | null;
   numberPhone: string | null;
+  description: string | null;
   trainingInfo: string | null;
 }

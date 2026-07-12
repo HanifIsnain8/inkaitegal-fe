@@ -1,16 +1,18 @@
 import type { PaginationData } from "./pagination";
 
+export interface Coach {
+  karatekaId: string;
+  name: string;
+  role: string;
+  belt: string;
+}
+
 export interface Training {
   trainingId: string;
   title: string;
   trainingStart: string;
   trainingEnd: string;
-  instructor: {
-    karatekaId: string;
-    name: string;
-    role: string;
-    belt: string;
-  };
+  coaches: Coach[];
   dojo: {
     dojoId: string;
     dojoName: string;
@@ -31,14 +33,14 @@ export interface CreateTrainingRequest {
   title: string;
   trainingStart: string;
   trainingEnd: string;
-  instructorId: string;
+  coachIds: string[];
 }
 
 export interface UpdateTrainingRequest {
-  title: string;
-  trainingStart: string;
-  trainingEnd: string;
-  instructorId: string;
+  title?: string;
+  trainingStart?: string;
+  trainingEnd?: string;
+  coachIds?: string[];
 }
 
 export interface TrainingLed {

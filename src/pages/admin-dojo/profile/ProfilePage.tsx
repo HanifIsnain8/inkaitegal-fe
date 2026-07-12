@@ -100,6 +100,7 @@ export default function ProfilePage() {
     location: string;
     numberPhone: string;
     trainingInfo: string;
+    description: string;
   }) => {
     if (!dojo) return;
 
@@ -215,6 +216,8 @@ export default function ProfilePage() {
                 label="Jadwal Latihan"
                 value={dojo.trainingInfo || "-"}
               />
+
+              <InfoItem label="Deskripsi" value={dojo.description || "-"} />
             </div>
           </div>
         )}

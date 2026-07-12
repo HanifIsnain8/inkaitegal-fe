@@ -114,6 +114,8 @@ export default function NewsPage() {
               currentPage={pagination.page}
               totalPages={pagination.totalPages}
               onPageChange={setPage}
+              totalItems={pagination.totalItems}
+              itemsPerPage={pagination.limit}
             />
           </div>
         )}

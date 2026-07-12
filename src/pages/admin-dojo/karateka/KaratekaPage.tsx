@@ -12,22 +12,18 @@ export default function KaratekaPage() {
   const { user } = useAuth();
   const [karateka, setKarateka] = useState<Karateka[]>([]);
   const [search, setSearch] = useState("");
+  const [keyword, setKeyword] = useState("");
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [pagination, setPagination] = useState<PaginationData | null>(null);
 
-  const fetchKarateka = async (pageNumber = page, keyword = search) => {
+  const fetchKarateka = async () => {
     if (!user?.dojo?.dojoId) return;
 
     try {
       setLoading(true);
 
-      const response = await getAllKarateka(
-        pageNumber,
-        5,
-        keyword,
-        user.dojo.dojoId,
-      );
+      const response = await getAllKarateka(page, 5, keyword, user.dojo.dojoId);
 
       setKarateka(response.data.items);
       setPagination(response.data.pagination);
@@ -42,7 +38,7 @@ export default function KaratekaPage() {
     if (user?.dojo?.dojoId) {
       fetchKarateka();
     }
-  }, [page, user?.dojo?.dojoId]);
+  }, [page, keyword, user?.dojo?.dojoId]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -71,7 +67,7 @@ export default function KaratekaPage() {
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     setPage(1);
-                    fetchKarateka(1, search);
+                    setKeyword(search);
                   }
                 }}
                 placeholder="Cari nama anggota..."
@@ -81,7 +77,7 @@ export default function KaratekaPage() {
               <Button
                 onClick={() => {
                   setPage(1);
-                  fetchKarateka(1, search);
+                  setKeyword(search);
                 }}
               >
                 Cari
@@ -92,8 +88,8 @@ export default function KaratekaPage() {
                   variant="secondary"
                   onClick={() => {
                     setSearch("");
+                    setKeyword("");
                     setPage(1);
-                    fetchKarateka(1, "");
                   }}
                 >
                   Reset
@@ -117,6 +113,8 @@ export default function KaratekaPage() {
               currentPage={pagination?.page ?? 1}
               totalPages={pagination?.totalPages ?? 1}
               onPageChange={setPage}
+              totalItems={pagination?.totalItems ?? 0}
+              itemsPerPage={pagination?.limit ?? 10}
             />
           </div>
         )}

@@ -60,6 +60,7 @@ export default function DojoSection() {
                 location={dojo.location}
                 totalMembers={dojo.totalMembers}
                 trainingInfo={dojo.trainingInfo}
+                dojoStatus={dojo.dojoStatus}
               />
             ))}
           </div>

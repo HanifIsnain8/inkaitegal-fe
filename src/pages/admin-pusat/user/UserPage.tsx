@@ -52,6 +52,8 @@ export default function UserPage() {
               currentPage={pagination?.page ?? 1}
               totalPages={pagination?.totalPages ?? 1}
               onPageChange={setPage}
+              totalItems={pagination.totalItems}
+              itemsPerPage={pagination.limit}
             />
           </div>
         )}

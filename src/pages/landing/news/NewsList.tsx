@@ -110,6 +110,8 @@ export default function NewsListPage() {
                   currentPage={pagination?.page ?? 1}
                   totalPages={pagination?.totalPages ?? 1}
                   onPageChange={setPage}
+                  totalItems={pagination?.totalItems ?? 0}
+                  itemsPerPage={pagination?.limit ?? 0}
                 />
               </>
             )}

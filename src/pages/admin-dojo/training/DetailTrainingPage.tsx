@@ -120,9 +120,12 @@ export default function DetailTrainingPage() {
     <div className="max-w-6xl mx-auto space-y-6">
       <Link
         to="/dojo/jadwal"
-        className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"
+        className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
-        <ArrowLeft size={16} />
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
         Kembali
       </Link>
 
@@ -131,7 +134,10 @@ export default function DetailTrainingPage() {
         <h1 className="text-2xl font-bold text-gray-900">{training.title}</h1>
 
         <div className="grid md:grid-cols-3 gap-4 mt-6">
-          <InfoItem label="Pelatih" value={training.instructor.name} />
+          <InfoItem
+            label="Pelatih"
+            value={training.coaches.map((coach) => coach.name).join(", ")}
+          />
 
           <InfoItem label="Dojo" value={training.dojo.dojoName} />
 

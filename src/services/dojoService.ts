@@ -44,3 +44,14 @@ export const updateDojo = async (
 
   return response.data;
 };
+
+export const updateDojoStatus = async (
+  dojoId: string,
+  dojoStatus: "ACTIVE" | "INACTIVE",
+) => {
+  const response = await axiosInstance.put(`/dojo/${dojoId}/status`, {
+    dojoStatus,
+  });
+
+  return response.data;
+};

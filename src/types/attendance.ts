@@ -4,6 +4,10 @@ export interface Attendance {
   karateka: {
     karatekaId: string;
     name: string;
+    dojo: {
+      dojoId: string;
+      dojoName: string;
+    };
   };
 }
 
@@ -30,10 +34,6 @@ export interface KaratekaAttendance {
     dojo: {
       dojoId: string;
       dojoName: string;
-    };
-    instructor: {
-      karatekaId: string;
-      name: string;
     };
   };
 }

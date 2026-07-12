@@ -1,76 +1,87 @@
 import { Link } from "react-router-dom";
-import { Building2, Users, UserCheck, Trophy } from "lucide-react";
+import {
+  Building2,
+  Users,
+  UserCheck,
+  Trophy,
+  CalendarDays,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import type { DashboardPusat } from "@/types/dashboard";
 import {
+  getAttendanceTrend,
   getDashboardPusat,
   getLastAchievement,
-  getLastNews,
 } from "@/services/dashboardService";
-import type { News } from "@/types/news";
-import NewsCard from "@/components/news/NewsCard";
 import type { Dojo } from "@/types/dojo";
 import { getAllDojo } from "@/services/dojoService";
 import type { Competition } from "@/types/competition";
 import { getAchievementLabel } from "@/utils/competition";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import MonthYearFilter from "@/components/ui/MonthYearFilter";
 
 export default function DashboardPusatPage() {
   const [loading, setLoading] = useState(true);
   const [dashboard, setDashboard] = useState<DashboardPusat | null>(null);
-  const [latestNews, setLatestNews] = useState<News[]>([]);
   const [latestAchievements, setlatestAchievements] = useState<Competition[]>(
     [],
   );
   const [topDojo, setTopDojo] = useState<Dojo[]>([]);
+  const [selectedMonth, setSelectedMonth] = useState<number>(
+    new Date().getMonth() + 1,
+  );
+  const [selectedYear, setSelectedYear] = useState<number>(
+    new Date().getFullYear(),
+  );
+  const [chartData, setChartData] = useState<
+    { label: string; totalAttendees: number }[]
+  >([]);
 
-  const fetchNews = async () => {
+  const initDashboard = async () => {
     try {
-      const response = await getLastNews();
+      setLoading(true);
 
-      setLatestNews(response.data.slice(0, 3));
-    } catch (error) {
-      console.error(error);
-    }
-  };
+      const [dashboardRes, dojoRes, achievementRes] = await Promise.all([
+        getDashboardPusat(),
+        getAllDojo(1, 5),
+        getLastAchievement(),
+      ]);
 
-  const fetchTopDojo = async () => {
-    try {
-      const response = await getAllDojo(1, 5);
-
-      setTopDojo(response.data.items);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const fetchLatestCompetitions = async () => {
-    try {
-      const response = await getLastAchievement();
-
-      setlatestAchievements(response.data.slice(0, 3));
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const fetchDashboard = async () => {
-    try {
-      const response = await getDashboardPusat();
-
-      setDashboard(response.data);
-    } catch (error) {
-      console.error(error);
+      setDashboard(dashboardRes.data);
+      setTopDojo(dojoRes.data.items);
+      setlatestAchievements(achievementRes.data.slice(0, 3));
+    } catch (err) {
+      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
+  const fetchAttendanceTrend = async () => {
+    try {
+      const response = await getAttendanceTrend(selectedMonth, selectedYear);
+
+      setChartData(response.data.items);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   useEffect(() => {
-    fetchDashboard();
-    fetchNews();
-    fetchTopDojo();
-    fetchLatestCompetitions();
+    initDashboard();
   }, []);
+
+  useEffect(() => {
+    fetchAttendanceTrend();
+  }, [selectedMonth, selectedYear]);
 
   const stats = [
     {
@@ -88,26 +99,6 @@ export default function DashboardPusatPage() {
       value: dashboard?.totalCoach ?? 0,
       icon: UserCheck,
     },
-    // {
-    //   title: "Total Murid",
-    //   value: dashboard?.totalStudent ?? 0,
-    //   icon: UserCheck,
-    // },
-    // {
-    //   title: "Active",
-    //   value: dashboard?.activeKarateka ?? 0,
-    //   icon: Newspaper,
-    // },
-    // {
-    //   title: "Non Active",
-    //   value: dashboard?.inactiveKarateka ?? 0,
-    //   icon: Newspaper,
-    // },
-    // {
-    //   title: "Total Berita",
-    //   value: dashboard?.totalNews ?? 0,
-    //   icon: Newspaper,
-    // },
     {
       title: "Total Prestasi",
       value: dashboard?.totalAchievement ?? 0,
@@ -115,14 +106,23 @@ export default function DashboardPusatPage() {
     },
   ];
 
+  if (loading) {
+    return (
+      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center animate-pulse text-gray-500 font-medium">
+        Memuat Dashboard...
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-black text-gray-950">Dashboard Pusat</h1>
-
+        <h1 className="text-3xl font-black text-gray-950">
+          Dashboard Inkai Tegal
+        </h1>
         <p className="text-gray-500 mt-1">
-          Ringkasan data dan aktivitas seluruh dojo.
+          Ringkasan perkembangan prestasi dan anggota di wilayah Pengcab Tegal.
         </p>
       </div>
 
@@ -152,6 +152,76 @@ export default function DashboardPusatPage() {
             </div>
           );
         })}
+      </div>
+
+      {/* Grafik Tren Kehadiran Latihan */}
+      <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex items-center gap-2">
+            <CalendarDays className="text-blue-600" size={20} />
+            <div>
+              <h2 className="text-lg font-bold text-gray-900 tracking-tight">
+                Tren Kehadiran Latihan
+              </h2>
+              <p className="text-xs text-gray-400">
+                Data kehadiran karateka di inkai cabang Tegal bulan ini
+              </p>
+            </div>
+          </div>
+
+          <MonthYearFilter
+            month={selectedMonth}
+            year={selectedYear}
+            onMonthChange={(m) => m && setSelectedMonth(m)}
+            onYearChange={(y) => y && setSelectedYear(y)}
+          />
+        </div>
+
+        <div className="w-full h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={chartData}
+              margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke="#f3f4f6"
+              />
+              <XAxis
+                dataKey="label"
+                stroke="#9ca3af"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
+              />
+              <YAxis
+                stroke="#9ca3af"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+              />
+              <Tooltip
+                cursor={{ fill: "#f8fafc" }}
+                contentStyle={{
+                  backgroundColor: "#fff",
+                  borderRadius: "12px",
+                  border: "1px solid #e5e7eb",
+                  boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.05)",
+                }}
+                labelClassName="font-bold text-gray-900"
+              />
+              <Bar
+                dataKey="totalAttendees"
+                name="Karateka Hadir"
+                fill="#2563eb"
+                radius={[6, 6, 0, 0]}
+                barSize={32}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
 
       {/* Ranking Dojo & Prestasi */}
@@ -218,10 +288,6 @@ export default function DashboardPusatPage() {
                         </p>
                       </div>
                     </div>
-
-                    <span className="text-xs font-medium px-2 py-1 bg-gray-50 text-gray-500 rounded-md group-hover:bg-white transition-colors">
-                      Peringkat {index + 1}
-                    </span>
                   </div>
                 );
               })}
@@ -235,7 +301,7 @@ export default function DashboardPusatPage() {
             Prestasi Terbaru
           </h2>
 
-          {!setlatestAchievements || setlatestAchievements.length === 0 ? (
+          {!latestAchievements || latestAchievements.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-12 text-center border border-dashed border-gray-200 rounded-xl bg-gray-50/30">
               <p className="text-sm font-medium text-gray-500">
                 Belum ada prestasi terbaru
@@ -272,66 +338,6 @@ export default function DashboardPusatPage() {
             </div>
           )}
         </div>
-      </div>
-
-      {/* Latest News */}
-      <div className="bg-white rounded-2xl border border-gray-100 p-6 shadow-sm">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-bold text-gray-900 tracking-tight">
-              Berita Terbaru
-            </h2>
-            {latestNews && latestNews.length > 0 && (
-              <span className="px-2 py-0.5 text-xs font-medium text-blue-600 bg-blue-50 rounded-full">
-                Update
-              </span>
-            )}
-          </div>
-
-          {latestNews && latestNews.length > 0 && (
-            <Link
-              to="/dojo/berita"
-              className="text-sm text-blue-600 font-semibold hover:text-blue-700 transition-colors"
-            >
-              Lihat Semua
-            </Link>
-          )}
-        </div>
-
-        {!latestNews || latestNews.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-gray-200 rounded-xl bg-gray-50/30">
-            <p className="text-sm font-medium text-gray-500">
-              Belum ada berita terbaru
-            </p>
-            <p className="text-xs text-gray-400 mt-1">
-              Informasi dan pengumuman penting akan muncul di sini.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
-            {latestNews.map((news) => {
-              const formattedDate = news.createdAt
-                ? new Date(news.createdAt).toLocaleDateString("id-ID", {
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })
-                : "-";
-
-              return (
-                <NewsCard
-                  key={news.newsId}
-                  newsId={news.newsId}
-                  title={news.title}
-                  description={news.content}
-                  date={formattedDate}
-                  image={news.imageUrl}
-                  author={news.author?.name || "Admin"}
-                />
-              );
-            })}
-          </div>
-        )}
       </div>
     </div>
   );

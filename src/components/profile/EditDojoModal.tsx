@@ -8,6 +8,7 @@ interface Props {
   onClose: () => void;
   onSubmit: (data: {
     dojoName: string;
+    description: string;
     location: string;
     numberPhone: string;
     trainingInfo: string;
@@ -16,6 +17,7 @@ interface Props {
 
 const initialFormState = {
   dojoName: "",
+  description: "",
   location: "",
   numberPhone: "",
   trainingInfo: "",
@@ -34,6 +36,7 @@ export default function EditDojoModal({
     if (dojo) {
       setForm({
         dojoName: dojo.dojoName || "",
+        description: dojo.description || "",
         location: dojo.location || "",
         numberPhone: dojo.numberPhone || "",
         trainingInfo: dojo.trainingInfo || "",
@@ -150,14 +153,49 @@ export default function EditDojoModal({
                 Jadwal Latihan <span className="text-red-500">*</span>
               </label>
 
-              <textarea
+              <input
+                type="text"
                 value={form.trainingInfo}
-                onChange={handleChange("trainingInfo")}
+                onChange={(e) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    trainingInfo: e.target.value,
+                  }))
+                }
                 required
-                rows={4}
-                placeholder="Contoh: Senin & Kamis (16:00 - 18:00)"
+                maxLength={50}
+                placeholder="Contoh: Selasa & Kamis (16.00 - 18.00)"
+                className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 bg-gray-50/30 placeholder:text-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all"
+              />
+
+              <div className="mt-1 flex justify-end">
+                <span className="text-xs text-gray-400">
+                  {form.trainingInfo.length}/50
+                </span>
+              </div>
+            </div>
+            
+            {/* Deskripsi */}
+            <div>
+              <label className="text-xs font-semibold text-gray-700 block mb-1.5">
+                Deskripsi <span className="text-red-500">*</span>
+              </label>
+
+              <textarea
+                value={form.description}
+                onChange={handleChange("description")}
+                required
+                rows={3}
+                maxLength={250}
+                placeholder="Masukkan deskripsi singkat mengenai dojo"
                 className="w-full border border-gray-200 rounded-xl px-4 py-2.5 text-sm text-gray-900 bg-gray-50/30 placeholder:text-gray-400 focus:outline-none focus:border-blue-500 focus:bg-white transition-all resize-none"
               />
+
+              <div className="mt-1 flex justify-end">
+                <span className="text-xs text-gray-400">
+                  {form.description.length}/250
+                </span>
+              </div>
             </div>
           </div>
 

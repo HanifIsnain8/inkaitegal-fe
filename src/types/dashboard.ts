@@ -18,3 +18,8 @@ export interface DashboardPusat {
   totalAchievement: number;
   totalNews: number;
 }
+
+export interface AttendanceTrend {
+  label: string;
+  totalAttendees: number;
+}

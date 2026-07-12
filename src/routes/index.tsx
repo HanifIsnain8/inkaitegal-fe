@@ -22,6 +22,7 @@ import NewsPagePusat from "@/pages/admin-pusat/news/NewsPage";
 import DetailNewsPagePusat from "@/pages/admin-pusat/news/DetailNewsPage";
 import CreateNewsPagePusat from "@/pages/admin-pusat/news/CreateNewsPage";
 import EditNewsPagePusat from "@/pages/admin-pusat/news/EditNewsPage";
+import KaratekaPagePusat from "@/pages/admin-pusat/karateka/KaratekaPage";
 import DetailKaratekaPagePusat from "@/pages/admin-pusat/karateka/DetailKaratekaPage";
 import UserPage from "@/pages/admin-pusat/user/UserPage";
 import ProfilePagePusat from "@/pages/admin-pusat/profile/ProfilePage";
@@ -126,6 +127,12 @@ const router = createBrowserRouter([
           {
             path: "/pusat/dojo/:id",
             element: <DetailDojoPage />,
+          },
+
+          // Karateka
+          {
+            path: "/pusat/anggota",
+            element: <KaratekaPagePusat />,
           },
 
           {

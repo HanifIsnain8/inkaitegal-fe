@@ -30,13 +30,16 @@ export type Belt =
 export interface Karateka {
   karatekaId: string;
   name: string;
+  photoUrl?: string;
   gender: Gender;
+  birthPlace: string;
   birthDate: string;
   address: string;
   numberPhone: string;
   parentName: string;
   parentPhone: string;
   belt: Belt;
+  mshNumber?: string;
   status: Status;
   role: Role;
   joinedAt: string;
@@ -64,25 +67,31 @@ export interface GetAllKaratekaResponse {
 export interface CreateKaratekaRequest {
   name: string;
   gender: Gender;
+  birthPlace: string;
   birthDate: string;
   address: string;
-  numberPhone: string;
-  parentName: string;
-  parentPhone: string;
+  numberPhone?: string;
+  parentName?: string;
+  parentPhone?: string;
   belt: Belt;
+  mshNumber?: string;
   role: Role;
-  joinedAt: string;
+  joinedAt?: string;
+  photo?: File;
 }
 
 export interface UpdateKaratekaRequest {
-  name: string;
-  gender: Gender;
-  birthDate: string;
-  address: string;
-  numberPhone: string;
-  parentName: string;
-  parentPhone: string;
-  belt: Belt;
-  role: Role;
-  joinedAt: string;
+  name?: string;
+  gender?: Gender;
+  birthPlace?: string;
+  birthDate?: string;
+  address?: string;
+  numberPhone?: string;
+  parentName?: string;
+  parentPhone?: string;
+  belt?: Belt;
+  mshNumber?: string;
+  role?: Role;
+  joinedAt?: string;
+  photo?: File;
 }

@@ -5,9 +5,7 @@ import {
   MapPin,
   Phone,
   Users,
-  Newspaper,
   CalendarDays,
-  Mail,
 } from "lucide-react";
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
@@ -25,6 +23,7 @@ import { getAttendanceRecap } from "@/services/attendanceService";
 import AttendanceRecapTable from "@/components/attendances/AttendanceRecapTable";
 import type { PaginationData } from "@/types/pagination";
 import Pagination from "@/components/ui/Pagination";
+import Badge from "@/components/ui/Badge";
 
 export default function DetailDojoPage() {
   const { id } = useParams();
@@ -189,70 +188,83 @@ export default function DetailDojoPage() {
 
       {/* Header */}
       <div className="bg-white rounded-3xl border border-gray-100 p-8">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-          {/* Left */}
-          <div>
+        <div className="max-w-4xl">
+          {/* Nama */}
+          <div className="flex items-center gap-3 flex-wrap">
             <h1 className="text-4xl font-black text-gray-950">
               {dojo.dojoName}
             </h1>
 
-            <div className="mt-4 flex flex-col gap-3 text-gray-600">
-              {/* Location */}
-              <div className="flex items-center gap-2">
-                <MapPin size={18} className="text-blue-600" />
-
-                {dojo.location}
-              </div>
-
-              {/* Phone */}
-              {/* <div className="flex items-center gap-2">
-                <Mail size={18} className="text-blue-600" />
-
-                {dojo.email}
-              </div> */}
-
-              {/* Phone */}
-              <div className="flex items-center gap-2">
-                <Phone size={18} className="text-blue-600" />
-
-                {dojo.numberPhone}
-              </div>
-
-              {/* Training info */}
-              <div className="flex items-center gap-2">
-                <CalendarDays size={18} className="text-blue-600" />
-
-                {dojo.trainingInfo}
-              </div>
-            </div>
+            <Badge
+              variant={dojo.dojoStatus === "ACTIVE" ? "success" : "danger"}
+            >
+              {dojo.dojoStatus === "ACTIVE" ? "Aktif" : "non-aktif"}
+            </Badge>
           </div>
 
-          {/* Stats */}
-          <div className="grid grid-cols-2 gap-4 w-full lg:w-auto">
-            {/* Members */}
-            <div className="bg-gray-50 border border-gray-100 rounded-2xl px-6 py-5 min-w-[180px]">
-              <div className="flex items-center gap-2 mb-2">
-                <Users size={18} className="text-blue-600" />
+          {/* Deskripsi */}
+          {dojo.description && (
+            <p className="mt-4 text-gray-600 leading-relaxed">
+              {dojo.description}
+            </p>
+          )}
 
-                <p className="text-sm font-semibold text-gray-500">Karateka</p>
+          {/* Informasi */}
+          <div className="mt-8 grid md:grid-cols-2 gap-5">
+            <div className="flex items-center gap-3">
+              <MapPin size={18} className="text-blue-600 shrink-0" />
+
+              <div>
+                <p className="text-xs uppercase tracking-wider text-gray-400">
+                  Lokasi
+                </p>
+
+                <p className="font-medium text-gray-900">
+                  {dojo.location || "-"}
+                </p>
               </div>
-
-              <h2 className="text-3xl font-black text-gray-950">
-                {dojo.totalMembers || 0}
-              </h2>
             </div>
 
-            {/* News */}
-            <div className="bg-gray-50 border border-gray-100 rounded-2xl px-6 py-5 min-w-[180px]">
-              <div className="flex items-center gap-2 mb-2">
-                <Newspaper size={18} className="text-green-600" />
+            <div className="flex items-center gap-3">
+              <Phone size={18} className="text-blue-600 shrink-0" />
 
-                <p className="text-sm font-semibold text-gray-500">Berita</p>
+              <div>
+                <p className="text-xs uppercase tracking-wider text-gray-400">
+                  Nomor Telepon
+                </p>
+
+                <p className="font-medium text-gray-900">
+                  {dojo.numberPhone || "-"}
+                </p>
               </div>
+            </div>
 
-              <h2 className="text-3xl font-black text-gray-950">
-                {paginationNews?.totalItems ?? 0}
-              </h2>
+            <div className="flex items-center gap-3">
+              <CalendarDays size={18} className="text-blue-600 shrink-0" />
+
+              <div>
+                <p className="text-xs uppercase tracking-wider text-gray-400">
+                  Jadwal Latihan
+                </p>
+
+                <p className="font-medium text-gray-900">
+                  {dojo.trainingInfo || "-"}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Users size={18} className="text-blue-600 shrink-0" />
+
+              <div>
+                <p className="text-xs uppercase tracking-wider text-gray-400">
+                  Total Karateka
+                </p>
+
+                <p className="font-medium text-gray-900">
+                  {dojo.totalMembers ?? 0} Karateka
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -336,6 +348,8 @@ export default function DetailDojoPage() {
                   currentPage={paginationKaratekas?.page ?? 1}
                   totalPages={paginationKaratekas?.totalPages ?? 1}
                   onPageChange={setPageKaratekas}
+                  totalItems={paginationKaratekas?.totalItems ?? 0}
+                  itemsPerPage={paginationKaratekas?.limit ?? 10}
                 />
               </div>
             )}
@@ -372,6 +386,8 @@ export default function DetailDojoPage() {
                   currentPage={paginationNews?.page ?? 1}
                   totalPages={paginationNews?.totalPages ?? 1}
                   onPageChange={setPageNews}
+                  totalItems={paginationNews?.totalItems ?? 0}
+                  itemsPerPage={paginationNews?.limit ?? 10}
                 />
               </div>
             )}
@@ -449,6 +465,8 @@ export default function DetailDojoPage() {
                   currentPage={paginationTrainings?.page ?? 1}
                   totalPages={paginationTrainings?.totalPages ?? 1}
                   onPageChange={setPageTrainings}
+                  totalItems={paginationTrainings?.totalItems ?? 0}
+                  itemsPerPage={paginationTrainings?.limit ?? 10}
                 />
               </div>
             )}

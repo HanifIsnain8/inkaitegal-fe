@@ -22,17 +22,17 @@ export default function Footer() {
             <div className="space-y-3 text-sm text-gray-400">
               <div className="flex items-center gap-2">
                 <MapPin size={16} />
-                <span>Kota Tegal, Jawa Tengah</span>
+                <span>Gor Wisanggeni Tegal, Jl. Wisanggeni</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <Phone size={16} />
-                <span>0812-xxxx-xxxx</span>
+                <span>0283-351275</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <Mail size={16} />
-                <span>info@inkaitegal.com</span>
+                <span>inkaitegal.info@gmail.com</span>
               </div>
             </div>
           </div>
