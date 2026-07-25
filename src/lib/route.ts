@@ -1,8 +1,8 @@
-import type { Role } from "@/context/AuthContext";
+import type { Role } from "@/types/user";
 
 export const getRoutePrefix = (role?: Role) => {
   switch (role) {
-    case "admin-pusat":
+    case "admin-pengcab":
       return "/pusat";
 
     case "admin-dojo":

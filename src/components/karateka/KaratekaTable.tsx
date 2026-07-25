@@ -127,6 +127,7 @@ export default function KaratekaTable({
       render: (item: Karateka) => (
         <div className="flex items-center justify-center gap-2">
           <Button
+            size="sm"
             onClick={() =>
               navigate(`${routePrefix}/anggota/${item.karatekaId}`)
             }
@@ -137,6 +138,7 @@ export default function KaratekaTable({
           {!readOnly && (
             <>
               <Button
+                size="sm"
                 variant="edit"
                 onClick={() =>
                   navigate(`/dojo/anggota/edit/${item.karatekaId}`)
@@ -146,6 +148,7 @@ export default function KaratekaTable({
               </Button>
 
               <Button
+                size="sm"
                 variant={item.status === "ACTIVE" ? "danger" : "success"}
                 onClick={() => handleOpenStatusDialog(item)}
               >

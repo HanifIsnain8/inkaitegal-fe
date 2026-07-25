@@ -11,6 +11,7 @@ import {
 } from "@/services/attendanceService";
 import type { Training } from "@/types/training";
 import type { Attendance } from "@/types/attendance";
+import { toast } from "sonner";
 
 export default function DetailTrainingPage() {
   const { id } = useParams();
@@ -59,7 +60,7 @@ export default function DetailTrainingPage() {
         })),
       );
 
-      alert("Absensi berhasil disimpan");
+      toast.success("Data latihan berhasil disimpan.");
     } catch (error) {
       console.error(error);
     } finally {
@@ -84,13 +85,9 @@ export default function DetailTrainingPage() {
   }
 
   const belum = attendances.filter((x) => x.status === 0).length;
-
   const hadir = attendances.filter((x) => x.status === 1).length;
-
   const sakit = attendances.filter((x) => x.status === 2).length;
-
   const izin = attendances.filter((x) => x.status === 3).length;
-
   const alpha = attendances.filter((x) => x.status === 4).length;
 
   const columns = [
@@ -119,7 +116,7 @@ export default function DetailTrainingPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <Link
-        to="/dojo/jadwal"
+        to="/dojo/latihan"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
         <ArrowLeft
@@ -142,7 +139,7 @@ export default function DetailTrainingPage() {
           <InfoItem label="Dojo" value={training.dojo.dojoName} />
 
           <InfoItem
-            label="Jadwal"
+            label="Waktu"
             value={`${new Date(training.trainingStart).toLocaleDateString(
               "id-ID",
               {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Table from "@/components/ui/Table";
 import { getTrainingById } from "@/services/trainingService";
@@ -9,6 +9,7 @@ import type { Attendance } from "@/types/attendance";
 
 export default function DetailTrainingPageReadOnly() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [training, setTraining] = useState<Training | null>(null);
   const [attendances, setAttendances] = useState<Attendance[]>([]);
@@ -105,13 +106,17 @@ export default function DetailTrainingPageReadOnly() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <Link
-        to={`/pusat/dojo/${training.dojo.dojoId}`}
-        className="inline-flex items-center gap-2 text-sm font-medium text-gray-600 hover:text-gray-900"
+      <button
+        onClick={() => navigate(-1)}
+        type="button"
+        className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
-        <ArrowLeft size={16} />
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
         Kembali
-      </Link>
+      </button>
 
       {/* Info Training */}
       <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
@@ -124,7 +129,7 @@ export default function DetailTrainingPageReadOnly() {
           />
           <InfoItem label="Dojo" value={training.dojo.dojoName} />
           <InfoItem
-            label="Jadwal"
+            label="Waktu"
             value={`${new Date(training.trainingStart).toLocaleDateString(
               "id-ID",
               {

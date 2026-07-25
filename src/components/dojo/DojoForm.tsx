@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   MapPin,
@@ -18,6 +18,8 @@ import { toast } from "sonner";
 export default function DojoForm() {
   const navigate = useNavigate();
   const [dojoName, setDojoName] = useState("");
+  const [username, setUsername] = useState("");
+  const [isUsernameEdited, setIsUsernameEdited] = useState(false); // Flag penanda jika user sudah edit manual
   const [location, setLocation] = useState("");
   const [email, setEmail] = useState("");
   const [numberPhone, setNumberPhone] = useState("");
@@ -25,20 +27,38 @@ export default function DojoForm() {
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Auto username generation
-  const generatedUsername = useMemo(() => {
-    return `dojo${dojoName}`.toLowerCase().replace(/\s+/g, "");
-  }, [dojoName]);
+  // Auto generate username jika user BELUM pernah mengedit kolom username secara manual
+  useEffect(() => {
+    if (!isUsernameEdited) {
+      const generated = `dojo${dojoName}`.toLowerCase().replace(/\s+/g, "");
+      setUsername(generated);
+    }
+  }, [dojoName, isUsernameEdited]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    // 1. Validasi minimal 8 karakter
+    if (username.length < 8) {
+      toast.error("Username minimal harus 8 karakter!");
+      return;
+    }
+
+    // 2. Validasi minimal harus ada 3 digit angka di dalam username
+    const digitCount = (username.match(/\d/g) || []).length;
+    if (digitCount < 3) {
+      toast.error(
+        "Username harus mengandung minimal 3 digit angka! (contoh: dojogaruda123)",
+      );
+      return;
+    }
 
     try {
       setLoading(true);
 
       await createDojo({
         dojoName: `Dojo ${dojoName}`,
-        username: generatedUsername,
+        username,
         password,
         location,
         email,
@@ -49,7 +69,9 @@ export default function DojoForm() {
       toast.success("Dojo berhasil dibuat");
     } catch (error: any) {
       console.error("Gagal membuat dojo:", error);
-      toast.error(error.response.data.message);
+      toast.error(
+        error.response?.data?.message || "Terjadi kesalahan saat membuat dojo",
+      );
     } finally {
       setLoading(false);
     }
@@ -87,6 +109,8 @@ export default function DojoForm() {
                 className="h-12 pl-11 pr-4 rounded-l-none"
                 value={dojoName}
                 onChange={(e) => setDojoName(e.target.value)}
+                minLength={3}
+                maxLength={25}
                 required
               />
             </div>
@@ -103,16 +127,27 @@ export default function DojoForm() {
           )}
         </div>
 
-        {/* Username */}
-        <Input
-          label="Username Akun"
-          type="text"
-          value={generatedUsername}
-          readOnly
-          leftIcon={<User size={18} />}
-          className="h-12 bg-gray-50"
-          required
-        />
+        {/* Username (Bisa di-edit manual) */}
+        <div>
+          <Input
+            label="Username Akun"
+            type="text"
+            value={username}
+            leftIcon={<User size={18} />}
+            className="h-12"
+            placeholder="Masukkan username"
+            onChange={(e) => {
+              setUsername(e.target.value.toLowerCase().replace(/\s+/g, ""));
+              setIsUsernameEdited(true); // Tandai bahwa user sudah mulai mengetik manual
+            }}
+            minLength={8}
+            required
+          />
+          <p className="mt-1 text-xs text-gray-500">
+            Min. 8 karakter & wajib mengandung minimal 3 angka (contoh:{" "}
+            <span className="font-semibold text-gray-700">dojogaruda123</span>).
+          </p>
+        </div>
 
         {/* Password */}
         <Input
@@ -133,6 +168,7 @@ export default function DojoForm() {
           className="h-12"
           onChange={(e) => setPassword(e.target.value)}
           minLength={8}
+          maxLength={32}
           required
         />
 
@@ -145,6 +181,8 @@ export default function DojoForm() {
           leftIcon={<MapPin size={18} />}
           className="h-12"
           onChange={(e) => setLocation(e.target.value)}
+          minLength={5}
+          maxLength={50}
           required
         />
 
@@ -157,6 +195,8 @@ export default function DojoForm() {
           leftIcon={<Mail size={18} />}
           className="h-12"
           onChange={(e) => setEmail(e.target.value)}
+          minLength={5}
+          maxLength={50}
           required
         />
 

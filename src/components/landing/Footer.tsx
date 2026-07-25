@@ -57,6 +57,10 @@ export default function Footer() {
               <a href="#berita" className="hover:text-white transition">
                 Berita
               </a>
+
+              <a href="/login" className="hover:text-white transition">
+                Login
+              </a>
             </div>
           </div>
         </div>

@@ -99,7 +99,11 @@ export default function UserTable({
     {
       header: "Action",
       render: (item: User) => (
-        <Button variant="danger" onClick={() => handleOpenModal(item)}>
+        <Button
+          size="sm"
+          variant="danger"
+          onClick={() => handleOpenModal(item)}
+        >
           Reset Password
         </Button>
       ),

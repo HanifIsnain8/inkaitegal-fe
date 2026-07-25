@@ -112,7 +112,7 @@ export const updateKarateka = async (
     }
   });
 
-  const response = await axiosInstance.put(
+  const response = await axiosInstance.patch(
     `/karateka/${karatekaId}`,
     formData,
     {
@@ -132,12 +132,6 @@ export const updateKaratekaStatus = async (
   const response = await axiosInstance.put(`/karateka/${karatekaId}/status`, {
     status,
   });
-
-  return response.data;
-};
-
-export const deleteKarateka = async (karatekaId: string) => {
-  const response = await axiosInstance.delete(`/karateka/${karatekaId}`);
 
   return response.data;
 };

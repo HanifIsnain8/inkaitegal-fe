@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toast } from "sonner"; // Pastikan menggunakan library toast Anda (sonner / react-hot-toast)
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import {
@@ -10,6 +11,7 @@ import type {
   CompetitionLevel,
   CompetitionCategory,
   CompetitionAchievement,
+  UpdateCompetitionRequest,
 } from "@/types/competition";
 
 interface Props {
@@ -40,11 +42,15 @@ export default function CompetitionModal({
     if (!open) return;
 
     if (competition) {
-      setCompetitionName(competition.competitionName);
+      setCompetitionName(competition.competitionName || "");
       setLevel(competition.level);
       setCategory(competition.category);
       setAchievement(competition.achievement);
-      setCompetitionDate(competition.competitionDate.split("T")[0]);
+      setCompetitionDate(
+        competition.competitionDate
+          ? competition.competitionDate.split("T")[0]
+          : "",
+      );
     } else {
       setCompetitionName("");
       setLevel("DISTRICT");
@@ -63,14 +69,41 @@ export default function CompetitionModal({
       setLoading(true);
 
       if (isEdit && competition) {
-        await updateCompetition(competition.competitionId, {
-          competitionName,
-          level,
-          category,
-          achievement,
-          competitionDate: new Date(competitionDate).toISOString(),
-        });
+        // Formats tanggal saat ini menjadi "YYYY-MM-DD" untuk pembandingan presisi
+        const originalFormattedDate = competition.competitionDate
+          ? competition.competitionDate.split("T")[0]
+          : "";
+
+        // Filter hanya field yang benar-benar mengalami perubahan
+        const payload: UpdateCompetitionRequest = {};
+
+        if (competitionName !== competition.competitionName) {
+          payload.competitionName = competitionName;
+        }
+        if (level !== competition.level) {
+          payload.level = level;
+        }
+        if (category !== competition.category) {
+          payload.category = category;
+        }
+        if (achievement !== competition.achievement) {
+          payload.achievement = achievement;
+        }
+        if (competitionDate !== originalFormattedDate) {
+          payload.competitionDate = new Date(competitionDate).toISOString();
+        }
+
+        // Cek jika tidak ada field yang diubah
+        if (Object.keys(payload).length === 0) {
+          toast.info("Tidak ada perubahan data");
+          onClose();
+          return;
+        }
+
+        await updateCompetition(competition.competitionId, payload);
+        toast.success("Data prestasi berhasil diperbarui");
       } else {
+        // Mode Tambah Baru (Kirim seluruh data)
         await createCompetition({
           competitionName,
           level,
@@ -79,12 +112,16 @@ export default function CompetitionModal({
           competitionDate: new Date(competitionDate).toISOString(),
           karatekaId,
         });
+        toast.success("Data prestasi berhasil ditambahkan");
       }
 
       onSuccess();
       onClose();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Gagal menyimpan prestasi:", error);
+      toast.error(
+        error.response?.data?.message || "Gagal menyimpan data prestasi",
+      );
     } finally {
       setLoading(false);
     }
@@ -123,6 +160,7 @@ export default function CompetitionModal({
             placeholder="Masukkan nama kompetisi"
             value={competitionName}
             onChange={(e) => setCompetitionName(e.target.value)}
+            maxLength={50}
             required
           />
 
@@ -139,13 +177,9 @@ export default function CompetitionModal({
                 className="w-full h-10 border border-gray-300 rounded-lg px-3"
               >
                 <option value="DISTRICT">Kecamatan</option>
-
                 <option value="CITY">Kota</option>
-
                 <option value="PROVINCE">Provinsi</option>
-
                 <option value="NATIONAL">Nasional</option>
-
                 <option value="INTERNATIONAL">Internasional</option>
               </select>
             </div>
@@ -164,7 +198,6 @@ export default function CompetitionModal({
                 className="w-full h-10 border border-gray-300 rounded-lg px-3"
               >
                 <option value="KATA">Kata</option>
-
                 <option value="KUMITE">Kumite</option>
               </select>
             </div>
@@ -183,11 +216,8 @@ export default function CompetitionModal({
                 className="w-full h-10 border border-gray-300 rounded-lg px-3"
               >
                 <option value="NONE">Tidak Juara</option>
-
                 <option value="WINNER">Juara 1</option>
-
                 <option value="RUNNER_UP">Juara 2</option>
-
                 <option value="THIRD_PLACE">Juara 3</option>
               </select>
             </div>

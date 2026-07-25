@@ -31,7 +31,7 @@ export const updateCompetition = async (
   competitionId: string,
   data: UpdateCompetitionRequest,
 ) => {
-  const response = await axiosInstance.put(
+  const response = await axiosInstance.patch(
     `/competitions/${competitionId}`,
     data,
   );

@@ -45,3 +45,9 @@ export const updateTraining = async (
 
   return response.data;
 };
+
+export const deleteTraining = async (trainingId: string) => {
+  const response = await axiosInstance.delete(`/trainings/${trainingId}`);
+
+  return response.data;
+};

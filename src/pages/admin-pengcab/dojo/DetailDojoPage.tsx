@@ -1,12 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import {
-  ArrowLeft,
-  MapPin,
-  Phone,
-  Users,
-  CalendarDays,
-} from "lucide-react";
+import { ArrowLeft, MapPin, Phone, Users, CalendarDays } from "lucide-react";
 import type { Dojo } from "@/types/dojo";
 import type { News } from "@/types/news";
 import { getDojoById } from "@/services/dojoService";
@@ -24,6 +18,9 @@ import AttendanceRecapTable from "@/components/attendances/AttendanceRecapTable"
 import type { PaginationData } from "@/types/pagination";
 import Pagination from "@/components/ui/Pagination";
 import Badge from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { exportAttendanceRecapExcel } from "@/utils/exportAttendanceRecapExcel";
+import MonthYearFilter from "@/components/ui/MonthYearFilter";
 
 export default function DetailDojoPage() {
   const { id } = useParams();
@@ -55,27 +52,23 @@ export default function DetailDojoPage() {
   const [paginationTrainings, setPaginationTrainings] =
     useState<PaginationData | null>(null);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [dojoResponse] = await Promise.all([getDojoById(id!)]);
+  const fetchData = async () => {
+    try {
+      const [dojoResponse] = await Promise.all([getDojoById(id!)]);
 
-        setDojo(dojoResponse);
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, [id]);
+      setDojo(dojoResponse);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fetchMembers = async () => {
     try {
       setLoadingMembers(true);
 
-      const response = await getAllKarateka(pageKaratekas, 5, undefined, id);
+      const response = await getAllKarateka(pageKaratekas, 10, undefined, id);
 
       setMembers(response.data.items);
       setPaginationKaratekas(response.data.pagination);
@@ -90,7 +83,7 @@ export default function DetailDojoPage() {
     try {
       setLoadingNews(true);
 
-      const response = await getAllNews(pageNews, 5, undefined, undefined, id);
+      const response = await getAllNews(pageNews, 10, undefined, undefined, id);
 
       setNews(response.data.items);
       setPaginationNews(response.data.pagination);
@@ -107,7 +100,7 @@ export default function DetailDojoPage() {
 
       const response = await getAllTrainings(
         pageTrainings,
-        5,
+        10,
         id,
         String(trainingMonth),
         String(trainingYear),
@@ -135,6 +128,10 @@ export default function DetailDojoPage() {
       setLoadingRecap(false);
     }
   };
+
+  useEffect(() => {
+    fetchData();
+  }, [id]);
 
   useEffect(() => {
     if (activeTab !== "anggota") return;
@@ -378,6 +375,7 @@ export default function DetailDojoPage() {
               currentPage={paginationNews?.page ?? 1}
               limit={paginationNews?.limit ?? 10}
               onDeleted={fetchNews}
+              readOnly
             />
 
             {paginationNews && paginationNews.totalItems > 0 && (
@@ -400,53 +398,24 @@ export default function DetailDojoPage() {
           <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h1 className="text-xl font-black text-gray-950">
-                Jadwal Latihan
+                Latihan
               </h1>
 
               <p className="text-sm text-gray-500">
-                Kelola jadwal latihan dojo.
+                Daftar latihan yang terdaftar pada dojo ini.
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <select
-                value={trainingMonth}
-                onChange={(e) => {
-                  setPageTrainings(1);
-                  setTrainingMonth(Number(e.target.value));
+              <MonthYearFilter
+                month={trainingMonth}
+                year={trainingYear}
+                onMonthChange={(m) => {
+                  setTrainingMonth(Number(m));
                 }}
-                className="h-10 px-3 border border-gray-300 rounded-lg"
-              >
-                <option value={1}>Januari</option>
-                <option value={2}>Februari</option>
-                <option value={3}>Maret</option>
-                <option value={4}>April</option>
-                <option value={5}>Mei</option>
-                <option value={6}>Juni</option>
-                <option value={7}>Juli</option>
-                <option value={8}>Agustus</option>
-                <option value={9}>September</option>
-                <option value={10}>Oktober</option>
-                <option value={11}>November</option>
-                <option value={12}>Desember</option>
-              </select>
-
-              <select
-                value={trainingYear}
-                onChange={(e) => {
-                  setPageTrainings(1);
-                  setTrainingYear(Number(e.target.value));
+                onYearChange={(y) => {
+                  setTrainingYear(Number(y));
                 }}
-                className="h-10 px-3 border border-gray-300 rounded-lg"
-              >
-                {Array.from(
-                  { length: 5 },
-                  (_, i) => new Date().getFullYear() - 2 + i,
-                ).map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
           </div>
 
@@ -488,39 +457,31 @@ export default function DetailDojoPage() {
             </div>
 
             <div className="flex items-center gap-3">
-              <select
-                value={recapMonth}
-                onChange={(e) => setRecapMonth(Number(e.target.value))}
-                className="h-10 px-3 border border-gray-300 rounded-lg"
+              <Button
+                variant="primary"
+                disabled={recaps.length === 0 || loading}
+                onClick={() =>
+                  exportAttendanceRecapExcel(
+                    recaps,
+                    recapMonth,
+                    recapYear,
+                    dojo?.dojoName,
+                  )
+                }
               >
-                <option value={1}>Januari</option>
-                <option value={2}>Februari</option>
-                <option value={3}>Maret</option>
-                <option value={4}>April</option>
-                <option value={5}>Mei</option>
-                <option value={6}>Juni</option>
-                <option value={7}>Juli</option>
-                <option value={8}>Agustus</option>
-                <option value={9}>September</option>
-                <option value={10}>Oktober</option>
-                <option value={11}>November</option>
-                <option value={12}>Desember</option>
-              </select>
-
-              <select
-                value={recapYear}
-                onChange={(e) => setRecapYear(Number(e.target.value))}
-                className="h-10 px-3 border border-gray-300 rounded-lg"
-              >
-                {Array.from(
-                  { length: 5 },
-                  (_, i) => new Date().getFullYear() - 2 + i,
-                ).map((year) => (
-                  <option key={year} value={year}>
-                    {year}
-                  </option>
-                ))}
-              </select>
+                {" "}
+                Export
+              </Button>
+              <MonthYearFilter
+                month={recapMonth}
+                year={recapYear}
+                onMonthChange={(m) => {
+                  setRecapMonth(Number(m));
+                }}
+                onYearChange={(y) => {
+                  setRecapYear(Number(y));
+                }}
+              />
             </div>
           </div>
 

@@ -90,6 +90,7 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
         leftIcon={<FileText size={18} />}
         className="h-12"
         onChange={(e) => setTitle(e.target.value)}
+        maxLength={100}
         required
       />
 

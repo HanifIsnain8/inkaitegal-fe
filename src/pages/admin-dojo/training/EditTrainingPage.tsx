@@ -17,6 +17,9 @@ export default function EditTrainingPage() {
   const [instructors, setInstructors] = useState<Karateka[]>([]);
   const [students, setStudents] = useState<Karateka[]>([]);
   const [externalStudents, setExternalStudents] = useState<Karateka[]>([]);
+  const [externalInstructors, setExternalInstructors] = useState<Karateka[]>(
+    [],
+  );
   const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
     [],
   );
@@ -69,6 +72,7 @@ export default function EditTrainingPage() {
           ),
         );
 
+        // Filter peserta dari dojo lain
         const externalParticipants: Karateka[] = rawAttendances
           .map((att: any) => att.karateka)
           .filter(
@@ -77,6 +81,13 @@ export default function EditTrainingPage() {
           );
 
         setExternalStudents(externalParticipants);
+
+        // Filter pelatih dari dojo lain berdasarkan trainingData.coaches
+        const externalCoaches: Karateka[] = (trainingData.coaches || []).filter(
+          (coach: any) => coach && coach.dojo?.dojoId !== currentDojoId,
+        );
+
+        setExternalInstructors(externalCoaches);
       } catch (error) {
         console.error(error);
       } finally {
@@ -106,7 +117,7 @@ export default function EditTrainingPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <Link
-        to="/dojo/jadwal"
+        to="/dojo/latihan"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
         <ArrowLeft
@@ -116,9 +127,9 @@ export default function EditTrainingPage() {
         Kembali
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">Edit Jadwal Latihan</h1>
+        <h1 className="text-2xl font-bold">Edit Latihan</h1>
         <p className="text-sm text-gray-500">
-          Perbarui informasi jadwal latihan.
+          Perbarui informasi latihan.
         </p>
       </div>
 
@@ -128,6 +139,7 @@ export default function EditTrainingPage() {
         instructors={instructors}
         students={students}
         initialExternalStudents={externalStudents}
+        initialExternalInstructors={externalInstructors}
         selectedParticipants={selectedParticipants}
         initialData={{
           title: training.title,

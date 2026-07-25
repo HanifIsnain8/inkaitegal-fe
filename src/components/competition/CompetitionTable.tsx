@@ -89,11 +89,11 @@ export default function CompetitionTable({
       render: (item: Competition) =>
         !readOnly && (
           <div className="flex gap-2">
-            <Button variant="edit" onClick={() => onEdit?.(item)}>
+            <Button size="sm" variant="edit" onClick={() => onEdit?.(item)}>
               Edit
             </Button>
 
-            <Button variant="danger" onClick={() => onDelete?.(item)}>
+            <Button size="sm" variant="danger" onClick={() => onDelete?.(item)}>
               Hapus
             </Button>
           </div>

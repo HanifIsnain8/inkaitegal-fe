@@ -23,7 +23,7 @@ export default function NewsPage() {
 
       const response = await getAllNews(
         pageNumber,
-        5,
+        10,
         keyword,
         user?.userId,
         undefined,

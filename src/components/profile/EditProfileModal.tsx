@@ -99,6 +99,8 @@ export default function EditProfileModal({
                   }))
                 }
                 className="pl-11"
+                minLength={3}
+                maxLength={50}
               />
             </div>
 
@@ -120,6 +122,8 @@ export default function EditProfileModal({
                   }))
                 }
                 className="pl-11"
+                minLength={8}
+                maxLength={30}
               />
             </div>
 
@@ -141,6 +145,8 @@ export default function EditProfileModal({
                     email: e.target.value,
                   }))
                 }
+                minLength={5}
+                maxLength={50}
                 className="pl-11"
               />
             </div>

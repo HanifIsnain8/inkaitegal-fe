@@ -25,7 +25,7 @@ export default function KaratekaPage() {
     try {
       setLoading(true);
 
-      const response = await getAllKarateka(page, 5, keyword);
+      const response = await getAllKarateka(page, 10, keyword);
 
       setKarateka(response.data.items);
       setPagination(response.data.pagination);
@@ -92,7 +92,10 @@ export default function KaratekaPage() {
     {
       header: "Action",
       render: (item: Karateka) => (
-        <Button onClick={() => navigate(`/pusat/anggota/${item.karatekaId}`)}>
+        <Button
+          size="sm"
+          onClick={() => navigate(`/pusat/anggota/${item.karatekaId}`)}
+        >
           Detail
         </Button>
       ),
@@ -100,13 +103,15 @@ export default function KaratekaPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-6xl mx-auto space-y-6">
       {/* Header */}
       <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Anggota</h1>
 
-          <p className="text-sm text-gray-500">Daftar semua anggota Inkai Tegal</p>
+          <p className="text-sm text-gray-500">
+            Daftar semua anggota Inkai Tegal
+          </p>
         </div>
       </div>
       <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">

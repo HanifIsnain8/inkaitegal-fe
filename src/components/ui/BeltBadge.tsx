@@ -16,43 +16,43 @@ const beltConfig: Record<
     className: "bg-gray-100 text-gray-700 border border-gray-300",
   },
 
-  YELLOW_ONE: {
-    label: "Kuning I",
+  YELLOW_KYU_8: {
+    label: "Kuning Kyu 8",
     className: "bg-yellow-100 text-yellow-800 border border-yellow-300",
   },
 
-  YELLOW_TWO: {
-    label: "Kuning II",
+  YELLOW_KYU_7: {
+    label: "Kuning Kyu 7",
     className: "bg-yellow-100 text-yellow-800 border border-yellow-300",
   },
 
-  GREEN: {
-    label: "Hijau",
+  GREEN_KYU_6: {
+    label: "Hijau Kyu 6",
     className: "bg-green-100 text-green-800 border border-green-300",
   },
 
-  BLUE_ONE: {
-    label: "Biru I",
+  BLUE_KYU_5: {
+    label: "Biru Kyu 5",
     className: "bg-blue-100 text-blue-800 border border-blue-300",
   },
 
-  BLUE_TWO: {
-    label: "Biru II",
+  BLUE_KYU_4: {
+    label: "Biru Kyu 4",
     className: "bg-blue-100 text-blue-800 border border-blue-300",
   },
 
-  BROWN_ONE: {
-    label: "Coklat I",
+  BROWN_KYU_3: {
+    label: "Coklat Kyu 3",
     className: "bg-amber-100 text-amber-800 border border-amber-300",
   },
 
-  BROWN_TWO: {
-    label: "Coklat II",
+  BROWN_KYU_2: {
+    label: "Coklat Kyu 2",
     className: "bg-amber-100 text-amber-800 border border-amber-300",
   },
 
-  BROWN_THREE: {
-    label: "Coklat III",
+  BROWN_KYU_1: {
+    label: "Coklat Kyu 1",
     className: "bg-amber-100 text-amber-800 border border-amber-300",
   },
 
@@ -116,7 +116,7 @@ export default function BeltBadge({ belt }: BeltBadgeProps) {
   return (
     <span
       className={cn(
-        "w-20 inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-semibold",
+        "w-25 inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-semibold",
         config.className,
       )}
     >

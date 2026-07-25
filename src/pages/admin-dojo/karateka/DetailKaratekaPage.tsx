@@ -63,7 +63,7 @@ export default function DetailKaratekaPage() {
     try {
       const competitionResponse = await getAllCompetition(
         pageCompetitions,
-        5,
+        10,
         id,
       );
       setCompetitions(competitionResponse.data.items);

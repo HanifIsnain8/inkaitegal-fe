@@ -151,11 +151,11 @@ export default function ProfilePage() {
 
             <InfoItem label="Username" value={user.username} />
 
-            {/* <InfoItem label="Email Akun" value={user.email} /> */}
+            <InfoItem label="Email Akun" value={user.email} />
 
             <InfoItem
               label="Role"
-              value={user.role === "admin-pusat" ? "Admin Pusat" : "Admin Dojo"}
+              value={user.role === "admin-pengcab" ? "Admin Pengcab" : "Admin Dojo"}
             />
           </div>
         </div>

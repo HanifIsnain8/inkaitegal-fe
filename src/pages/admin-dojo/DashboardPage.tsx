@@ -61,7 +61,7 @@ export default function DashboardDojoPage() {
           getAttendanceTrend(
             selectedMonth,
             selectedYear,
-            user?.role === "admin-pusat" ? undefined : dojoId,
+            user?.role === "admin-pengcab" ? undefined : dojoId,
           ),
         ]);
 
@@ -93,7 +93,7 @@ export default function DashboardDojoPage() {
         const res = await getAttendanceTrend(
           selectedMonth,
           selectedYear,
-          user?.role === "admin-pusat" ? undefined : user?.dojo?.dojoId,
+          user?.role === "admin-pengcab" ? undefined : user?.dojo?.dojoId,
         );
 
         setChartData(res.data.items);

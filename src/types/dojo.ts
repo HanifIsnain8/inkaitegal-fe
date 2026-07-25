@@ -32,9 +32,9 @@ export interface CreateDojoPayload {
 }
 
 export interface updateDojoPayload {
-  dojoName: string | null;
-  location: string | null;
-  numberPhone: string | null;
-  description: string | null;
-  trainingInfo: string | null;
+  dojoName?: string;
+  location?: string;
+  numberPhone?: string;
+  description?: string;
+  trainingInfo?: string;
 }

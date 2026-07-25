@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import Table from "@/components/ui/Table";
 import Badge from "@/components/ui/Badge";
@@ -23,6 +23,7 @@ export default function DojoTable({
   limit = 10,
   onRefresh,
 }: Props) {
+  const navigate = useNavigate();
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedDojo, setSelectedDojo] = useState<Dojo | null>(null);
 
@@ -95,14 +96,16 @@ export default function DojoTable({
       header: "Action",
       render: (dojo: Dojo) => (
         <div className="flex items-center justify-center gap-2">
-          <Link
-            to={`/pusat/dojo/${dojo.dojoId}`}
-            className="inline-flex items-center justify-center px-4 h-9 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700 transition-colors"
+          <Button
+            size="sm"
+            onClick={() => navigate(`/pusat/dojo/${dojo.dojoId}`)}
+            variant={dojo.dojoStatus === "ACTIVE" ? "primary" : "secondary"}
           >
             Detail
-          </Link>
+          </Button>
 
           <Button
+            size="sm"
             variant={dojo.dojoStatus === "ACTIVE" ? "danger" : "success"}
             onClick={() => handleOpenStatusDialog(dojo)}
           >

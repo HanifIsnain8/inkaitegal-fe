@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import {
   getAttendancesByKaratekaId,
@@ -23,6 +23,7 @@ import AttendanceTable from "@/components/attendances/AtendancesTable";
 export default function DetailKaratekaPage() {
   const { id } = useParams();
   const [karateka, setKarateka] = useState<Karateka | null>(null);
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [competitions, setCompetitions] = useState<Competition[]>([]);
   const [attendances, setAttendances] = useState<KaratekaAttendance[]>([]);
@@ -49,7 +50,7 @@ export default function DetailKaratekaPage() {
     try {
       const competitionResponse = await getAllCompetition(
         pageCompetitions,
-        5,
+        10,
         id,
       );
       setCompetitions(competitionResponse.data.items);
@@ -149,20 +150,15 @@ export default function DetailKaratekaPage() {
     return (
       <div className="text-center py-16 bg-gray-50 rounded-3xl border border-dashed border-gray-200">
         <p className="text-gray-500 font-medium">Anggota tidak ditemukan.</p>
-        <Link
-          to="/pusat/dojo"
-          className="text-sm text-blue-600 hover:underline mt-2 inline-block"
-        >
-          Kembali ke daftar anggota
-        </Link>
       </div>
     );
   }
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <Link
-        to={`/pusat/anggota`}
+      <button
+        onClick={() => navigate(-1)}
+        type="button"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
         <ArrowLeft
@@ -170,7 +166,7 @@ export default function DetailKaratekaPage() {
           className="group-hover:-translate-x-1 transition-transform"
         />
         Kembali
-      </Link>
+      </button>
 
       <KaratekaProfileCard karateka={karateka} readOnly />
 

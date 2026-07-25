@@ -59,7 +59,7 @@ export default function CreateTrainingPage() {
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <Link
-        to="/dojo/jadwal"
+        to="/dojo/latihan"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
         <ArrowLeft
@@ -69,10 +69,10 @@ export default function CreateTrainingPage() {
         Kembali
       </Link>
       <div>
-        <h1 className="text-2xl font-bold">Tambah Jadwal Latihan</h1>
+        <h1 className="text-2xl font-bold">Tambah Latihan</h1>
 
         <p className="text-sm text-gray-500">
-          Tambahkan jadwal latihan baru untuk dojo.
+          Tambahkan latihan baru untuk dojo.
         </p>
       </div>
 

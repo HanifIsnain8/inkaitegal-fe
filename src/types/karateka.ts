@@ -8,14 +8,14 @@ export type Role = "COACH" | "MEMBER";
 
 export type Belt =
   | "WHITE"
-  | "YELLOW_ONE"
-  | "YELLOW_TWO"
-  | "GREEN"
-  | "BLUE_ONE"
-  | "BLUE_TWO"
-  | "BROWN_ONE"
-  | "BROWN_TWO"
-  | "BROWN_THREE"
+  | "YELLOW_KYU_8"
+  | "YELLOW_KYU_7"
+  | "GREEN_KYU_6"
+  | "BLUE_KYU_5"
+  | "BLUE_KYU_4"
+  | "BROWN_KYU_3"
+  | "BROWN_KYU_2"
+  | "BROWN_KYU_1"
   | "BLACK_ONE"
   | "BLACK_TWO"
   | "BLACK_THREE"
@@ -30,6 +30,7 @@ export type Belt =
 export interface Karateka {
   karatekaId: string;
   name: string;
+  nik: string;
   photoUrl?: string;
   gender: Gender;
   birthPlace: string;
@@ -66,6 +67,7 @@ export interface GetAllKaratekaResponse {
 
 export interface CreateKaratekaRequest {
   name: string;
+  nik: string
   gender: Gender;
   birthPlace: string;
   birthDate: string;
@@ -82,6 +84,7 @@ export interface CreateKaratekaRequest {
 
 export interface UpdateKaratekaRequest {
   name?: string;
+  nik?: string;
   gender?: Gender;
   birthPlace?: string;
   birthDate?: string;

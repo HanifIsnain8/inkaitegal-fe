@@ -1,7 +1,10 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/Button";
 import Table from "@/components/ui/Table";
 import type { Training } from "@/types/training";
+import ConfirmDialog from "../ui/ConfirmDialog";
+import { deleteTraining } from "@/services/trainingService";
 
 interface Props {
   trainings: Training[];
@@ -18,14 +21,49 @@ export default function TrainingTable({
   loading,
   currentPage = 1,
   limit = 10,
+  onDeleted,
+  onRefresh,
   readOnly,
 }: Props) {
   const navigate = useNavigate();
 
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedTraining, setSelectedTraining] = useState<Training | null>(
+    null,
+  );
+  const [isDeleting, setIsDeleting] = useState(false);
+  const handleOpenDelete = (training: Training) => {
+    setSelectedTraining(training);
+    setOpenDialog(true);
+  };
+
+  const handleDelete = async () => {
+    if (!selectedTraining) return;
+
+    try {
+      setIsDeleting(true);
+
+      await deleteTraining(selectedTraining.trainingId);
+      if (onDeleted) {
+        await onDeleted();
+      } else if (onRefresh) {
+        await onRefresh();
+      }
+
+      // Reset state setelah berhasil
+      setOpenDialog(false);
+      setSelectedTraining(null);
+    } catch (error) {
+      console.error("Gagal menghapus latihan:", error);
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-        Memuat jadwal latihan...
+        Memuat latihan...
       </div>
     );
   }
@@ -33,9 +71,7 @@ export default function TrainingTable({
   if (trainings.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">
-          Belum ada jadwal latihan
-        </h3>
+        <h3 className="font-semibold text-gray-700">Belum ada latihan</h3>
       </div>
     );
   }
@@ -46,7 +82,6 @@ export default function TrainingTable({
       render: (_: Training, index: number) =>
         (currentPage - 1) * limit + index + 1,
     },
-
     {
       header: "Judul",
       align: "left" as const,
@@ -54,7 +89,6 @@ export default function TrainingTable({
         <span className="font-semibold">{item.title}</span>
       ),
     },
-
     {
       header: "Pelatih",
       align: "left" as const,
@@ -68,7 +102,6 @@ export default function TrainingTable({
         return `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
       },
     },
-
     {
       header: "Hari",
       render: (item: Training) =>
@@ -76,7 +109,6 @@ export default function TrainingTable({
           weekday: "long",
         }),
     },
-
     {
       header: "Tanggal",
       render: (item: Training) =>
@@ -86,7 +118,6 @@ export default function TrainingTable({
           year: "numeric",
         }),
     },
-
     {
       header: "Jam",
       render: (item: Training) =>
@@ -98,40 +129,74 @@ export default function TrainingTable({
           minute: "2-digit",
         })}`,
     },
-
     {
       header: "Action",
-      render: (item: Training) => (
-        <div className="flex gap-2 justify-center">
-          <Button
-            onClick={() =>
-              navigate(
-                readOnly
-                  ? `/pusat/jadwal/${item.trainingId}`
-                  : `/dojo/jadwal/${item.trainingId}`,
-              )
-            }
-          >
-            Absensi
-          </Button>
-          {!readOnly && (
+      render: (item: Training) => {
+        const threeDaysAgo = new Date();
+        threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+        const isPast = new Date(item.trainingEnd) < threeDaysAgo;
+
+        return (
+          <div className="flex gap-2 justify-center">
             <Button
-              variant="edit"
-              onClick={() => navigate(`/dojo/jadwal/edit/${item.trainingId}`)}
+              size="sm"
+              onClick={() =>
+                navigate(
+                  readOnly
+                    ? `/pusat/latihan/${item.trainingId}`
+                    : `/dojo/latihan/${item.trainingId}`,
+                )
+              }
             >
-              Edit
+              Absensi
             </Button>
-          )}
-        </div>
-      ),
+            {!readOnly && !isPast && (
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="edit"
+                  onClick={() =>
+                    navigate(`/dojo/latihan/edit/${item.trainingId}`)
+                  }
+                >
+                  Edit
+                </Button>
+                <Button
+                  size="sm"
+                  variant="danger"
+                  onClick={() => handleOpenDelete(item)}
+                >
+                  Hapus
+                </Button>
+              </div>
+            )}
+          </div>
+        );
+      },
     },
   ];
 
   return (
-    <Table
-      data={trainings}
-      columns={columns}
-      keyExtractor={(item) => item.trainingId}
-    />
+    <div>
+      <Table
+        data={trainings}
+        columns={columns}
+        keyExtractor={(item) => item.trainingId}
+      />
+
+      <ConfirmDialog
+        open={openDialog}
+        title="Hapus Latihan"
+        description={`Apakah Anda yakin ingin menghapus latihan "${selectedTraining?.title}"?`}
+        confirmText={isDeleting ? "Menghapus..." : "Hapus"}
+        cancelText="Batal"
+        danger
+        onConfirm={handleDelete}
+        onCancel={() => {
+          setOpenDialog(false);
+          setSelectedTraining(null);
+        }}
+      />
+    </div>
   );
 }

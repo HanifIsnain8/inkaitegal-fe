@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +12,7 @@ interface Props {
   karatekaId?: string;
   initialData?: {
     name: string;
+    nik: string;
     photoUrl?: string;
     gender: Gender;
     birthPlace: string;
@@ -31,6 +32,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [name, setName] = useState(initialData?.name || "");
+  const [nik, setNik] = useState(initialData?.nik || "");
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string>(
     initialData?.photoUrl || "",
@@ -51,10 +53,16 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
   const [belt, setBelt] = useState<Belt>(initialData?.belt || "WHITE");
   const [mshNumber, setMshNumber] = useState(initialData?.mshNumber || "");
   const [role, setRole] = useState<Role>(initialData?.role || "MEMBER");
+  const todayStr = new Date().toISOString().split("T")[0];
   const [joinedAt, setjoinedAt] = useState(
     initialData?.joinedAt?.split("T")[0] ||
       new Date().toISOString().split("T")[0],
   );
+  const maxBirthDate = useMemo(() => {
+    const date = new Date();
+    date.setFullYear(date.getFullYear() - 4);
+    return date.toISOString().split("T")[0]; // Format: YYYY-MM-DD
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -79,25 +87,64 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
     try {
       setLoading(true);
 
-      const payload = {
-        name,
-        gender,
-        birthPlace,
-        birthDate: new Date(birthDate).toISOString(),
-        address,
-        numberPhone,
-        parentName,
-        parentPhone,
-        belt,
-        mshNumber,
-        role,
-        joinedAt: new Date(joinedAt).toISOString(),
-        photo: photo ?? undefined,
-      };
-
       if (type === "create") {
-        await createKarateka(payload);
+        // Pada mode CREATE, semua data wajib dikirim
+        await createKarateka({
+          name,
+          nik,
+          gender,
+          birthPlace,
+          birthDate: new Date(birthDate).toISOString(),
+          address,
+          numberPhone,
+          parentName,
+          parentPhone,
+          belt,
+          mshNumber,
+          role,
+          joinedAt: new Date(joinedAt).toISOString(),
+          photo: photo ?? undefined,
+        });
       } else {
+        // Pada mode EDIT: Ambil HANYA field yang berubah nilainya
+        const payload: Record<string, any> = {};
+
+        if (name !== initialData?.name) payload.name = name;
+        if (nik !== initialData?.nik) payload.nik = nik;
+        if (gender !== initialData?.gender) payload.gender = gender;
+        if (birthPlace !== initialData?.birthPlace)
+          payload.birthPlace = birthPlace;
+        if (address !== initialData?.address) payload.address = address;
+        if (numberPhone !== initialData?.numberPhone)
+          payload.numberPhone = numberPhone;
+        if (parentName !== initialData?.parentName)
+          payload.parentName = parentName;
+        if (parentPhone !== initialData?.parentPhone)
+          payload.parentPhone = parentPhone;
+        if (belt !== initialData?.belt) payload.belt = belt;
+        if (mshNumber !== initialData?.mshNumber) payload.mshNumber = mshNumber;
+        if (role !== initialData?.role) payload.role = role;
+
+        // Pengecekan khusus untuk format Date / File
+        if (birthDate !== initialData?.birthDate?.split("T")[0]) {
+          payload.birthDate = new Date(birthDate).toISOString();
+        }
+
+        if (joinedAt !== initialData?.joinedAt?.split("T")[0]) {
+          payload.joinedAt = new Date(joinedAt).toISOString();
+        }
+
+        if (photo) {
+          payload.photo = photo; // Hanya kirim foto jika user memilih file baru
+        }
+
+        // Cek jika tidak ada perubahan sama sekali
+        if (Object.keys(payload).length === 0) {
+          toast.info("Tidak ada perubahan data yang disimpan");
+          navigate("/dojo/anggota");
+          return;
+        }
+
         await updateKarateka(karatekaId!, payload);
       }
 
@@ -138,6 +185,22 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
+            minLength={2}
+            maxLength={60}
+          />
+
+          <Input
+            type="text"
+            label="NIK (Nomor Induk Kependudukan)"
+            placeholder="Masukkan 16 digit NIK"
+            value={nik}
+            onChange={(e) => {
+              const value = e.target.value.replace(/\D/g, "");
+              setNik(value);
+            }}
+            required
+            minLength={16}
+            maxLength={16}
           />
 
           <div>
@@ -194,6 +257,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             value={birthPlace}
             onChange={(e) => setBirthPlace(e.target.value)}
             required
+            maxLength={30}
           />
 
           {/* Birth Date */}
@@ -203,6 +267,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             value={birthDate}
             onChange={(e) => setBirthDate(e.target.value)}
             required
+            max={maxBirthDate}
           />
 
           <Input
@@ -211,6 +276,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             value={address}
             onChange={(e) => setAddress(e.target.value)}
             required
+            maxLength={150}
           />
         </div>
       </div>
@@ -233,7 +299,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             placeholder="Contoh: 08xxxxxxxxx"
             value={numberPhone}
             onChange={(e) =>
-              setNumberPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
+              setNumberPhone(e.target.value.replace(/\D/g, "").slice(10, 15))
             }
           />
 
@@ -244,6 +310,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             placeholder="Masukkan nama orang tua"
             onChange={(e) => setParentName(e.target.value)}
             required
+            maxLength={60}
           />
 
           {/* Parent Phone */}
@@ -252,7 +319,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             placeholder="Contoh: 08xxxxxxxxx"
             value={parentPhone}
             onChange={(e) =>
-              setParentPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
+              setParentPhone(e.target.value.replace(/\D/g, "").slice(10, 15))
             }
             required
           />
@@ -276,14 +343,14 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             onChange={(e) => setBelt(e.target.value as Belt)}
           >
             <option value="WHITE">Putih</option>
-            <option value="YELLOW_ONE">Kuning I</option>
-            <option value="YELLOW_TWO">Kuning II</option>
-            <option value="GREEN">Hijau</option>
-            <option value="BLUE_ONE">Biru I</option>
-            <option value="BLUE_TWO">Biru II</option>
-            <option value="BROWN_ONE">Coklat I</option>
-            <option value="BROWN_TWO">Coklat II</option>
-            <option value="BROWN_THREE">Coklat III</option>
+            <option value="YELLOW_KYU_8">Kuning Kyu 8</option>
+            <option value="YELLOW_KYU_7">Kuning Kyu 7</option>
+            <option value="GREEN_KYU_6">Hijau Kyu 6</option>
+            <option value="BLUE_KYU_5">Biru Kyu 5</option>
+            <option value="BLUE_KYU_4">Biru Kyu 4</option>
+            <option value="BROWN_KYU_3">Coklat Kyu 3</option>
+            <option value="BROWN_KYU_2">Coklat Kyu 2</option>
+            <option value="BROWN_KYU_1">Coklat Kyu 1</option>
             <option value="BLACK_ONE">Hitam DAN I</option>
             <option value="BLACK_TWO">Hitam DAN II</option>
             <option value="BLACK_THREE">Hitam DAN III</option>
@@ -299,9 +366,10 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
           {/* MSH Number */}
           <Input
             label="Nomor MSH (Majelis Sabuk Hitam)"
-            placeholder="Kosongkan jika bukan Sabuk Hitam"
+            placeholder="Kosongkan jika belum miliki"
             value={mshNumber}
             onChange={(e) => setMshNumber(e.target.value.replace(/\D/g, ""))}
+            maxLength={10}
           />
 
           {/* Role */}
@@ -319,6 +387,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             label="Tanggal Bergabung"
             value={joinedAt}
             onChange={(e) => setjoinedAt(e.target.value)}
+            max={todayStr}
             required
           />
         </div>

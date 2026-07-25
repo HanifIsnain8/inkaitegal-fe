@@ -51,9 +51,9 @@ export interface CreateCompetitionRequest {
 }
 
 export interface UpdateCompetitionRequest {
-  competitionName: string;
-  level: CompetitionLevel;
-  category: CompetitionCategory;
-  achievement: CompetitionAchievement;
-  competitionDate: string;
+  competitionName?: string;
+  level?: CompetitionLevel;
+  category?: CompetitionCategory;
+  achievement?: CompetitionAchievement;
+  competitionDate?: string;
 }

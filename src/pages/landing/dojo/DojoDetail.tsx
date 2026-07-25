@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import {
   MapPin,
   CalendarDays,
@@ -18,6 +18,8 @@ import type { PaginationData } from "@/types/pagination";
 
 export default function DojoDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [dojo, setDojo] = useState<Dojo | null>(null);
   const [dojoNews, setDojoNews] = useState<News[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,6 +57,15 @@ export default function DojoDetailPage() {
     }
   }, [id, page]);
 
+  // Handler untuk kembali ke halaman sebelumnya
+  const handleBack = () => {
+    if (location.key !== "default") {
+      navigate(-1);
+    } else {
+      navigate("/dojo"); // Fallback jika dibuka langsung dari URL
+    }
+  };
+
   if (loading) {
     return (
       <section className="min-h-screen py-24 bg-gray-50 flex items-center justify-center">
@@ -74,17 +85,18 @@ export default function DojoDetailPage() {
   return (
     <section className="min-h-screen py-20 bg-gray-50">
       <div className="max-w-4xl mx-auto px-4 sm:px-6">
-        {/* Tombol Kembali */}
-        <Link
-          to="/dojo"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors mb-6 group"
+        {/* Back Button */}
+        <button
+          onClick={handleBack}
+          type="button"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors mb-6 group cursor-pointer"
         >
           <ArrowLeft
             size={16}
             className="group-hover:-translate-x-1 transition-transform duration-200"
           />
           Kembali
-        </Link>
+        </button>
 
         {/* Main Card */}
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
@@ -194,7 +206,7 @@ export default function DojoDetailPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 text-white hover:bg-green-500 px-4 py-3 text-sm font-bold hover:bg-blue-50 transition"
+                      className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 text-white hover:bg-green-500 px-4 py-3 text-sm font-bold transition"
                     >
                       <MessageCircle size={18} />
                       Hubungi via WhatsApp

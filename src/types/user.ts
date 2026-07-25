@@ -1,13 +1,13 @@
 import type { PaginationData } from "./pagination";
 
-export type Role = "admin-pusat" | "admin-dojo";
+export type Role = "admin-pengcab" | "admin-dojo";
 
 export interface User {
   userId: string;
   name: string;
   username: string;
   email: string;
-  role: "admin-pusat" | "admin-dojo";
+  role: "admin-pengcab" | "admin-dojo";
   dojo?: {
     dojoId: string;
     dojoName: string;

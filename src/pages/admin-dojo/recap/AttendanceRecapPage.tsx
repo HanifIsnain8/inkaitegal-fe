@@ -3,7 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import type { AttendanceRecap } from "@/types/attendance";
 import { getAttendanceRecap } from "@/services/attendanceService";
 import AttendanceRecapTable from "@/components/attendances/AttendanceRecapTable";
-import { exportAttendanceRecapPdf } from "@/utils/exportAttendanceRecapPdf";
+import { exportAttendanceRecapExcel } from "@/utils/exportAttendanceRecapExcel"; // Import fungsi Excel baru
 import { Button } from "@/components/ui/Button";
 
 export default function AttendanceRecapPage() {
@@ -40,7 +40,6 @@ export default function AttendanceRecapPage() {
       <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">Rekap Kehadiran</h1>
-
           <p className="text-sm text-gray-500">
             Rekap kehadiran anggota berdasarkan bulan.
           </p>
@@ -49,8 +48,9 @@ export default function AttendanceRecapPage() {
         <div className="flex items-center gap-3">
           <Button
             variant="primary"
+            disabled={recaps.length === 0 || loading}
             onClick={() =>
-              exportAttendanceRecapPdf(
+              exportAttendanceRecapExcel(
                 recaps,
                 month,
                 year,
@@ -58,9 +58,9 @@ export default function AttendanceRecapPage() {
               )
             }
           >
-            Export PDF
+            {" "}
+            Export
           </Button>
-
 
           <select
             value={month}

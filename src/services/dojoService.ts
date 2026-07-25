@@ -40,7 +40,7 @@ export const updateDojo = async (
   dojoId: string,
   payload: updateDojoPayload,
 ) => {
-  const response = await axiosInstance.put(`/dojo/${dojoId}`, payload);
+  const response = await axiosInstance.patch(`/dojo/${dojoId}`, payload);
 
   return response.data;
 };

@@ -8,6 +8,8 @@ import type { Karateka } from "@/types/karateka";
 interface Props {
   open: boolean;
   dojos: Dojo[];
+  role?: "MEMBER" | "COACH";
+  title?: string;
   onClose: () => void;
   onSubmit: (karateka: Karateka[]) => void;
 }
@@ -15,6 +17,8 @@ interface Props {
 export default function AddExternalParticipantModal({
   open,
   dojos,
+  role = "MEMBER",
+  title,
   onClose,
   onSubmit,
 }: Props) {
@@ -49,7 +53,7 @@ export default function AddExternalParticipantModal({
           undefined,
           dojoId,
           "ACTIVE",
-          "MEMBER",
+          role,
         );
 
         setKarateka(response.data.items);
@@ -59,7 +63,7 @@ export default function AddExternalParticipantModal({
     };
 
     fetchKarateka();
-  }, [dojoId]);
+  }, [dojoId, role]);
 
   const filtered = useMemo(() => {
     return karateka.filter((k) =>
@@ -77,6 +81,11 @@ export default function AddExternalParticipantModal({
 
   if (!open) return null;
 
+  const defaultTitle =
+    role === "COACH"
+      ? "Tambah Pelatih dari Dojo Lain"
+      : "Tambah Peserta dari Dojo Lain";
+
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/40 flex items-center justify-center p-4 transition-all">
       <div className="w-full max-w-2xl rounded-2xl bg-white shadow-2xl border border-slate-100 flex flex-col max-h-[90vh]">
@@ -84,11 +93,10 @@ export default function AddExternalParticipantModal({
           <div className="space-y-1">
             <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
               <Users size={22} className="text-slate-500" />
-              Tambah Peserta dari Dojo Lain
+              {title || defaultTitle}
             </h2>
             <p className="text-xs text-slate-500">
-              Pilih asal dojo terlebih dahulu, kemudian tentukan peserta
-              latihan.
+              Pilih asal dojo terlebih dahulu, kemudian tentukan daftar anggota.
             </p>
           </div>
 
@@ -122,7 +130,7 @@ export default function AddExternalParticipantModal({
 
             <div className="space-y-1.5">
               <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Cari Nama Anggota
+                Cari Nama
               </label>
               <div className="relative">
                 <Search
@@ -192,7 +200,11 @@ export default function AddExternalParticipantModal({
                       />
                       <div className="flex-1">
                         <p
-                          className={`text-sm font-medium transition-colors ${isChecked ? "text-slate-900 font-semibold" : "text-slate-700"}`}
+                          className={`text-sm font-medium transition-colors ${
+                            isChecked
+                              ? "text-slate-900 font-semibold"
+                              : "text-slate-700"
+                          }`}
                         >
                           {item.name}
                         </p>
@@ -224,7 +236,7 @@ export default function AddExternalParticipantModal({
             }}
             disabled={selected.length === 0}
           >
-            Sematkan Peserta
+            Sematkan Anggota
           </Button>
         </div>
       </div>

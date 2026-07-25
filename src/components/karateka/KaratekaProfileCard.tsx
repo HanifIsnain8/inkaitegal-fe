@@ -26,6 +26,7 @@ export default function KaratekaProfileCard({
       .join("")
       .slice(0, 2)
       .toUpperCase();
+
   return (
     <div className="grid md:grid-cols-3 gap-6">
       {/* Dojo & Status Card */}
@@ -61,7 +62,6 @@ export default function KaratekaProfileCard({
             </Badge>
           </div>
 
-          {/* Tombol Aksi disembunyikan jika readOnly bernilai true */}
           {!readOnly && (
             <div className="flex gap-2 mt-5">
               <Button variant="edit" onClick={onEdit}>
@@ -100,10 +100,14 @@ export default function KaratekaProfileCard({
             <h2 className="text-lg font-bold">Informasi Pribadi</h2>
           </div>
           <div className="grid sm:grid-cols-2 gap-6">
+            {/* Menampilkan NIK dengan format penuh */}
+            <InfoItem label="NIK" value={karateka.nik || "-"} />
+
             <InfoItem
               label="Jenis Kelamin"
               value={karateka.gender === "MALE" ? "Laki-laki" : "Perempuan"}
             />
+
             <InfoItem
               label="Tempat, Tanggal Lahir"
               value={`${karateka.birthPlace}, ${new Date(
@@ -114,11 +118,15 @@ export default function KaratekaProfileCard({
                 year: "numeric",
               })}`}
             />
-            <InfoItem label="Alamat" value={karateka.address} />
+
             <InfoItem
               label="Umur"
               value={`${calculateAge(karateka.birthDate)} Tahun`}
             />
+
+            <div className="sm:col-span-2">
+              <InfoItem label="Alamat" value={karateka.address} />
+            </div>
           </div>
         </div>
 

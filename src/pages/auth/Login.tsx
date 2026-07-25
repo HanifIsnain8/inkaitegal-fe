@@ -33,11 +33,11 @@ export default function Login() {
         name: result.data.name,
         username: result.data.username,
         email: result.data.email,
-        role: result.data.role === "ADMIN_PUSAT" ? "admin-pusat" : "admin-dojo",
+        role: result.data.role === "ADMIN_PENGCAB" ? "admin-pengcab" : "admin-dojo",
         dojo: result.data.dojo,
       });
 
-      if (result.data.role === "ADMIN_PUSAT") {
+      if (result.data.role === "ADMIN_PENGCAB") {
         navigate("/pusat/dashboard");
       } else {
         navigate("/dojo/dashboard");
@@ -104,6 +104,8 @@ export default function Login() {
                 value={username}
                 leftIcon={<User size={18} />}
                 onChange={(e) => setUsername(e.target.value)}
+                minLength={8}
+                maxLength={30}
                 required
               />
 
@@ -124,6 +126,8 @@ export default function Login() {
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 }
+                minLength={8}
+                maxLength={32}
                 required
               />
 

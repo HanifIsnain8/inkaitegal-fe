@@ -26,7 +26,7 @@ export default function TrainingPage() {
 
       const response = await getAllTrainings(
         page,
-        5,
+        10,
         user?.dojo?.dojoId!,
         month ? String(month) : undefined,
         year ? String(year) : undefined,
@@ -55,12 +55,12 @@ export default function TrainingPage() {
       <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">
-            {month || year ? "Jadwal Latihan" : "Jadwal Latihan Terbaru"}
+            {month || year ? "Latihan" : "Jadwal Latihan"}
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             {month || year
-              ? "Menampilkan jadwal latihan berdasarkan filter bulan dan tahun."
-              : "Menampilkan semua riwayat jadwal latihan dojo."}
+              ? "Menampilkan latihan berdasarkan filter bulan dan tahun."
+              : "Menampilkan riwayat latihan dojo."}
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export default function TrainingPage() {
           )}
 
           <Button className="px-4 py-2">
-            <Link to="/dojo/jadwal/create">Tambah Jadwal</Link>
+            <Link to="/dojo/latihan/create">Tambah Latihan</Link>
           </Button>
         </div>
       </div>
@@ -104,6 +104,7 @@ export default function TrainingPage() {
           loading={loading}
           currentPage={pagination?.page ?? 1}
           limit={pagination?.limit ?? 10}
+          onDeleted={fetchTrainings}
         />
         {pagination && pagination.totalItems > 0 && (
           <div className="p-6 border-t border-gray-100">

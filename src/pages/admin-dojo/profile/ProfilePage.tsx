@@ -6,8 +6,8 @@ import {
   getProfile,
   updateProfile,
 } from "@/services/userService";
-import type { Dojo } from "@/types/dojo";
-import type { User } from "@/types/user";
+import type { Dojo, updateDojoPayload } from "@/types/dojo";
+import type { UpdateProfilePayload, User } from "@/types/user";
 import EditDojoModal from "@/components/profile/EditDojoModal";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import { toast } from "sonner";
@@ -61,11 +61,7 @@ export default function ProfilePage() {
     if (!user) return;
 
     try {
-      const payload: {
-        name?: string;
-        username?: string;
-        email?: string;
-      } = {};
+      const payload: UpdateProfilePayload = {};
 
       if (data.name !== user.name) {
         payload.name = data.name;
@@ -95,26 +91,23 @@ export default function ProfilePage() {
     }
   };
 
-  const handleUpdateDojo = async (data: {
-    dojoName: string;
-    location: string;
-    numberPhone: string;
-    trainingInfo: string;
-    description: string;
-  }) => {
+  const handleUpdateDojo = async (payload: updateDojoPayload) => {
     if (!dojo) return;
+    if (Object.keys(payload).length === 0) {
+      toast.info("Tidak ada perubahan data");
+      setOpenEditDojo(false);
+      return;
+    }
 
     try {
-      await updateDojo(dojo.dojoId, data);
-
+      await updateDojo(dojo.dojoId, payload);
       const updatedDojo = await getDojoById(dojo.dojoId);
-
       setDojo(updatedDojo);
 
       setOpenEditDojo(false);
       toast.success("Profil dojo berhasil diubah");
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Gagal memperbarui dojo");
     }
   };
 
@@ -189,7 +182,9 @@ export default function ProfilePage() {
 
             <InfoItem
               label="Role"
-              value={user.role === "admin-pusat" ? "Admin Pusat" : "Admin Dojo"}
+              value={
+                user.role === "admin-pengcab" ? "Admin Pengcab" : "Admin Dojo"
+              }
             />
           </div>
         </div>

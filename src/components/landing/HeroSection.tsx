@@ -82,14 +82,14 @@ export default function HeroSection() {
         {/* CTA */}
         <div className="flex flex-wrap justify-center gap-4 mt-10">
           <a
-            href="#dojo"
+            href="/dojo"
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold transition-all duration-300 shadow-lg hover:shadow-xl"
           >
             Lihat Dojo
           </a>
 
           <a
-            href="#berita"
+            href="/berita"
             className="bg-white/10 backdrop-blur-md border border-white/20 text-white px-6 py-3 rounded-xl font-semibold hover:bg-white/20 transition-all duration-300"
           >
             Berita Terbaru

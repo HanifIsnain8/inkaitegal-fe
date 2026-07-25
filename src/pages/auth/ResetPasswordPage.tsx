@@ -94,6 +94,7 @@ export default function ResetPasswordPage() {
             type="password"
             required
             minLength={8}
+            maxLength={32}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
           />
@@ -103,6 +104,7 @@ export default function ResetPasswordPage() {
             type="password"
             required
             minLength={8}
+            maxLength={32}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
           />

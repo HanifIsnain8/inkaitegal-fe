@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, useNavigate, useLocation } from "react-router-dom";
 import { ArrowLeft, CalendarDays, User } from "lucide-react";
 import { getNewsById } from "@/services/newsService";
 import type { News } from "@/types/news";
 
 export default function NewsDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [news, setNews] = useState<News | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,6 +27,15 @@ export default function NewsDetailPage() {
 
     fetchNews();
   }, [id]);
+
+  // Handler untuk kembali ke halaman sebelumnya
+  const handleBack = () => {
+    if (location.key !== "default") {
+      navigate(-1);
+    } else {
+      navigate("/dojo"); // Fallback jika dibuka langsung dari URL
+    }
+  };
 
   // Loading
   if (loading) {
@@ -48,16 +59,17 @@ export default function NewsDetailPage() {
     <section className="py-24 bg-gray-100 min-h-screen">
       <div className="max-w-4xl mx-auto px-6">
         {/* Back Button */}
-        <Link
-          to="/berita"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-700 mb-8 group"
+        <button
+          onClick={handleBack}
+          type="button"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-gray-600 hover:text-blue-600 transition-colors mb-6 group cursor-pointer"
         >
           <ArrowLeft
             size={16}
-            className="group-hover:-translate-x-1 transition-transform"
+            className="group-hover:-translate-x-1 transition-transform duration-200"
           />
           Kembali
-        </Link>
+        </button>
 
         {/* Thumbnail */}
         <div className="overflow-hidden rounded-3xl mb-10 shadow-lg">

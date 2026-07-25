@@ -14,6 +14,7 @@ interface Props {
   loading: boolean;
   currentPage?: number;
   limit?: number;
+  readOnly?: boolean; // Prop baru untuk mode readOnly
   onDeleted?: () => Promise<void>;
 }
 
@@ -22,6 +23,7 @@ export default function NewsTable({
   loading,
   currentPage = 1,
   limit = 10,
+  readOnly = false, // Default false
   onDeleted,
 }: Props) {
   const navigate = useNavigate();
@@ -135,23 +137,34 @@ export default function NewsTable({
       render: (item: News) => (
         <div className="flex items-center justify-center gap-2">
           <Button
+            size="sm"
             onClick={() => navigate(`${routePrefix}/berita/${item.newsId}`)}
           >
             Detail
           </Button>
 
-          <Button
-            variant="edit"
-            onClick={() =>
-              navigate(`${routePrefix}/berita/edit/${item.newsId}`)
-            }
-          >
-            Edit
-          </Button>
+          {/* Sembunyikan tombol Edit dan Hapus jika readOnly */}
+          {!readOnly && (
+            <>
+              <Button
+                size="sm"
+                variant="edit"
+                onClick={() =>
+                  navigate(`${routePrefix}/berita/edit/${item.newsId}`)
+                }
+              >
+                Edit
+              </Button>
 
-          <Button variant="danger" onClick={() => handleOpenDelete(item)}>
-            Hapus
-          </Button>
+              <Button
+                size="sm"
+                variant="danger"
+                onClick={() => handleOpenDelete(item)}
+              >
+                Hapus
+              </Button>
+            </>
+          )}
         </div>
       ),
     },
@@ -166,19 +179,21 @@ export default function NewsTable({
           keyExtractor={(item) => item.newsId}
         />
 
-        <ConfirmDialog
-          open={openDialog}
-          title="Hapus Berita"
-          description={`Apakah yakin ingin menghapus berita "${selectedNews?.title}"?`}
-          confirmText="Hapus"
-          cancelText="Batal"
-          danger
-          onConfirm={handleDelete}
-          onCancel={() => {
-            setOpenDialog(false);
-            setSelectedNews(null);
-          }}
-        />
+        {!readOnly && (
+          <ConfirmDialog
+            open={openDialog}
+            title="Hapus Berita"
+            description={`Apakah yakin ingin menghapus berita "${selectedNews?.title}"?`}
+            confirmText="Hapus"
+            cancelText="Batal"
+            danger
+            onConfirm={handleDelete}
+            onCancel={() => {
+              setOpenDialog(false);
+              setSelectedNews(null);
+            }}
+          />
+        )}
       </div>
     </>
   );

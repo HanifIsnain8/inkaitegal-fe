@@ -11,7 +11,7 @@ export interface LoginResponse {
     name: string;
     username: string;
     email: string;
-    role: "ADMIN_PUSAT" | "ADMIN_DOJO";
+    role: "ADMIN_PENGCAB" | "ADMIN_DOJO";
     dojo?: {
       dojoId: string;
       dojoName: string;

@@ -44,6 +44,11 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       icon: UserRound,
     },
     {
+      name: "Kelola Ujian Kyu",
+      path: "/pusat/ujian",
+      icon: ClipboardList,
+    },
+    {
       name: "Kelola Berita",
       path: "/pusat/berita",
       icon: Newspaper,
@@ -73,12 +78,17 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
     },
     {
       name: "Jadwal Latihan",
-      path: "/dojo/jadwal",
+      path: "/dojo/latihan",
       icon: CalendarDays,
     },
     {
       name: "Rekap Absensi",
       path: "/dojo/rekap",
+      icon: ClipboardList,
+    },
+    {
+      name: "Ujian Kyu",
+      path: "/dojo/ujian",
       icon: ClipboardList,
     },
     {
@@ -93,7 +103,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
     },
   ];
 
-  const menus = role === "admin-pusat" ? adminPusatMenus : adminDojoMenus;
+  const menus = role === "admin-pengcab" ? adminPusatMenus : adminDojoMenus;
 
   const handleLogout = () => {
     logout();

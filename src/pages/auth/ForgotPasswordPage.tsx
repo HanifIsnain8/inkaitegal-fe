@@ -59,6 +59,8 @@ export default function ForgotPasswordPage() {
                 placeholder="emailsaya@email.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                minLength={5}
+                maxLength={50}
               />
 
               <Button type="submit" className="w-full h-11" isLoading={loading}>

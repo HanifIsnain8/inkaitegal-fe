@@ -23,7 +23,7 @@ export default function KaratekaPage() {
     try {
       setLoading(true);
 
-      const response = await getAllKarateka(page, 5, keyword, user.dojo.dojoId);
+      const response = await getAllKarateka(page, 10, keyword, user.dojo.dojoId);
 
       setKarateka(response.data.items);
       setPagination(response.data.pagination);

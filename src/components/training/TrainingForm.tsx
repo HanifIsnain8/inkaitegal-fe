@@ -11,6 +11,7 @@ import type { Karateka } from "@/types/karateka";
 import { toast } from "sonner";
 import type { Dojo } from "@/types/dojo";
 import AddExternalParticipantModal from "./AddExternalParticipantModal";
+import BeltBadge from "../ui/BeltBadge";
 
 interface Props {
   type: "create" | "edit";
@@ -18,6 +19,7 @@ interface Props {
   instructors: Karateka[];
   students: Karateka[];
   initialExternalStudents?: Karateka[];
+  initialExternalInstructors?: Karateka[];
   selectedParticipants?: string[];
   initialData?: {
     title: string;
@@ -35,6 +37,7 @@ export default function TrainingForm({
   selectedParticipants,
   students,
   initialExternalStudents,
+  initialExternalInstructors,
   initialData,
   dojos,
 }: Props) {
@@ -47,15 +50,34 @@ export default function TrainingForm({
   const [coachIds, setCoachIds] = useState<string[]>(
     initialData?.coachIds || [],
   );
+
+  // State Pelatih & Peserta Eksternal
   const [externalStudents, setExternalStudents] = useState<Karateka[]>([]);
+  const [externalInstructors, setExternalInstructors] = useState<Karateka[]>(
+    [],
+  );
+
   const [selectedKaratekas, setSelectedKaratekas] = useState<string[]>(
     selectedParticipants ?? [],
   );
+
+  // Modal states
   const [openExternalModal, setOpenExternalModal] = useState(false);
+  const [openExternalCoachModal, setOpenExternalCoachModal] = useState(false);
+
+  const minDateObj = new Date();
+  minDateObj.setDate(minDateObj.getDate() - 3);
+  const minDateStr = minDateObj.toISOString().split("T")[0];
+  const todayStr = new Date().toISOString().split("T")[0];
 
   const filteredExternalStudents = externalStudents.filter(
     (external) =>
       !students.some((student) => student.karatekaId === external.karatekaId),
+  );
+
+  const filteredExternalInstructors = externalInstructors.filter(
+    (external) =>
+      !instructors.some((coach) => coach.karatekaId === external.karatekaId),
   );
 
   const handleToggleKarateka = (karatekaId: string) => {
@@ -63,6 +85,14 @@ export default function TrainingForm({
       prev.includes(karatekaId)
         ? prev.filter((id) => id !== karatekaId)
         : [...prev, karatekaId],
+    );
+  };
+
+  const handleToggleCoach = (coachId: string) => {
+    setCoachIds((prev) =>
+      prev.includes(coachId)
+        ? prev.filter((id) => id !== coachId)
+        : [...prev, coachId],
     );
   };
 
@@ -88,7 +118,12 @@ export default function TrainingForm({
       const end = new Date(`${trainingDate}T${endTime}`);
 
       if (start >= end) {
-        toast.error("Tanggal akhir harus lebih besar dari tanggal awal");
+        toast.error("Waktu selesai harus lebih besar dari waktu mulai");
+        return;
+      }
+
+      if (coachIds.length === 0) {
+        toast.error("Pilih minimal satu pelatih");
         return;
       }
 
@@ -116,10 +151,10 @@ export default function TrainingForm({
         await updateParticipants(trainingId!, selectedKaratekas);
       }
 
-      navigate("/dojo/jadwal");
+      navigate("/dojo/latihan");
     } catch (error: any) {
       console.error(error);
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Terjadi kesalahan");
     } finally {
       setLoading(false);
     }
@@ -130,6 +165,12 @@ export default function TrainingForm({
       setExternalStudents(initialExternalStudents);
     }
   }, [initialExternalStudents]);
+
+  useEffect(() => {
+    if (initialExternalInstructors && initialExternalInstructors.length > 0) {
+      setExternalInstructors(initialExternalInstructors);
+    }
+  }, [initialExternalInstructors]);
 
   useEffect(() => {
     if (selectedParticipants && selectedParticipants.length > 0) {
@@ -161,6 +202,7 @@ export default function TrainingForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           required
+          maxLength={30}
         />
 
         <Input
@@ -168,6 +210,8 @@ export default function TrainingForm({
           label="Tanggal Latihan"
           value={trainingDate}
           onChange={(e) => setTrainingDate(e.target.value)}
+          min={minDateStr}
+          max={todayStr}
           required
         />
 
@@ -188,37 +232,74 @@ export default function TrainingForm({
           required
         />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Pelatih
-          </label>
+        <div className="md:col-span-2">
+          <div className="flex items-center justify-between mb-2">
+            <label className="block text-sm font-medium text-gray-700">
+              Pelatih
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setOpenExternalCoachModal(true)}
+            >
+              Tambah Pelatih Dojo Lain
+            </Button>
+          </div>
 
-          <div className="border border-gray-200 rounded-xl p-4 max-h-56 overflow-y-auto space-y-2">
-            {instructors.map((coach) => (
-              <label
-                key={coach.karatekaId}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={coachIds.includes(coach.karatekaId)}
-                  onChange={() => {
-                    setCoachIds((prev) =>
-                      prev.includes(coach.karatekaId)
-                        ? prev.filter((id) => id !== coach.karatekaId)
-                        : [...prev, coach.karatekaId],
-                    );
-                  }}
-                />
+          <div className="border border-gray-200 rounded-xl p-4 max-h-60 overflow-y-auto space-y-4">
+            {/* Dojo Sendiri */}
+            <div>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                Dojo Sendiri
+              </h4>
+              <div className="grid md:grid-cols-2 gap-2">
+                {instructors.map((coach) => (
+                  <label
+                    key={coach.karatekaId}
+                    className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-100"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={coachIds.includes(coach.karatekaId)}
+                      onChange={() => handleToggleCoach(coach.karatekaId)}
+                    />
+                    <div>
+                      <p className="font-medium text-sm">{coach.name}</p>
+                      <BeltBadge belt={coach.belt} />
+                    </div>
+                  </label>
+                ))}
+              </div>
+            </div>
 
-                <div>
-                  <p className="font-medium text-sm">{coach.name}</p>
-                  <p className="text-xs text-gray-400">
-                    {coach.belt.replaceAll("_", " ")}
-                  </p>
+            {/* Dojo Lain */}
+            {filteredExternalInstructors.length > 0 && (
+              <div className="border-t border-gray-100 pt-3">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+                  Dojo Lain
+                </h4>
+                <div className="grid md:grid-cols-2 gap-2">
+                  {filteredExternalInstructors.map((coach) => (
+                    <label
+                      key={coach.karatekaId}
+                      className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-50 cursor-pointer border border-transparent hover:border-gray-100"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={coachIds.includes(coach.karatekaId)}
+                        onChange={() => handleToggleCoach(coach.karatekaId)}
+                      />
+                      <div>
+                        <p className="font-medium text-sm">{coach.name}</p>
+                        <p className="text-xs text-gray-400">
+                          {coach.dojo?.dojoName}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
                 </div>
-              </label>
-            ))}
+              </div>
+            )}
           </div>
 
           <p className="text-xs text-gray-500 mt-2">
@@ -231,7 +312,6 @@ export default function TrainingForm({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="font-semibold text-gray-900">Peserta Latihan</h3>
-
             <p className="text-sm text-gray-500">
               {selectedKaratekas.length} peserta dipilih
             </p>
@@ -241,7 +321,6 @@ export default function TrainingForm({
             <Button type="button" variant="outline" onClick={handleSelectAll}>
               Pilih Semua
             </Button>
-
             <Button type="button" variant="outline" onClick={handleClearAll}>
               Bersihkan
             </Button>
@@ -339,22 +418,45 @@ export default function TrainingForm({
           {type === "create" ? "Tambah Jadwal" : "Simpan"}
         </Button>
       </div>
+
+      {/* Modal Peserta Eksternal */}
       <AddExternalParticipantModal
         open={openExternalModal}
         dojos={dojos}
+        role="MEMBER"
         onClose={() => setOpenExternalModal(false)}
         onSubmit={(items) => {
           setExternalStudents((prev) => {
             const map = new Map<string, Karateka>();
-
             [...prev, ...items].forEach((item) => {
               map.set(item.karatekaId, item);
             });
-
             return [...map.values()];
           });
 
           setSelectedKaratekas((prev) => [
+            ...new Set([...prev, ...items.map((item) => item.karatekaId)]),
+          ]);
+        }}
+      />
+
+      {/* Modal Pelatih Eksternal */}
+      <AddExternalParticipantModal
+        open={openExternalCoachModal}
+        dojos={dojos}
+        role="COACH"
+        title="Tambah Pelatih dari Dojo Lain"
+        onClose={() => setOpenExternalCoachModal(false)}
+        onSubmit={(items) => {
+          setExternalInstructors((prev) => {
+            const map = new Map<string, Karateka>();
+            [...prev, ...items].forEach((item) => {
+              map.set(item.karatekaId, item);
+            });
+            return [...map.values()];
+          });
+
+          setCoachIds((prev) => [
             ...new Set([...prev, ...items.map((item) => item.karatekaId)]),
           ]);
         }}

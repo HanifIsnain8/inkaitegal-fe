@@ -14,18 +14,22 @@ import NewsListPage from "@/pages/landing/news/NewsList";
 import NewsDetailPage from "@/pages/landing/news/NewsDetail";
 
 // Admin Pusat
-import DashboardPusatPage from "@/pages/admin-pusat/DashboardPage";
-import DojoPage from "@/pages/admin-pusat/dojo/DojoPage";
-import CreateDojoPage from "@/pages/admin-pusat/dojo/CreateDojoPage";
-import DetailDojoPage from "@/pages/admin-pusat/dojo/DetailDojoPage";
-import NewsPagePusat from "@/pages/admin-pusat/news/NewsPage";
-import DetailNewsPagePusat from "@/pages/admin-pusat/news/DetailNewsPage";
-import CreateNewsPagePusat from "@/pages/admin-pusat/news/CreateNewsPage";
-import EditNewsPagePusat from "@/pages/admin-pusat/news/EditNewsPage";
-import KaratekaPagePusat from "@/pages/admin-pusat/karateka/KaratekaPage";
-import DetailKaratekaPagePusat from "@/pages/admin-pusat/karateka/DetailKaratekaPage";
-import UserPage from "@/pages/admin-pusat/user/UserPage";
-import ProfilePagePusat from "@/pages/admin-pusat/profile/ProfilePage";
+import DashboardPusatPage from "@/pages/admin-pengcab/DashboardPage";
+import DojoPage from "@/pages/admin-pengcab/dojo/DojoPage";
+import CreateDojoPage from "@/pages/admin-pengcab/dojo/CreateDojoPage";
+import DetailDojoPage from "@/pages/admin-pengcab/dojo/DetailDojoPage";
+import NewsPagePusat from "@/pages/admin-pengcab/news/NewsPage";
+import DetailNewsPagePusat from "@/pages/admin-pengcab/news/DetailNewsPage";
+import CreateNewsPagePusat from "@/pages/admin-pengcab/news/CreateNewsPage";
+import EditNewsPagePusat from "@/pages/admin-pengcab/news/EditNewsPage";
+import KaratekaPagePusat from "@/pages/admin-pengcab/karateka/KaratekaPage";
+import DetailKaratekaPagePusat from "@/pages/admin-pengcab/karateka/DetailKaratekaPage";
+import UserPage from "@/pages/admin-pengcab/user/UserPage";
+import ProfilePagePusat from "@/pages/admin-pengcab/profile/ProfilePage";
+import ExamPagePusat from "@/pages/admin-pengcab/exam/ExamPage";
+import CreateExamPage from "@/pages/admin-pengcab/exam/CreateExamPage";
+import EditExamPage from "@/pages/admin-pengcab/exam/EditExamPage";
+import DetailExamPagePusat from "@/pages/admin-pengcab/exam/DetailExamPage";
 
 // Admin Dojo
 import DashboardDojoPage from "@/pages/admin-dojo/DashboardPage";
@@ -41,11 +45,13 @@ import TrainingPage from "@/pages/admin-dojo/training/TrainingPage";
 import CreateTrainingPage from "@/pages/admin-dojo/training/CreateTrainingPage";
 import DetailTrainingPage from "@/pages/admin-dojo/training/DetailTrainingPage";
 import EditTrainingPage from "@/pages/admin-dojo/training/EditTrainingPage";
-import DetailTrainingPageReadOnly from "@/pages/admin-pusat/training/DetailTrainingPage";
+import DetailTrainingPageReadOnly from "@/pages/admin-pengcab/training/DetailTrainingPage";
 import AttendanceRecapPage from "@/pages/admin-dojo/recap/AttendanceRecapPage";
 import ProfilePageDojo from "@/pages/admin-dojo/profile/ProfilePage";
 import ForgotPasswordPage from "@/pages/auth/ForgotPasswordPage";
 import ResetPasswordPage from "@/pages/auth/ResetPasswordPage";
+import ExamPageDojo from "@/pages/admin-dojo/exam/ExamPage";
+import DetailExamPageDojo from "@/pages/admin-dojo/exam/DetailExamPage";
 
 const router = createBrowserRouter([
   // Landing
@@ -100,7 +106,7 @@ const router = createBrowserRouter([
 
   // Admin Pusat
   {
-    element: <ProtectedRoute allowedRoles={["admin-pusat"]} />,
+    element: <ProtectedRoute allowedRoles={["admin-pengcab"]} />,
 
     children: [
       {
@@ -141,8 +147,29 @@ const router = createBrowserRouter([
           },
 
           {
-            path: "/pusat/jadwal/:id",
+            path: "/pusat/latihan/:id",
             element: <DetailTrainingPageReadOnly />,
+          },
+
+          // Exam
+          {
+            path: "/pusat/ujian",
+            element: <ExamPagePusat />,
+          },
+
+          {
+            path: "/pusat/ujian/create",
+            element: <CreateExamPage />,
+          },
+
+          {
+            path: "/pusat/ujian/:id",
+            element: <DetailExamPagePusat />,
+          },
+
+          {
+            path: "/pusat/ujian/edit/:id",
+            element: <EditExamPage />,
           },
 
           // News
@@ -217,6 +244,16 @@ const router = createBrowserRouter([
           },
 
           {
+            path: "/dojo/ujian",
+            element: <ExamPageDojo />,
+          },
+
+          {
+            path: "/dojo/ujian/:id",
+            element: <DetailExamPageDojo />,
+          },
+
+          {
             path: "/dojo/anggota",
             element: <KaratekaPage />,
           },
@@ -237,22 +274,22 @@ const router = createBrowserRouter([
           },
 
           {
-            path: "/dojo/jadwal",
+            path: "/dojo/latihan",
             element: <TrainingPage />,
           },
 
           {
-            path: "/dojo/jadwal/create",
+            path: "/dojo/latihan/create",
             element: <CreateTrainingPage />,
           },
 
           {
-            path: "/dojo/jadwal/:id",
+            path: "/dojo/latihan/:id",
             element: <DetailTrainingPage />,
           },
 
           {
-            path: "/dojo/jadwal/edit/:id",
+            path: "/dojo/latihan/edit/:id",
             element: <EditTrainingPage />,
           },
 

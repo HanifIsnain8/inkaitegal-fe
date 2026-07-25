@@ -57,6 +57,7 @@ export default function EditKaratekaPage() {
         karatekaId={karateka.karatekaId}
         initialData={{
           name: karateka.name,
+          nik: karateka.nik,
           photoUrl: karateka.photoUrl,
           gender: karateka.gender,
           birthPlace: karateka.birthPlace,
