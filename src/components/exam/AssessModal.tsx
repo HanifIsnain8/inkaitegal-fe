@@ -1,8 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-
-// Import tipe Belt jika ditaruh di file types terpisah, misal:
-// import { Belt } from "@/types/karateka";
 
 // Urutan sabuk Kyu dari yang terendah ke tertinggi
 const KYU_BELT_ORDER: string[] = [
@@ -61,29 +58,6 @@ export default function AssessModal({
   const [status, setStatus] = useState<"PASSED" | "FAILED">("PASSED");
   const [targetBelt, setTargetBelt] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // Saring opsi sabuk agar hanya menampilkan sabuk yang setingkat/lebih tinggi dari sabuk saat ini
-  const availableTargetBelts = useEffect(() => {
-    if (isOpen) {
-      setStatus("PASSED");
-
-      // Cari indeks sabuk saat ini di urutan Kyu
-      const currentIndex = KYU_BELT_ORDER.indexOf(currentBelt);
-
-      // Jika sabuk saat ini ada di list kyu, tawarkan sabuk kyu yang tingkatannya di atasnya saja
-      if (currentIndex !== -1) {
-        const nextBelts = KYU_BELT_ORDER.slice(currentIndex + 1);
-        // Default target langsung set ke sabuk setingkat di atasnya biar admin gak ribet milih
-        if (nextBelts.length > 0) {
-          setTargetBelt(nextBelts[0]);
-        } else {
-          setTargetBelt("");
-        }
-      } else {
-        setTargetBelt("");
-      }
-    }
-  }, [isOpen, currentBelt]);
 
   // List sabuk yang boleh dipilih oleh Admin
   const filteredBelts = KYU_BELT_ORDER.filter((_, idx) => {

@@ -27,7 +27,6 @@ export default function KaratekaTable({
   loading,
   currentPage = 1,
   limit = 10,
-  onDeleted,
   onRefresh,
   readOnly,
 }: Props) {
