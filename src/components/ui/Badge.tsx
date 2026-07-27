@@ -9,7 +9,7 @@ export default function Badge({ children, variant = "default" }: BadgeProps) {
   return (
     <span
       className={cn(
-        "w-20 inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-semibold",
+        "w-22 inline-flex items-center justify-center px-3 py-1 rounded-lg text-xs font-semibold",
         {
           "bg-green-100 text-green-700": variant === "success",
 

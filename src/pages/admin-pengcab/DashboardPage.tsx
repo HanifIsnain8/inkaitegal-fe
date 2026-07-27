@@ -51,7 +51,7 @@ export default function DashboardPusatPage() {
 
       const [dashboardRes, dojoRes, achievementRes] = await Promise.all([
         getDashboardPusat(),
-        getAllDojo(1, 5),
+        getAllDojo(1, 3),
         getLastAchievement(),
       ]);
 
@@ -85,13 +85,13 @@ export default function DashboardPusatPage() {
 
   const stats = [
     {
-      title: "Total Dojo",
+      title: "Total Dojo Aktif",
       value: dashboard?.totalDojo ?? 0,
       icon: Building2,
     },
     {
-      title: "Total Karateka Aktif",
-      value: dashboard?.activeKarateka ?? 0,
+      title: "Total Anggota Aktif",
+      value: dashboard?.totalMember ?? 0,
       icon: Users,
     },
     {

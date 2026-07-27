@@ -24,33 +24,33 @@ export default function HeroSection() {
     {
       id: 1,
       value: dashboard?.totalDojo,
-      label: "Dojo Resmi",
+      label: "Dojo Aktif",
       desc: "Tersebar di wilayah Kota Tegal",
       icon: <ShieldCheck size={28} className="text-blue-600" />,
     },
 
     {
       id: 2,
-      value: dashboard?.totalKarateka,
-      label: "Karateka Aktif",
+      value: dashboard?.totalMember,
+      label: "Anggota Aktif",
       desc: "Dari sabuk putih hingga hitam",
       icon: <Users size={28} className="text-blue-600" />,
     },
 
     {
       id: 3,
-      value: dashboard?.totalAchievement,
-      label: "Prestasi",
-      desc: "Tingkat regional & nasional",
-      icon: <Trophy size={28} className="text-blue-600" />,
-    },
-
-    {
-      id: 4,
       value: dashboard?.totalCoach,
       label: "Sabuk Hitam (DAN)",
       desc: "Pelatih & senior berpengalaman",
       icon: <Award size={28} className="text-blue-600" />,
+    },
+
+    {
+      id: 4,
+      value: dashboard?.totalAchievement,
+      label: "Prestasi",
+      desc: "Tingkat regional & nasional",
+      icon: <Trophy size={28} className="text-blue-600" />,
     },
   ];
 

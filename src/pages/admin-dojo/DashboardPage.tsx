@@ -107,12 +107,12 @@ export default function DashboardDojoPage() {
 
   const stats = [
     {
-      title: "Total Anggota",
-      value: dashboard?.totalStudent ?? 0,
+      title: "Total Anggota Aktif",
+      value: dashboard?.totalMember ?? 0,
       icon: Users,
     },
     {
-      title: "Total Pelatih",
+      title: "Total Pelatih Aktif",
       value: dashboard?.totalCoach ?? 0,
       icon: UserCheck,
     },
