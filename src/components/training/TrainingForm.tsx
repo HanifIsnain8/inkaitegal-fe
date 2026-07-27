@@ -409,7 +409,7 @@ export default function TrainingForm({
         <Button
           type="button"
           variant="outline"
-          onClick={() => navigate("/dojo/jadwal")}
+          onClick={() => navigate("/dojo/latihan")}
         >
           Batal
         </Button>

@@ -27,7 +27,7 @@ export const exportAttendanceRecapExcel = (
       "Alpha",
       "Total Latihan",
       "Persentase Kehadiran (%)",
-    ], // Column Headers
+    ], // Column Headers (Baris index 4 / Row 5)
   ];
 
   // 2. Isi Data Rekap
@@ -47,10 +47,10 @@ export const exportAttendanceRecapExcel = (
   // 3. Buat Sheet dari Array Data
   const worksheet = XLSX.utils.aoa_to_sheet(excelRows);
 
-  // 4. Atur Lebar Kolom agar tidak terpotong
+  // 4. Atur Lebar Kolom
   worksheet["!cols"] = [
-    { wch: 6 },  // No
-    { wch: 30 }, // Nama
+    { wch: 6 }, // No
+    { wch: 30 }, // Nama Karateka
     { wch: 10 }, // Hadir
     { wch: 10 }, // Sakit
     { wch: 10 }, // Izin
@@ -59,7 +59,88 @@ export const exportAttendanceRecapExcel = (
     { wch: 25 }, // Persentase Kehadiran
   ];
 
-  // 5. Buat Workbook dan Download File
+  // -------------------------------------------------------------
+  // 5. STYLING JUDUL / METADATA ATAS (A1 - A3)
+  // -------------------------------------------------------------
+  if (worksheet["A1"]) {
+    worksheet["A1"].s = {
+      font: { bold: true, name: "Arial", sz: 12 },
+    };
+  }
+
+  ["A2", "A3"].forEach((cellRef) => {
+    if (worksheet[cellRef]) {
+      worksheet[cellRef].s = {
+        font: { bold: true, name: "Arial", sz: 10 },
+        alignment: { horizontal: "left" },
+      };
+    }
+  });
+
+  // -------------------------------------------------------------
+  // 6. STYLING HEADER TABEL (BARIS INDEX 4 / ROW 5)
+  // -------------------------------------------------------------
+  const headerRowIndex = 4;
+  const totalColumns = excelRows[headerRowIndex].length;
+
+  for (let colIndex = 0; colIndex < totalColumns; colIndex++) {
+    const cellAddress = XLSX.utils.encode_cell({
+      r: headerRowIndex,
+      c: colIndex,
+    });
+
+    if (worksheet[cellAddress]) {
+      worksheet[cellAddress].s = {
+        fill: { fgColor: { rgb: "FFFF00" } }, // Warna Kuning Header
+        font: { bold: true, color: { rgb: "000000" }, name: "Arial", sz: 10 },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: {
+          top: { style: "thin", color: { rgb: "000000" } },
+          bottom: { style: "thin", color: { rgb: "000000" } },
+          left: { style: "thin", color: { rgb: "000000" } },
+          right: { style: "thin", color: { rgb: "000000" } },
+        },
+      };
+    }
+  }
+
+  // -------------------------------------------------------------
+  // 7. STYLING ISI DATA TABEL
+  // -------------------------------------------------------------
+  recaps.forEach((_, rowIndex) => {
+    const dataRowIndex = headerRowIndex + 1 + rowIndex;
+
+    for (let colIndex = 0; colIndex < totalColumns; colIndex++) {
+      const cellAddress = XLSX.utils.encode_cell({
+        r: dataRowIndex,
+        c: colIndex,
+      });
+
+      if (worksheet[cellAddress]) {
+        // Kolom index 1 adalah "Nama Karateka" -> Buat rata kiri (left)
+        // Kolom lainnya (No, Hadir, Sakit, Izin, Alpha, Total, Persentase) -> Buat rata tengah (center)
+        const isNama = colIndex === 1;
+
+        worksheet[cellAddress].s = {
+          font: { name: "Arial", sz: 10 },
+          alignment: {
+            horizontal: isNama ? "left" : "center",
+            vertical: "center",
+          },
+          border: {
+            top: { style: "thin", color: { rgb: "000000" } },
+            bottom: { style: "thin", color: { rgb: "000000" } },
+            left: { style: "thin", color: { rgb: "000000" } },
+            right: { style: "thin", color: { rgb: "000000" } },
+          },
+        };
+      }
+    }
+  });
+
+  // -------------------------------------------------------------
+  // 8. BUAT WORKBOOK & DOWNLOAD FILE
+  // -------------------------------------------------------------
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Kehadiran");
 
