@@ -12,7 +12,7 @@ export default function DojoSection() {
   useEffect(() => {
     const fetchDojos = async () => {
       try {
-        const response = await getAllDojo(1, 3);
+        const response = await getAllDojo(1, 3, "ACTIVE");
 
         setDojos(response.data.items);
       } catch (error) {

@@ -44,7 +44,15 @@ export default function TrainingForm({
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState(initialData?.title || "");
-  const [trainingDate, setTrainingDate] = useState("");
+
+  // Inisialisasi tanggal minimal dan tanggal hari ini
+  const minDateObj = new Date();
+  minDateObj.setDate(minDateObj.getDate() - 3);
+  const minDateStr = minDateObj.toISOString().split("T")[0];
+  const todayStr = new Date().toISOString().split("T")[0];
+
+  // Set default trainingDate ke tanggal hari ini (todayStr)
+  const [trainingDate, setTrainingDate] = useState(todayStr);
   const [startTime, setStartTime] = useState("");
   const [endTime, setEndTime] = useState("");
   const [coachIds, setCoachIds] = useState<string[]>(
@@ -64,11 +72,6 @@ export default function TrainingForm({
   // Modal states
   const [openExternalModal, setOpenExternalModal] = useState(false);
   const [openExternalCoachModal, setOpenExternalCoachModal] = useState(false);
-
-  const minDateObj = new Date();
-  minDateObj.setDate(minDateObj.getDate() - 3);
-  const minDateStr = minDateObj.toISOString().split("T")[0];
-  const todayStr = new Date().toISOString().split("T")[0];
 
   const filteredExternalStudents = externalStudents.filter(
     (external) =>

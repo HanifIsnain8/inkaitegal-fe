@@ -53,11 +53,23 @@ export default function ExamForm({ type, examId, initialData }: Props) {
     }
   }, [initialData]);
 
+  // Cek apakah status awal sudah pernah dipublikasi (OPEN/CLOSED)
+  const isAlreadyPublished =
+    initialData?.status === "OPEN" || initialData?.status === "CLOSED";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     try {
       setLoading(true);
+
+      // Validasi: Cegah mengubah status ke DRAFT jika status sebelumnya sudah OPEN/CLOSED
+      if (isAlreadyPublished && status === "DRAFT") {
+        toast.error(
+          "Status ujian yang sudah OPEN atau CLOSED tidak dapat dikembalikan ke DRAFT.",
+        );
+        return;
+      }
 
       // Validasi urutan tanggal
       if (new Date(registrationStart) > new Date(registrationEnd)) {
@@ -198,9 +210,10 @@ export default function ExamForm({ type, examId, initialData }: Props) {
           onChange={(e) => setStatus(e.target.value as ExamStatus)}
           required
         >
-          <option value="DRAFT">DRAFT</option>
-          <option value="OPEN">OPEN</option>
-          {type === "edit" && <option value="CLOSED">CLOSED</option>}
+          {/* Sembunyikan DRAFT jika status awal sudah OPEN/CLOSED */}
+          {!isAlreadyPublished && <option value="DRAFT">Draft</option>}
+          <option value="OPEN">Dibuka</option>
+          {type === "edit" && <option value="CLOSED">Ditutup</option>}
         </Select>
 
         <Input

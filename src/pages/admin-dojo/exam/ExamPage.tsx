@@ -36,7 +36,7 @@ export default function ExamPage() {
           <h1 className="text-2xl font-bold">Ujian Kyu</h1>
 
           <p className="text-sm text-gray-500">
-            Daftar Ujian Kenaikan Sabuk.
+            Daftar Ujian Kenaikan Tingkat.
           </p>
         </div>
       </div>

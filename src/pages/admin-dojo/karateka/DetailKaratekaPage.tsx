@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
@@ -14,12 +14,15 @@ import {
   getAllCompetition,
   deleteCompetition,
 } from "@/services/competitionService";
+import { getExamHistory } from "@/services/examService";
 import type { Karateka } from "@/types/karateka";
 import type { Competition } from "@/types/competition";
 import type { KaratekaAttendance } from "@/types/attendance";
 import type { TrainingLed } from "@/types/training";
+import type { ExamHistory } from "@/types/exam";
 import CompetitionTable from "@/components/competition/CompetitionTable";
 import AttendanceTable from "@/components/attendances/AtendancesTable";
+import ExamHistoryTable from "@/components/exam/ExamHistoryTable";
 import type { PaginationData } from "@/types/pagination";
 import Pagination from "@/components/ui/Pagination";
 import TrainingLedTable from "@/components/training/TrainingLedTable";
@@ -31,13 +34,20 @@ export default function DetailKaratekaPage() {
   const navigate = useNavigate();
   const [karateka, setKarateka] = useState<Karateka | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Active Tab State
+  const [activeTab, setActiveTab] = useState<
+    "competition" | "attendance" | "teaching" | "exam"
+  >("competition");
+
+  // State Data Tab
   const [competitions, setCompetitions] = useState<Competition[]>([]);
   const [attendances, setAttendances] = useState<KaratekaAttendance[]>([]);
   const [trainingsLed, setTrainingsLed] = useState<TrainingLed[]>([]);
+  const [examHistory, setExamHistory] = useState<ExamHistory[]>([]);
+
+  // Modals & Dialogs
   const [openCompetitionModal, setOpenCompetitionModal] = useState(false);
-  const [activeTab, setActiveTab] = useState<
-    "competition" | "attendance" | "teaching"
-  >("competition");
   const [selectedCompetition, setSelectedCompetition] =
     useState<Competition | null>(null);
   const [selectedDeleteCompetition, setSelectedDeleteCompetition] =
@@ -45,33 +55,133 @@ export default function DetailKaratekaPage() {
   const [openDialog, setOpenDialog] = useState(false);
   const [openDeleteCompetitionDialog, setOpenDeleteCompetitionDialog] =
     useState(false);
-  const [pageAttendances, setPageAttendances] = useState(1);
-  const [paginationAttendances, setPaginationAttendances] =
-    useState<PaginationData | null>(null);
-  const [pageTrainings, setPageTrainings] = useState(1);
-  const [paginationTrainings, setPaginationTrainings] =
-    useState<PaginationData | null>(null);
-  const [attendanceMonth, setAttendanceMonth] = useState<number | undefined>();
-  const [attendanceYear, setAttendanceYear] = useState<number | undefined>();
-  const [teachingMonth, setTeachingMonth] = useState<number | undefined>();
-  const [teachingYear, setTeachingYear] = useState<number | undefined>();
+
+  // Pagination States
   const [pageCompetitions, setPageCompetitions] = useState(1);
   const [paginationCompetitions, setPaginationCompetitions] =
     useState<PaginationData | null>(null);
 
-  const fetchKaratekaCompetitions = async () => {
+  const [pageExamHistory, setPageExamHistory] = useState(1);
+  const [paginationExamHistory, setPaginationExamHistory] =
+    useState<PaginationData | null>(null);
+
+  const [pageAttendances, setPageAttendances] = useState(1);
+  const [paginationAttendances, setPaginationAttendances] =
+    useState<PaginationData | null>(null);
+  const [attendanceMonth, setAttendanceMonth] = useState<number | undefined>();
+  const [attendanceYear, setAttendanceYear] = useState<number | undefined>();
+
+  const [pageTrainings, setPageTrainings] = useState(1);
+  const [paginationTrainings, setPaginationTrainings] =
+    useState<PaginationData | null>(null);
+  const [teachingMonth, setTeachingMonth] = useState<number | undefined>();
+  const [teachingYear, setTeachingYear] = useState<number | undefined>();
+
+  const fetchKaratekaCompetitions = useCallback(async () => {
+    if (!id) return;
     try {
-      const competitionResponse = await getAllCompetition(
-        pageCompetitions,
-        10,
-        id,
-      );
-      setCompetitions(competitionResponse.data.items);
-      setPaginationCompetitions(competitionResponse.data.pagination);
+      const response = await getAllCompetition(pageCompetitions, 10, id);
+      setCompetitions(response.data.items);
+      setPaginationCompetitions(response.data.pagination);
     } catch (error) {
       console.error(error);
     }
-  };
+  }, [id, pageCompetitions]);
+
+  const fetchExamHistoryData = useCallback(async () => {
+    if (!id) return;
+    try {
+      const response = await getExamHistory(id, pageExamHistory, 10);
+      setExamHistory(response.data.items);
+      setPaginationExamHistory(response.data.pagination);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [id, pageExamHistory]);
+
+  const fetchAttendances = useCallback(async () => {
+    if (!id) return;
+    try {
+      const response = await getAttendancesByKaratekaId(
+        id,
+        pageAttendances,
+        10,
+        attendanceMonth ? String(attendanceMonth) : undefined,
+        attendanceYear ? String(attendanceYear) : undefined,
+      );
+      setAttendances(response.data.items);
+      setPaginationAttendances(response.data.pagination);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [id, pageAttendances, attendanceMonth, attendanceYear]);
+
+  const fetchTrainingLed = useCallback(async () => {
+    if (!id) return;
+    try {
+      const response = await getTrainingLedByKaratekaId(
+        id,
+        pageTrainings,
+        10,
+        teachingMonth ? String(teachingMonth) : undefined,
+        teachingYear ? String(teachingYear) : undefined,
+      );
+      setTrainingsLed(response.data.items);
+      setPaginationTrainings(response.data.pagination);
+    } catch (error) {
+      console.error(error);
+    }
+  }, [id, pageTrainings, teachingMonth, teachingYear]);
+
+  useEffect(() => {
+    const fetchKarateka = async () => {
+      try {
+        if (!id) return;
+        const response = await getKaratekaById(id);
+        setKarateka(response);
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchKarateka();
+  }, [id]);
+
+  useEffect(() => {
+    if (!id || loading) return;
+
+    if (activeTab === "competition") {
+      fetchKaratekaCompetitions();
+    } else if (activeTab === "exam") {
+      fetchExamHistoryData();
+    } else if (activeTab === "attendance") {
+      if (
+        (attendanceMonth && !attendanceYear) ||
+        (!attendanceMonth && attendanceYear)
+      ) {
+        return;
+      }
+      fetchAttendances();
+    } else if (activeTab === "teaching" && karateka?.role === "COACH") {
+      if (
+        (teachingMonth && !teachingYear) ||
+        (!teachingMonth && teachingYear)
+      ) {
+        return;
+      }
+      fetchTrainingLed();
+    }
+  }, [
+    activeTab,
+    id,
+    loading,
+    karateka?.role,
+    fetchKaratekaCompetitions,
+    fetchExamHistoryData,
+    fetchAttendances,
+    fetchTrainingLed,
+  ]);
 
   const handleToggleStatus = async () => {
     if (!karateka) return;
@@ -109,81 +219,6 @@ export default function DetailKaratekaPage() {
       console.error(error);
     }
   };
-
-  const fetchAttendances = async () => {
-    try {
-      const response = await getAttendancesByKaratekaId(
-        id!,
-        pageAttendances,
-        10,
-        attendanceMonth ? String(attendanceMonth) : undefined,
-        attendanceYear ? String(attendanceYear) : undefined,
-      );
-      setAttendances(response.data.items);
-      setPaginationAttendances(response.data.pagination);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  const fetchTrainingLed = async () => {
-    try {
-      const response = await getTrainingLedByKaratekaId(
-        id!,
-        pageTrainings,
-        10,
-        teachingMonth ? String(teachingMonth) : undefined,
-        teachingYear ? String(teachingYear) : undefined,
-      );
-      setTrainingsLed(response.data.items);
-      setPaginationTrainings(response.data.pagination);
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  useEffect(() => {
-    const fetchKarateka = async () => {
-      try {
-        const response = await getKaratekaById(id!);
-        setKarateka(response);
-        await fetchAttendances();
-        await fetchKaratekaCompetitions();
-        if (response.role === "COACH") {
-          await fetchTrainingLed();
-        }
-      } catch (error) {
-        console.error(error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchKarateka();
-  }, [id]);
-
-  useEffect(() => {
-    fetchKaratekaCompetitions();
-  }, [pageCompetitions]);
-
-  useEffect(() => {
-    if (
-      (attendanceMonth && !attendanceYear) ||
-      (!attendanceMonth && attendanceYear)
-    ) {
-      return;
-    }
-    if (!id) return;
-    fetchAttendances();
-  }, [id, pageAttendances, attendanceMonth, attendanceYear]);
-
-  useEffect(() => {
-    if ((teachingMonth && !teachingYear) || (!teachingMonth && teachingYear)) {
-      return;
-    }
-    if (karateka?.role === "COACH" && karateka?.karatekaId) {
-      fetchTrainingLed();
-    }
-  }, [id, pageTrainings, teachingMonth, teachingYear]);
 
   if (loading) {
     return (
@@ -228,11 +263,12 @@ export default function DetailKaratekaPage() {
         onToggleStatus={() => setOpenDialog(true)}
       />
 
+      {/* Tabs Switcher */}
       <div className="bg-white rounded-3xl border border-gray-100 p-2 shadow-sm">
-        <div className="flex gap-2">
+        <div className="flex gap-2 overflow-x-auto">
           <button
             onClick={() => setActiveTab("competition")}
-            className={`px-4 py-2 rounded-xl font-medium transition ${
+            className={`px-4 py-2 rounded-xl font-medium transition whitespace-nowrap ${
               activeTab === "competition"
                 ? "bg-blue-600 text-white"
                 : "text-gray-600 hover:bg-gray-100"
@@ -244,7 +280,7 @@ export default function DetailKaratekaPage() {
           {karateka.role === "COACH" ? (
             <button
               onClick={() => setActiveTab("teaching")}
-              className={`px-4 py-2 rounded-xl font-medium transition ${
+              className={`px-4 py-2 rounded-xl font-medium transition whitespace-nowrap ${
                 activeTab === "teaching"
                   ? "bg-blue-600 text-white"
                   : "text-gray-600 hover:bg-gray-100"
@@ -255,7 +291,7 @@ export default function DetailKaratekaPage() {
           ) : (
             <button
               onClick={() => setActiveTab("attendance")}
-              className={`px-4 py-2 rounded-xl font-medium transition ${
+              className={`px-4 py-2 rounded-xl font-medium transition whitespace-nowrap ${
                 activeTab === "attendance"
                   ? "bg-blue-600 text-white"
                   : "text-gray-600 hover:bg-gray-100"
@@ -264,9 +300,21 @@ export default function DetailKaratekaPage() {
               Riwayat Latihan
             </button>
           )}
+
+          <button
+            onClick={() => setActiveTab("exam")}
+            className={`px-4 py-2 rounded-xl font-medium transition whitespace-nowrap ${
+              activeTab === "exam"
+                ? "bg-blue-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            Riwayat Ujian
+          </button>
         </div>
       </div>
 
+      {/* Tab Content: Kompetisi */}
       {activeTab === "competition" && (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="flex items-center justify-between mb-6">
@@ -296,6 +344,38 @@ export default function DetailKaratekaPage() {
         </div>
       )}
 
+      {/* Tab Content: Riwayat Ujian */}
+      {activeTab === "exam" && (
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+          <div className="mb-6">
+            <h2 className="text-lg font-bold">Riwayat Ujian Sabuk</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Menampilkan daftar riwayat ujian kenaikan sabuk yang telah
+              diikuti.
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <ExamHistoryTable
+              examHistory={examHistory}
+              currentPage={paginationExamHistory?.page ?? 1}
+              limit={paginationExamHistory?.limit ?? 10}
+            />
+            {paginationExamHistory && (
+              <div className="p-6 border-t border-gray-100">
+                <Pagination
+                  currentPage={paginationExamHistory.page}
+                  totalPages={paginationExamHistory.totalPages}
+                  onPageChange={setPageExamHistory}
+                  totalItems={paginationExamHistory.totalItems}
+                  itemsPerPage={paginationExamHistory.limit}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab Content: Riwayat Latihan */}
       {activeTab === "attendance" && (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -355,6 +435,7 @@ export default function DetailKaratekaPage() {
         </div>
       )}
 
+      {/* Tab Content: Riwayat Melatih */}
       {activeTab === "teaching" && (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
@@ -414,6 +495,7 @@ export default function DetailKaratekaPage() {
         </div>
       )}
 
+      {/* Modals & Dialogs */}
       <CompetitionModal
         open={openCompetitionModal}
         karatekaId={karateka.karatekaId}

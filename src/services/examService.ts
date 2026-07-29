@@ -2,6 +2,7 @@ import axiosInstance from "@/lib/axios";
 import type {
   CreateExamPayload,
   GetAllExamResponse,
+  GetExamHistoryResponse,
   GetExamParticipantsResponse,
   UpdateExamPayload,
 } from "@/types/exam";
@@ -93,3 +94,17 @@ export async function assessParticipant(
   );
   return response.data;
 }
+
+export const getExamHistory = async (
+  karatekaId: string,
+  page = 1,
+  limit = 5,
+): Promise<GetExamHistoryResponse> => {
+  const response = await axiosInstance.get(`/exam/karateka/${karatekaId}`, {
+    params: {
+      page,
+      limit,
+    },
+  });
+  return response.data;
+};

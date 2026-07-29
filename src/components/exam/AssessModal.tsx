@@ -131,7 +131,7 @@ export default function AssessModal({
           {status === "PASSED" && (
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Target Sabuk Baru <span className="text-red-500">*</span>
+                Sabuk Baru <span className="text-red-500">*</span>
               </label>
 
               {filteredBelts.length === 0 ? (

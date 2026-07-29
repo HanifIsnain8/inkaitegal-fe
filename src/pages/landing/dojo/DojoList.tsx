@@ -15,7 +15,7 @@ export default function DojoListPage() {
 
   const fetchDojos = async () => {
     try {
-      const response = await getAllDojo(page, 6);
+      const response = await getAllDojo(page, 6, "ACTIVE");
 
       setDojos(response.data.items);
       setPagination(response.data.pagination);

@@ -150,7 +150,7 @@ export default function ExamTable({
       header: "Action",
       render: (exam: Exam) => {
         const normalizedStatus = exam.status?.toUpperCase();
-        const isDraft = exam.status?.toUpperCase() === "DRAFT";
+        const isDraft = normalizedStatus === "DRAFT";
         const isFinished = normalizedStatus === "FINISHED";
 
         return (

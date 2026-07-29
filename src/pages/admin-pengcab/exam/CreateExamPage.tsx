@@ -20,7 +20,7 @@ export default function CreateExamPage() {
         <h1 className="text-2xl font-bold">Tambah Ujian</h1>
 
         <p className="text-sm text-gray-500">
-          Tambahkan jadwal ujian kenaikan sabuk.
+          Tambahkan jadwal ujian kenaikan tingkat.
         </p>
       </div>
 

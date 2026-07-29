@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -58,6 +58,43 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
     initialData?.joinedAt?.split("T")[0] ||
       new Date().toISOString().split("T")[0],
   );
+
+  // Helper untuk mengecek apakah sabuk yang dipilih adalah Sabuk Hitam
+  const isBlackBelt = belt.startsWith("BLACK_");
+
+  // Perhitungan apakah anggota berusia minimal 12 tahun
+  const isAtLeast12YearsOld = useMemo(() => {
+    if (!birthDate) return false;
+    const today = new Date();
+    const birth = new Date(birthDate);
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age >= 12;
+  }, [birthDate]);
+
+  // Reset/Validasi otomatis saat nilai `belt` atau usia berubah
+  useEffect(() => {
+    // Jika belum 12 tahun tetapi sabuk yang dipilih adalah sabuk hitam
+    if (!isAtLeast12YearsOld && isBlackBelt) {
+      setBelt("WHITE");
+      toast.warning(
+        "Sabuk Hitam hanya diperuntukkan bagi anggota berusia minimal 12 tahun",
+      );
+    }
+
+    if (!isBlackBelt) {
+      // 1. Kosongkan nomor MSH jika bukan sabuk hitam
+      setMshNumber("");
+      // 2. Jika role saat ini COACH namun sabuk diubah ke non-hitam, kembalikan ke MEMBER
+      if (role === "COACH") {
+        setRole("MEMBER");
+      }
+    }
+  }, [belt, isBlackBelt, role, isAtLeast12YearsOld]);
+
   const maxBirthDate = useMemo(() => {
     const date = new Date();
     date.setFullYear(date.getFullYear() - 4);
@@ -84,6 +121,22 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (nik.length !== 16) {
+      toast.error("NIK harus terdiri dari 16 digit angka");
+      return;
+    }
+
+    // Validasi tambahan sebelum submit
+    if (isBlackBelt && !isAtLeast12YearsOld) {
+      toast.error("Anggota belum berusia 12 tahun untuk memegang Sabuk Hitam");
+      return;
+    }
+
+    if (isBlackBelt && !mshNumber.trim()) {
+      toast.error("Nomor MSH wajib diisi untuk pemegang sabuk hitam");
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -100,7 +153,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
           parentName,
           parentPhone,
           belt,
-          mshNumber,
+          mshNumber: isBlackBelt ? mshNumber : undefined,
           role,
           joinedAt: new Date(joinedAt).toISOString(),
           photo: photo ?? undefined,
@@ -122,7 +175,8 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
         if (parentPhone !== initialData?.parentPhone)
           payload.parentPhone = parentPhone;
         if (belt !== initialData?.belt) payload.belt = belt;
-        if (mshNumber !== initialData?.mshNumber) payload.mshNumber = mshNumber;
+        if (mshNumber !== (initialData?.mshNumber || ""))
+          payload.mshNumber = mshNumber;
         if (role !== initialData?.role) payload.role = role;
 
         // Pengecekan khusus untuk format Date / File
@@ -183,7 +237,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             label="Nama Lengkap"
             placeholder="Masukkan nama"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setName(e.target.value.toUpperCase())}
             required
             minLength={2}
             maxLength={60}
@@ -299,7 +353,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             placeholder="Contoh: 08xxxxxxxxx"
             value={numberPhone}
             onChange={(e) =>
-              setNumberPhone(e.target.value.replace(/\D/g, "").slice(10, 15))
+              setNumberPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
             }
           />
 
@@ -308,7 +362,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             label="Nama Orang Tua / Wali"
             value={parentName}
             placeholder="Masukkan nama orang tua"
-            onChange={(e) => setParentName(e.target.value)}
+            onChange={(e) => setParentName(e.target.value.toUpperCase())}
             required
             maxLength={60}
           />
@@ -319,7 +373,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             placeholder="Contoh: 08xxxxxxxxx"
             value={parentPhone}
             onChange={(e) =>
-              setParentPhone(e.target.value.replace(/\D/g, "").slice(10, 15))
+              setParentPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
             }
             required
           />
@@ -351,25 +405,51 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             <option value="BROWN_KYU_3">Coklat Kyu 3</option>
             <option value="BROWN_KYU_2">Coklat Kyu 2</option>
             <option value="BROWN_KYU_1">Coklat Kyu 1</option>
-            <option value="BLACK_ONE">Hitam DAN I</option>
-            <option value="BLACK_TWO">Hitam DAN II</option>
-            <option value="BLACK_THREE">Hitam DAN III</option>
-            <option value="BLACK_FOUR">Hitam DAN IV</option>
-            <option value="BLACK_FIVE">Hitam DAN V</option>
-            <option value="BLACK_SIX">Hitam DAN VI</option>
-            <option value="BLACK_SEVEN">Hitam DAN VII</option>
-            <option value="BLACK_EIGHT">Hitam DAN VIII</option>
-            <option value="BLACK_NINE">Hitam DAN IX</option>
-            <option value="BLACK_TEN">Hitam DAN X</option>
+            <option value="BLACK_ONE" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN I {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_TWO" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN II {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_THREE" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN III {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_FOUR" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN IV {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_FIVE" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN V {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_SIX" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN VI {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_SEVEN" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN VII {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_EIGHT" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN VIII {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_NINE" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN IX {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
+            <option value="BLACK_TEN" disabled={!isAtLeast12YearsOld}>
+              Hitam DAN X {!isAtLeast12YearsOld && "(Min. 12 Tahun)"}
+            </option>
           </Select>
 
           {/* MSH Number */}
           <Input
             label="Nomor MSH (Majelis Sabuk Hitam)"
-            placeholder="Kosongkan jika belum miliki"
+            placeholder={
+              isBlackBelt
+                ? "Masukkan nomor MSH"
+                : "Hanya untuk pemegang Sabuk Hitam"
+            }
             value={mshNumber}
             onChange={(e) => setMshNumber(e.target.value.replace(/\D/g, ""))}
             maxLength={10}
+            disabled={!isBlackBelt}
+            required={isBlackBelt}
           />
 
           {/* Role */}
@@ -379,7 +459,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             onChange={(e) => setRole(e.target.value as Role)}
           >
             <option value="MEMBER">Anggota</option>
-            <option value="COACH">Pelatih</option>
+            {isBlackBelt && <option value="COACH">Pelatih</option>}
           </Select>
 
           <Input

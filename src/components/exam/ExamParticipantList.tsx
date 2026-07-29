@@ -245,12 +245,8 @@ export default function ExamParticipantList({
       ),
     },
     {
-      header: "Sabuk",
+      header: "Sabuk Asal",
       render: (p: ParticipantFromAPI) => <BeltBadge belt={p.currentBelt} />,
-    },
-    {
-      header: "Status Kelulusan",
-      render: (p: ParticipantFromAPI) => renderExamStatusBadge(p.status),
     },
     {
       header: "Sabuk Baru",
@@ -260,6 +256,10 @@ export default function ExamParticipantList({
         ) : (
           <span className="text-gray-400 font-medium">-</span>
         ),
+    },
+    {
+      header: "Status",
+      render: (p: ParticipantFromAPI) => renderExamStatusBadge(p.status),
     },
     {
       header: "Aksi",
@@ -293,7 +293,7 @@ export default function ExamParticipantList({
           <Lock size={18} className="shrink-0 text-amber-600" />
           <span>
             Penambahan atau penghapusan peserta hanya dapat dilakukan ketika
-            status ujian <strong>   </strong>.
+            status ujian <strong> OPEN </strong>.
           </span>
         </div>
       )}

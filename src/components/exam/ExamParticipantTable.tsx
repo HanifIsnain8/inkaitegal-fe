@@ -85,7 +85,7 @@ export default function ExamParticipantTable({
       render: (p: Participant) => <BeltBadge belt={p.currentBelt} />,
     },
     {
-      header: "Target Sabuk",
+      header: "Sabuk Baru",
       render: (p: Participant) =>
         p.targetBelt ? (
           <BeltBadge belt={p.targetBelt} />
@@ -106,8 +106,8 @@ export default function ExamParticipantTable({
               <XCircle size={12} /> Gagal
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
-              <Clock size={12} /> Menunggu Penilaian
+            <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+              <Clock size={12} /> Terdaftar
             </span>
           )}
         </>

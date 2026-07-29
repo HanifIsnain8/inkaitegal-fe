@@ -15,11 +15,13 @@ export const createDojo = async (payload: CreateDojoPayload) => {
 export const getAllDojo = async (
   page = 1,
   limit = 10,
+  dojoStatus?: "ACTIVE" | "INACTIVE",
 ): Promise<GetAllDojoResponse> => {
   const response = await axiosInstance.get<GetAllDojoResponse>("/dojo", {
     params: {
       page,
       limit,
+      dojoStatus,
     },
   });
 

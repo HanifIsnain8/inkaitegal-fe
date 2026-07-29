@@ -85,3 +85,25 @@ export interface GetExamParticipantsResponse {
     pagination: PaginationData;
   };
 }
+
+export interface ExamHistory {
+  participantId: string;
+  exam: {
+    examId: string;
+    title: string;
+    examDate: string;
+  };
+  currentBelt: string;
+  targetBelt: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface GetExamHistoryResponse {
+  status: string;
+  message: string;
+  data: {
+    items: ExamHistory[];
+    pagination: PaginationData;
+  };
+}

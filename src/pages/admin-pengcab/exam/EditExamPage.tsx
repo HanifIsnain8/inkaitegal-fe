@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import ExamForm from "@/components/exam/ExamForm";
 import type { Exam } from "@/types/exam";
 import { getExamById } from "@/services/examService";
+import { ArrowLeft } from "lucide-react";
 
 export default function EditExamPage() {
   const { id } = useParams();
@@ -45,12 +46,23 @@ export default function EditExamPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
+      {" "}
+      {/* Back */}
+      <Link
+        to="/pusat/ujian"
+        className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
+      >
+        <ArrowLeft
+          size={16}
+          className="group-hover:-translate-x-1 transition-transform"
+        />
+        Kembali
+      </Link>
       <div>
         <h1 className="text-2xl font-bold">Edit Ujian</h1>
 
         <p className="text-sm text-gray-500">Perbarui informasi ujian.</p>
       </div>
-
       <ExamForm
         type="edit"
         examId={exam.examId}
