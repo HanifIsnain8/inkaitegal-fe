@@ -355,6 +355,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             onChange={(e) =>
               setNumberPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
             }
+            minLength={10}
           />
 
           {/* Parent Name */}
@@ -375,6 +376,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
             onChange={(e) =>
               setParentPhone(e.target.value.replace(/\D/g, "").slice(0, 15))
             }
+            minLength={10}
             required
           />
         </div>
@@ -446,7 +448,7 @@ export default function KaratekaForm({ type, karatekaId, initialData }: Props) {
                 : "Hanya untuk pemegang Sabuk Hitam"
             }
             value={mshNumber}
-            onChange={(e) => setMshNumber(e.target.value.replace(/\D/g, ""))}
+            onChange={(e) => setMshNumber(e.target.value)}
             maxLength={10}
             disabled={!isBlackBelt}
             required={isBlackBelt}

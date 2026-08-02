@@ -14,7 +14,7 @@ import { Select } from "@/components/ui/Select";
 import { toast } from "sonner";
 import AssessModal from "@/components/exam/AssessModal";
 import ExamParticipantTable from "@/components/exam/ExamParticipantTable";
-import Pagination from "@/components/ui/Pagination"; // Import Pagination
+import Pagination from "@/components/ui/Pagination";
 import { getAllDojo } from "@/services/dojoService";
 import {
   assessParticipant,
@@ -27,6 +27,13 @@ import type { PaginationData } from "@/types/pagination";
 import { getStatusLabel } from "@/utils/karateka";
 import { exportExamResultExcel } from "@/utils/exportExamResultExcel";
 import { Input } from "@/components/ui/Input";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
+import ConfirmDialog from "@/components/ui/ConfirmDialog";
+
+const SEMESTER_LABELS: Record<string, string> = {
+  SEMESTER_ONE: "Semester 1",
+  SEMESTER_TWO: "Semester 2",
+};
 
 export default function DetailExamPage() {
   const { id } = useParams();
@@ -38,10 +45,6 @@ export default function DetailExamPage() {
   const [exam, setExam] = useState<Exam | null>(null);
   const [participants, setParticipants] = useState<any[]>([]);
   const [dojos, setDojos] = useState<any[]>([]);
-  const SEMESTER_LABELS: Record<string, string> = {
-    SEMESTER_ONE: "Semester 1",
-    SEMESTER_TWO: "Semester 2",
-  };
 
   // State Pagination & Filter
   const [page, setPage] = useState(1);
@@ -53,11 +56,13 @@ export default function DetailExamPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeParticipant, setActiveParticipant] = useState<any>(null);
 
+  // State Confirm Dialog Selesaikan Ujian
+  const [isConfirmFinishOpen, setIsConfirmFinishOpen] = useState(false);
+
   // Initial Load (Detail Ujian & List Dojo)
   const fetchInitialData = async () => {
     if (!id) return;
     try {
-      setLoading(true);
       const [examRes, dojoRes] = await Promise.all([
         getExamById(id),
         getAllDojo(),
@@ -67,12 +72,10 @@ export default function DetailExamPage() {
     } catch (err) {
       console.error(err);
       toast.error("Gagal memuat data detail ujian.");
-    } finally {
-      setLoading(false);
     }
   };
 
-  // Fetch Participants berdasarkan Page, Search, & Dojo Filter
+  // Fetch Participants
   const fetchParticipants = async () => {
     if (!id) return;
     try {
@@ -84,8 +87,8 @@ export default function DetailExamPage() {
         10,
       );
 
-      setParticipants(response.data.items);
-      setPagination(response.data.pagination);
+      setParticipants(response.data.items || []);
+      setPagination(response.data.pagination || null);
     } catch (err) {
       console.error(err);
       toast.error("Gagal memuat daftar peserta.");
@@ -94,50 +97,63 @@ export default function DetailExamPage() {
     }
   };
 
+  // First Load
   useEffect(() => {
-    fetchInitialData();
+    const init = async () => {
+      setLoading(true);
+      await fetchInitialData();
+      setLoading(false);
+    };
+    init();
   }, [id]);
 
+  // Refetch participants saat page / filter berubah
   useEffect(() => {
     fetchParticipants();
   }, [id, page, selectedDojoId]);
 
-  // Reset ke halaman 1 jika filter berubah
+  // Reset ke halaman 1 jika filter dojo berubah
   const handleDojoChange = (dojoId: string) => {
     setSelectedDojoId(dojoId);
     setPage(1);
   };
 
-  // Filter pencarian nama secara lokal untuk data halaman aktif (jika backend belum support search)
+  // Filter lokal untuk nama peserta
   const filteredParticipants = participants.filter((p) =>
     p.karateka?.name?.toLowerCase().includes(search.toLowerCase()),
   );
 
-  // Handler Penilaian
-  const handleAssessSubmit = async (
-    status: "PASSED" | "FAILED",
-    targetBelt?: string,
-  ) => {
+  // Handler Penilaian (Juga mereset / update data summary exam)
+  const handleAssessSubmit = async (data: {
+    status: "PASSED" | "FAILED";
+    targetBelt?: string;
+    kihonScore: number;
+    kataScore: number;
+    kumiteScore: number;
+  }) => {
     try {
       if (!activeParticipant) return;
 
-      await assessParticipant(activeParticipant.participantId, {
-        status,
-        targetBelt,
-      });
+      await assessParticipant(activeParticipant.participantId, data);
 
       toast.success(
         `Penilaian untuk ${activeParticipant.karateka.name} berhasil disimpan.`,
       );
 
-      await fetchParticipants();
+      await Promise.all([fetchParticipants(), fetchInitialData()]);
     } catch (err) {
       console.error(err);
       toast.error("Gagal menyimpan penilaian.");
     }
   };
 
-  // Handler Status Ujian FINISHED
+  // Handler untuk membuka dialog konfirmasi selesaikan ujian
+  const handleOpenFinishConfirm = () => {
+    if (!exam) return;
+    setIsConfirmFinishOpen(true);
+  };
+
+  // Handler Eksekusi Status Ujian FINISHED
   const handleSetFinished = async () => {
     if (!exam || !id) return;
 
@@ -149,8 +165,8 @@ export default function DetailExamPage() {
       });
 
       toast.success("Ujian telah diselesaikan.");
-      await fetchInitialData();
-      await fetchParticipants();
+      setIsConfirmFinishOpen(false);
+      await Promise.all([fetchInitialData(), fetchParticipants()]);
     } catch (err) {
       console.error(err);
       toast.error("Gagal mengupdate status ujian.");
@@ -159,7 +175,7 @@ export default function DetailExamPage() {
     }
   };
 
-  // Handler Export
+  // Handler Export Excel
   const handleExportExcel = async () => {
     if (!exam || !id) {
       toast.warning("Data ujian tidak ditemukan.");
@@ -169,12 +185,11 @@ export default function DetailExamPage() {
     try {
       toast.info("Sedang menyiapkan data rekap hasil ujian...");
 
-      // 1. Fetch SELURUH peserta (misal dengan limit besar 10000 atau tanpa pagination)
       const allParticipantsResponse = await getExamParticipants(
         id,
-        undefined, // Ikuti filter dojo yang sedang dipilih (jika ada)
+        selectedDojoId || undefined,
         1,
-        10000, // Limit besar agar mengambil seluruh data
+        10000,
       );
 
       const allParticipants = allParticipantsResponse.data.items;
@@ -184,7 +199,6 @@ export default function DetailExamPage() {
         return;
       }
 
-      // 2. Export seluruh data peserta ke Excel
       const success = exportExamResultExcel(exam, allParticipants);
 
       if (success) {
@@ -199,14 +213,12 @@ export default function DetailExamPage() {
   };
 
   const isAllAssessed =
-    participants.length > 0 &&
-    participants.every((p) => p.status !== "REGISTERED");
+    (exam?.summary?.totalParticipants ?? 0) > 0 &&
+    (exam?.summary?.pendingCount ?? 1) === 0;
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl border p-10 text-center">
-        Memuat data manajemen ujian pusat...
-      </div>
+      <LoadingSpinner className="h-screen flex items-center justify-center" />
     );
   }
 
@@ -227,7 +239,7 @@ export default function DetailExamPage() {
         <ArrowLeft
           size={16}
           className="group-hover:-translate-x-1 transition-transform"
-        />{" "}
+        />
         Kembali ke List Ujian
       </Link>
 
@@ -260,17 +272,15 @@ export default function DetailExamPage() {
                 })}
               </div>
               <div className="flex items-center gap-2">
-                <GraduationCap size={18} />{" "}
-                <h3>
-                  {SEMESTER_LABELS[exam.semester] || exam.semester}
-                </h3>
+                <GraduationCap size={18} />
+                <h3>{SEMESTER_LABELS[exam.semester] || exam.semester}</h3>
               </div>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Button
-              onClick={handleSetFinished}
+              onClick={handleOpenFinishConfirm}
               isLoading={finishLoading}
               disabled={exam.status === "FINISHED" || !isAllAssessed}
               className="bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -289,7 +299,7 @@ export default function DetailExamPage() {
         </div>
       </div>
 
-      {/* METRICS / CARDS */}
+      {/* METRICS CARDS */}
       <div className="grid md:grid-cols-4 gap-5 mb-6">
         <div className="bg-white rounded-2xl p-5 shadow-sm">
           <p className="text-sm font-medium text-gray-500">Total Pendaftar</p>
@@ -336,8 +346,6 @@ export default function DetailExamPage() {
                 placeholder="Cari nama peserta..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                maxLength={20}
-                required
               />
 
               <div className="w-full sm:w-56">
@@ -394,8 +402,26 @@ export default function DetailExamPage() {
           onSubmit={handleAssessSubmit}
           participantName={activeParticipant.karateka.name}
           currentBelt={activeParticipant.currentBelt}
+          initialData={{
+            status: activeParticipant.status,
+            targetBelt: activeParticipant.targetBelt,
+            kihonScore: activeParticipant.kihonScore,
+            kataScore: activeParticipant.kataScore,
+            kumiteScore: activeParticipant.kumiteScore,
+          }}
         />
       )}
+
+      {/* CONFIRM DIALOG SELESAIKAN UJIAN */}
+      <ConfirmDialog
+        open={isConfirmFinishOpen}
+        title="Selesaikan Ujian"
+        description={`Apakah Anda yakin ingin menyelesaikan ujian "${exam?.title}"? Setelah diselesaikan, Hasil ujian tidak dapat diubah.`}
+        confirmText={finishLoading ? "Memproses..." : "Selesaikan"}
+        cancelText="Batal"
+        onConfirm={handleSetFinished}
+        onCancel={() => setIsConfirmFinishOpen(false)}
+      />
     </div>
   );
 }

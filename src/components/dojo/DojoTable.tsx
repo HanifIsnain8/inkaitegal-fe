@@ -27,14 +27,6 @@ export default function DojoTable({
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedDojo, setSelectedDojo] = useState<Dojo | null>(null);
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-        Memuat dojo...
-      </div>
-    );
-  }
-
   const handleOpenStatusDialog = (dojo: Dojo) => {
     setSelectedDojo(dojo);
     setOpenDialog(true);
@@ -100,6 +92,7 @@ export default function DojoTable({
             size="sm"
             onClick={() => navigate(`/pusat/dojo/${dojo.dojoId}`)}
             variant={dojo.dojoStatus === "ACTIVE" ? "primary" : "secondary"}
+            isLoading={dojo.dojoId === selectedDojo?.dojoId}
           >
             Detail
           </Button>
@@ -121,6 +114,7 @@ export default function DojoTable({
       <Table
         data={dojos}
         columns={columns}
+        loading={loading}
         keyExtractor={(dojo) => dojo.dojoId}
       />
 

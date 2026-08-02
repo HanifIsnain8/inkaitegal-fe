@@ -60,22 +60,6 @@ export default function TrainingTable({
     }
   };
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-        Memuat latihan...
-      </div>
-    );
-  }
-
-  if (trainings.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">Belum ada latihan</h3>
-      </div>
-    );
-  }
-
   const columns = [
     {
       header: "No",
@@ -181,6 +165,7 @@ export default function TrainingTable({
       <Table
         data={trainings}
         columns={columns}
+        loading={loading}
         keyExtractor={(item) => item.trainingId}
       />
 

@@ -13,6 +13,7 @@ export default function UserPage() {
 
   useEffect(() => {
     const fetchUser = async () => {
+      setLoading(true);
       try {
         const response = await getAllUser(page, 10);
 
@@ -26,7 +27,7 @@ export default function UserPage() {
     };
 
     fetchUser();
-  }, []);
+  }, [page]);
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">

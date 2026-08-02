@@ -149,7 +149,7 @@ export default function AttendanceRecapTable({ recaps, loading }: Props) {
           <span className="font-semibold text-blue-900">Keterangan:</span>{" "}
           Status keaktifan diperoleh secara otomatis berdasarkan hasil analisis
           prediksi model Random Forest terhadap riwayat latihan karateka
-          (minimal 10 riwayat latihan).
+          (Berdasarkan 10 latihan terakhir).
         </p>
       </div>
     </div>

@@ -8,12 +8,13 @@ import {
   UserPlus,
   AlertTriangle,
   Lock,
+  UserCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import Table from "@/components/ui/Table";
 import BeltBadge from "@/components/ui/BeltBadge";
-import Pagination from "@/components/ui/Pagination"; // Component Pagination UI Anda
+import Pagination from "@/components/ui/Pagination";
 import {
   deleteParticipant,
   registerExamParticipants,
@@ -21,14 +22,21 @@ import {
 import type { Karateka } from "@/types/karateka";
 import { toast } from "sonner";
 
-interface ParticipantFromAPI {
+interface Participant {
   participantId: string;
-  status: "REGISTERED" | "PASSED" | "FAILED";
   currentBelt: string;
   targetBelt: string | null;
+  status: "REGISTERED" | "PASSED" | "FAILED";
+  kihonScore?: number | null;
+  kataScore?: number | null;
+  kumiteScore?: number | null;
   karateka: {
     karatekaId: string;
     name: string;
+  };
+  dojo: {
+    dojoId: string;
+    dojoName: string;
   };
 }
 
@@ -36,7 +44,7 @@ interface Props {
   examId: string;
   examStatus?: "DRAFT" | "OPEN" | "CLOSED" | "FINISHED";
   students: Karateka[];
-  participants: ParticipantFromAPI[];
+  participants: Participant[];
   selectedParticipants: string[];
   setSelectedParticipants: React.Dispatch<React.SetStateAction<string[]>>;
   registeredIds: string[];
@@ -91,7 +99,7 @@ export default function ExamParticipantList({
   const isOpen = examStatus === "OPEN";
 
   const [participantToDelete, setParticipantToDelete] =
-    useState<ParticipantFromAPI | null>(null);
+    useState<Participant | null>(null);
 
   // 1. Dapatkan daftar siswa yang "Belum Terdaftar"
   const unregistredStudents = useMemo(() => {
@@ -127,14 +135,14 @@ export default function ExamParticipantList({
   // Handler pergantian kata kunci pencarian
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearch(e.target.value);
-    setCurrentPage(1); // Reset ke halaman 1 saat pencarian berubah
+    setCurrentPage(1);
   };
 
   // Handler perpindahan tab
   const handleTabChange = (tab: "registered" | "add") => {
     setActiveTab(tab);
     setSearch("");
-    setCurrentPage(1); // Reset ke halaman 1 saat berpindah tab
+    setCurrentPage(1);
   };
 
   const handleToggle = (karatekaId: string) => {
@@ -153,6 +161,33 @@ export default function ExamParticipantList({
 
   const handleClear = () => {
     setSelectedParticipants([]);
+  };
+
+  // Toggle select untuk seluruh item di HALAMAN SAAT INI
+  const isAllCurrentPageSelected = useMemo(() => {
+    if (paginatedData.length === 0 || activeTab !== "add") return false;
+    return (paginatedData as Karateka[]).every((student) =>
+      selectedParticipants.includes(student.karatekaId),
+    );
+  }, [paginatedData, selectedParticipants, activeTab]);
+
+  const handleToggleCurrentPage = () => {
+    if (!isOpen) return;
+    const currentPageIds = (paginatedData as Karateka[]).map(
+      (s) => s.karatekaId,
+    );
+
+    if (isAllCurrentPageSelected) {
+      // Uncheck semua yang ada di halaman ini
+      setSelectedParticipants((prev) =>
+        prev.filter((id) => !currentPageIds.includes(id)),
+      );
+    } else {
+      // Check semua yang ada di halaman ini
+      setSelectedParticipants((prev) =>
+        Array.from(new Set([...prev, ...currentPageIds])),
+      );
+    }
   };
 
   const handleSubmit = async () => {
@@ -189,7 +224,7 @@ export default function ExamParticipantList({
     }
   };
 
-  const handleOpenDelete = (participant: ParticipantFromAPI) => {
+  const handleOpenDelete = (participant: Participant) => {
     if (!isOpen) {
       toast.error("Peserta hanya dapat dihapus saat status ujian OPEN.");
       return;
@@ -225,32 +260,30 @@ export default function ExamParticipantList({
     }
   };
 
-  // Konfigurasi Kolom Table
-  const columns = [
+  // 1. Kolom untuk Tab Peserta Terdaftar
+  const registeredColumns = [
     {
       header: "No",
-      render: (_: ParticipantFromAPI, index: number) => {
-        // Kalkulasi nomor berdasarkan halaman aktif
-        const realIndex = (currentPage - 1) * itemsPerPage + index + 1;
-        return (
-          <span className="text-sm font-medium text-gray-700">{realIndex}</span>
-        );
-      },
+      render: (_: Participant, index: number) => (
+        <span className="text-sm font-medium text-gray-700">
+          {(currentPage - 1) * itemsPerPage + index + 1}
+        </span>
+      ),
     },
     {
       header: "Nama Lengkap",
       align: "left" as const,
-      render: (p: ParticipantFromAPI) => (
+      render: (p: Participant) => (
         <span className="font-semibold text-gray-900">{p.karateka.name}</span>
       ),
     },
     {
       header: "Sabuk Asal",
-      render: (p: ParticipantFromAPI) => <BeltBadge belt={p.currentBelt} />,
+      render: (p: Participant) => <BeltBadge belt={p.currentBelt} />,
     },
     {
       header: "Sabuk Baru",
-      render: (p: ParticipantFromAPI) =>
+      render: (p: Participant) =>
         p.targetBelt ? (
           <BeltBadge belt={p.targetBelt} />
         ) : (
@@ -258,32 +291,115 @@ export default function ExamParticipantList({
         ),
     },
     {
-      header: "Status",
-      render: (p: ParticipantFromAPI) => renderExamStatusBadge(p.status),
+      header: "Nilai",
+      render: (p: Participant) => {
+        const hasScores =
+          p.kihonScore !== null &&
+          p.kataScore !== null &&
+          p.kumiteScore !== null;
+
+        if (!hasScores) {
+          return (
+            <span className="text-xs text-gray-400 italic">Belum dinilai</span>
+          );
+        }
+
+        return (
+          <div className="flex flex-col gap-1 text-xs">
+            {/* Rincian Komponen Nilai */}
+            <div className="flex items-center gap-2 text-gray-600 font-mono">
+              <span>
+                Kihon: <strong className="text-gray-800">{p.kihonScore}</strong>
+              </span>
+              <span>
+                Kata: <strong className="text-gray-800">{p.kataScore}</strong>
+              </span>
+              <span>
+                Kumite:{" "}
+                <strong className="text-gray-800">{p.kumiteScore}</strong>
+              </span>
+            </div>
+          </div>
+        );
+      },
     },
     {
-      header: "Aksi",
-      render: (p: ParticipantFromAPI) => (
-        <Button
-          size="sm"
-          variant="danger"
-          onClick={() => handleOpenDelete(p)}
-          disabled={
-            !isOpen || loading || p.status === "PASSED" || p.status === "FAILED"
-          }
-          title={
-            !isOpen
-              ? "Perubahan peserta hanya dapat dilakukan saat status OPEN"
-              : p.status !== "REGISTERED"
-                ? "Tidak dapat membatalkan peserta yang sudah dinilai"
-                : "Batalkan Pendaftaran"
-          }
-        >
-          Hapus
-        </Button>
-      ),
+      header: "Status",
+      render: (p: Participant) => renderExamStatusBadge(p.status),
     },
   ];
+
+  if (examStatus == "OPEN") {
+    registeredColumns.push({
+      header: "Aksi",
+      render: (p: Participant) => (
+        <>
+          <Button
+            size="sm"
+            variant="danger"
+            onClick={() => handleOpenDelete(p)}
+            disabled={
+              !isOpen ||
+              loading ||
+              p.status === "PASSED" ||
+              p.status === "FAILED"
+            }
+            title={
+              !isOpen
+                ? "Perubahan peserta hanya dapat dilakukan saat status OPEN"
+                : p.status !== "REGISTERED"
+                  ? "Tidak dapat membatalkan peserta yang sudah dinilai"
+                  : "Batalkan Pendaftaran"
+            }
+          >
+            Hapus
+          </Button>
+        </>
+      ),
+    });
+  }
+
+  // 2. Kolom untuk Tab Tambah Murid Baru (Menggunakan Tabel dengan Checkbox)
+  const addColumns = [
+    {
+      header: (
+        <div className="flex items-center justify-center">
+          <input
+            type="checkbox"
+            checked={isAllCurrentPageSelected}
+            onChange={handleToggleCurrentPage}
+            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+            title="Pilih semua di halaman ini"
+          />
+        </div>
+      ),
+      render: (student: Karateka) => (
+        <div className="flex items-center justify-center">
+          <input
+            type="checkbox"
+            checked={selectedParticipants.includes(student.karatekaId)}
+            onChange={() => handleToggle(student.karatekaId)}
+            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+          />
+        </div>
+      ),
+    },
+    {
+      header: "Nama Lengkap",
+      align: "left" as const,
+      render: (student: Karateka) => (
+        <span className="font-semibold text-gray-900">{student.name}</span>
+      ),
+    },
+    {
+      header: "Sabuk Saat Ini",
+      render: (student: Karateka) => <BeltBadge belt={student.belt} />,
+    },
+  ];
+
+  const newlySelectedCount = selectedParticipants.filter(
+    (id) => !registeredIds.includes(id),
+  ).length;
 
   return (
     <div className="bg-white rounded-3xl border border-gray-100 p-8">
@@ -332,7 +448,7 @@ export default function ExamParticipantList({
           }`}
         >
           <UserPlus size={16} />
-          Daftarkan Murid Baru
+          Daftarkan Peserta ({unregistredStudents.length})
         </button>
       </div>
 
@@ -350,21 +466,38 @@ export default function ExamParticipantList({
 
         {activeTab === "add" && isOpen && (
           <div className="flex gap-2 w-full md:w-auto">
+            <div className="flex items-center gap-2 text-sm text-gray-700">
+              <UserCheck size={18} className="text-blue-600 shrink-0" />
+              <span>
+                Terpilih: <strong>{newlySelectedCount}</strong> karateka
+              </span>
+            </div>
+
+            <Button
+              isLoading={loading}
+              onClick={handleSubmit}
+              size="sm"
+              disabled={!isOpen || newlySelectedCount === 0}
+            >
+              Simpan Pendaftaran ({newlySelectedCount})
+            </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
+              size="sm"
               onClick={handleSelectAll}
-              className="flex-1 md:flex-none"
+              className="flex-1 md:flex-none text-xs"
             >
-              Pilih Semua Belum Terdaftar
+              Pilih Semua ({unregistredStudents.length})
             </Button>
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={handleClear}
-              className="flex-1 md:flex-none"
+              className="flex-1 md:flex-none text-xs"
             >
-              Bersihkan Centang
+              Bersihkan Pilihan
             </Button>
           </div>
         )}
@@ -379,84 +512,42 @@ export default function ExamParticipantList({
             </div>
           ) : (
             <Table
-              data={paginatedData as ParticipantFromAPI[]}
-              columns={columns}
+              data={paginatedData as Participant[]}
+              columns={registeredColumns}
               keyExtractor={(p) => p.participantId}
             />
           )}
         </div>
       )}
 
-      {/* TAMPILAN TAB 2: CHECKBOX LIST UNTUK MENAMBAH ANGGOTA */}
+      {/* TAMPILAN TAB 2: TABEL ANGGOTA BELUM TERDAFTAR */}
       {activeTab === "add" && isOpen && (
-        <>
-          <div className="border rounded-2xl max-h-[400px] overflow-y-auto mb-6">
-            {filteredData.length === 0 ? (
-              <div className="p-10 text-center text-gray-500">
-                Semua karateka aktif di dojo Anda sudah didaftarkan.
-              </div>
-            ) : (
-              (paginatedData as Karateka[]).map((student) => (
-                <label
-                  key={student.karatekaId}
-                  className="flex items-center justify-between p-4 border-b last:border-b-0 hover:bg-gray-50 cursor-pointer"
-                >
-                  <div className="flex items-center gap-4">
-                    <input
-                      type="checkbox"
-                      checked={selectedParticipants.includes(
-                        student.karatekaId,
-                      )}
-                      onChange={() => handleToggle(student.karatekaId)}
-                      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                    />
-                    <div>
-                      <h4 className="font-semibold text-gray-900">
-                        {student.name}
-                      </h4>
-                      <div className="mt-1">
-                        <BeltBadge belt={student.belt} />
-                      </div>
-                    </div>
-                  </div>
-                </label>
-              ))
-            )}
-          </div>
-
-          {/* Save Button di Tab Tambah */}
-          <div className="flex items-center justify-between mt-6 pt-4 border-t">
-            <span className="text-sm text-gray-500">
-              {
-                selectedParticipants.filter((id) => !registeredIds.includes(id))
-                  .length
-              }{" "}
-              murid baru dipilih untuk didaftarkan
-            </span>
-            <Button
-              isLoading={loading}
-              onClick={handleSubmit}
-              disabled={
-                !isOpen ||
-                selectedParticipants.filter((id) => !registeredIds.includes(id))
-                  .length === 0
-              }
-            >
-              Tambahkan ke Ujian
-            </Button>
-          </div>
-        </>
+        <div>
+          {filteredData.length === 0 ? (
+            <div className="p-10 text-center text-gray-500">
+              Semua karateka aktif di dojo Anda sudah didaftarkan.
+            </div>
+          ) : (
+            <Table
+              data={paginatedData as Karateka[]}
+              columns={addColumns}
+              keyExtractor={(s) => s.karatekaId}
+            />
+          )}
+        </div>
       )}
 
       {/* COMPONENT PAGINASI */}
       {totalItems > 0 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={setCurrentPage}
-          totalItems={totalItems}
-          itemsPerPage={itemsPerPage}
-        />
+        <div className="mt-4">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+            totalItems={totalItems}
+            itemsPerPage={itemsPerPage}
+          />
+        </div>
       )}
 
       {/* MODAL KONFIRMASI HAPUS */}

@@ -22,22 +22,6 @@ export default function UserTable({
   const [openModal, setOpenModal] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-        Memuat admin dojo...
-      </div>
-    );
-  }
-
-  if (users.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">Belum ada admin dojo</h3>
-      </div>
-    );
-  }
-
   const handleOpenModal = (user: User) => {
     setSelectedUser(user);
     setOpenModal(true);
@@ -71,31 +55,26 @@ export default function UserTable({
       header: "No",
       render: (_: User, index: number) => (currentPage - 1) * limit + index + 1,
     },
-
     {
       header: "Nama",
       align: "left" as const,
       render: (item: User) => item.name,
     },
-
     {
       header: "Username",
       align: "left" as const,
       render: (item: User) => item.username,
     },
-
     {
       header: "Email",
       align: "left" as const,
       render: (item: User) => item.email,
     },
-
     {
       header: "Dojo",
       align: "left" as const,
       render: (item: User) => item.dojo?.dojoName || "-",
     },
-
     {
       header: "Action",
       render: (item: User) => (
@@ -116,6 +95,7 @@ export default function UserTable({
         <Table
           data={users}
           columns={columns}
+          loading={loading}
           keyExtractor={(item) => item.userId}
         />
 

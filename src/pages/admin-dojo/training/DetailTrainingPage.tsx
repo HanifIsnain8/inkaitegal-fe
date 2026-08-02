@@ -12,6 +12,7 @@ import {
 import type { Training } from "@/types/training";
 import type { Attendance } from "@/types/attendance";
 import { toast } from "sonner";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function DetailTrainingPage() {
   const { id } = useParams();
@@ -70,9 +71,7 @@ export default function DetailTrainingPage() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl p-10 text-center">
-        Memuat data latihan...
-      </div>
+      <LoadingSpinner className="h-screen flex items-center justify-center" />
     );
   }
 

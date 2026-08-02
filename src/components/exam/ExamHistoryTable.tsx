@@ -56,6 +56,39 @@ export default function ExamHistoryTable({
         ),
     },
     {
+      header: "Nilai",
+      render: (p: ExamHistory) => {
+        const hasScores =
+          p.kihonScore !== null &&
+          p.kataScore !== null &&
+          p.kumiteScore !== null;
+
+        if (!hasScores) {
+          return (
+            <span className="text-xs text-gray-400 italic">Belum dinilai</span>
+          );
+        }
+
+        return (
+          <div className="flex flex-col gap-1 text-xs">
+            {/* Rincian Komponen Nilai */}
+            <div className="flex items-center gap-2 text-gray-600 font-mono">
+              <span>
+                Kihon: <strong className="text-gray-800">{p.kihonScore}</strong>
+              </span>
+              <span>
+                Kata: <strong className="text-gray-800">{p.kataScore}</strong>
+              </span>
+              <span>
+                Kumite:{" "}
+                <strong className="text-gray-800">{p.kumiteScore}</strong>
+              </span>
+            </div>
+          </div>
+        );
+      },
+    },
+    {
       header: "Status",
       render: (item: ExamHistory) => (
         <span

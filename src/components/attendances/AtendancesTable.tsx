@@ -5,18 +5,10 @@ import { getAttendanceStatus } from "@/utils/attendance";
 
 interface Props {
   attendances: KaratekaAttendance[];
+  loading: boolean;
 }
 
-export default function AttendanceTable({ attendances }: Props) {
-  if (attendances.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">
-          Belum memiliki riwayat latihan
-        </h3>
-      </div>
-    );
-  }
+export default function AttendanceTable({ attendances, loading }: Props) {
 
   const columns = [
     {
@@ -60,6 +52,7 @@ export default function AttendanceTable({ attendances }: Props) {
     <Table
       data={attendances}
       columns={columns}
+      loading={loading}
       keyExtractor={(item) => item.attendanceId}
     />
   );

@@ -87,14 +87,6 @@ export default function ExamTable({
     }
   };
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-500">
-        Memuat data ujian...
-      </div>
-    );
-  }
-
   const columns = [
     {
       header: "No",
@@ -197,6 +189,7 @@ export default function ExamTable({
       <Table
         data={exams}
         columns={columns}
+        loading={loading}
         keyExtractor={(exam) => exam.examId}
       />
 

@@ -21,6 +21,7 @@ import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { exportAttendanceRecapExcel } from "@/utils/exportAttendanceRecapExcel";
 import MonthYearFilter from "@/components/ui/MonthYearFilter";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function DetailDojoPage() {
   const { id } = useParams();
@@ -158,7 +159,9 @@ export default function DetailDojoPage() {
   }, [activeTab, recapMonth, recapYear]);
 
   if (loading) {
-    return <div className="p-10 text-center text-gray-500">Memuat dojo...</div>;
+    return (
+      <LoadingSpinner className="h-screen flex items-center justify-center" />
+    );
   }
 
   if (!dojo) {
@@ -397,9 +400,7 @@ export default function DetailDojoPage() {
         <div className="space-y-4">
           <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-xl font-black text-gray-950">
-                Latihan
-              </h1>
+              <h1 className="text-xl font-black text-gray-950">Latihan</h1>
 
               <p className="text-sm text-gray-500">
                 Daftar latihan yang terdaftar pada dojo ini.

@@ -15,6 +15,7 @@ import type { Karateka } from "@/types/karateka";
 
 import Badge from "@/components/ui/Badge";
 import ExamParticipantList from "@/components/exam/ExamParticipantList";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 // Helper untuk Badge Label Bahasa Indonesia
 const getStatusLabel = (status: Exam["status"]) => {
@@ -42,7 +43,7 @@ export default function ExamDetailPage() {
   const [loading, setLoading] = useState(true);
   const [exam, setExam] = useState<Exam | null>(null);
   const [students, setStudents] = useState<Karateka[]>([]);
-  const [participants, setParticipants] = useState<any[]>([]); // Data murni dari API /participants
+  const [participants, setParticipants] = useState<any[]>([]);
   const [selectedParticipants, setSelectedParticipants] = useState<string[]>(
     [],
   );
@@ -73,7 +74,12 @@ export default function ExamDetailPage() {
       setStudents(karatekaResponse.data.items);
 
       // Ambil Peserta Terdaftar (Menggunakan API /participants)
-      const participantResponse = await getExamParticipants(id, dojoId);
+      const participantResponse = await getExamParticipants(
+        id,
+        dojoId,
+        1,
+        1000,
+      );
       const participantItems = participantResponse.data.items;
 
       setParticipants(participantItems);
@@ -94,9 +100,7 @@ export default function ExamDetailPage() {
 
   if (loading) {
     return (
-      <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center text-gray-500">
-        Memuat data ujian...
-      </div>
+      <LoadingSpinner className="h-screen flex items-center justify-center" />
     );
   }
 

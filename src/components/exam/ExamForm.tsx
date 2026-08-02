@@ -27,9 +27,17 @@ export default function ExamForm({ type, examId, initialData }: Props) {
 
   const [loading, setLoading] = useState(false);
 
+  const minYear = 2026;
+  const currentYear = new Date().getFullYear();
+  const maxYear = Math.max(minYear, currentYear);
+  const availableYears = Array.from(
+    { length: maxYear - minYear + 1 },
+    (_, i) => minYear + i,
+  );
+
   const [title, setTitle] = useState("");
   const [semester, setSemester] = useState<Semester>("SEMESTER_ONE");
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState<number>(currentYear);
   const [location, setLocation] = useState("");
   const [examDate, setExamDate] = useState("");
   const [registrationStart, setRegistrationStart] = useState("");
@@ -72,15 +80,27 @@ export default function ExamForm({ type, examId, initialData }: Props) {
       }
 
       // Validasi urutan tanggal
-      if (new Date(registrationStart) > new Date(registrationEnd)) {
+      const start = new Date(registrationStart);
+      const end = new Date(registrationEnd);
+      const exam = new Date(examDate);
+
+      if (start > end) {
         toast.error(
-          "Tanggal mulai pendaftaran tidak boleh melebihi tanggal selesai.",
+          "Tanggal mulai pendaftaran tidak boleh melebihi tanggal selesai pendaftaran.",
         );
         return;
       }
 
-      if (new Date(registrationEnd) > new Date(examDate)) {
-        toast.error("Pendaftaran harus selesai sebelum tanggal ujian.");
+      // Validasi: Tanggal ujian harus LEBIH DARI (setelah) tanggal pendaftaran & penutupan pendaftaran
+      if (exam <= start) {
+        toast.error("Tanggal ujian harus setelah tanggal mulai pendaftaran.");
+        return;
+      }
+
+      if (exam <= end) {
+        toast.error(
+          "Tanggal ujian harus lebih dari (setelah) tanggal selesai pendaftaran.",
+        );
         return;
       }
 
@@ -165,7 +185,7 @@ export default function ExamForm({ type, examId, initialData }: Props) {
           label="Judul Ujian"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Contoh: Ujian Kyu Semester 2 tahun 2023"
+          placeholder="Contoh: Ujian Kyu Semester 2 tahun 2026"
           maxLength={100}
           required
         />
@@ -180,13 +200,19 @@ export default function ExamForm({ type, examId, initialData }: Props) {
           <option value="SEMESTER_TWO">Semester 2</option>
         </Select>
 
-        <Input
-          type="number"
+        {/* Mengubah Input angka menjadi Dropdown Select terbatas */}
+        <Select
           label="Tahun"
           value={String(year)}
           onChange={(e) => setYear(Number(e.target.value))}
           required
-        />
+        >
+          {availableYears.map((y) => (
+            <option key={y} value={y}>
+              {y}
+            </option>
+          ))}
+        </Select>
 
         <Input
           label="Lokasi"
@@ -200,6 +226,7 @@ export default function ExamForm({ type, examId, initialData }: Props) {
           type="date"
           label="Tanggal Ujian"
           value={examDate}
+          min={registrationEnd || registrationStart || undefined}
           onChange={(e) => setExamDate(e.target.value)}
           required
         />
@@ -228,6 +255,7 @@ export default function ExamForm({ type, examId, initialData }: Props) {
           type="date"
           label="Selesai Pendaftaran"
           value={registrationEnd}
+          min={registrationStart || undefined} // HTML5 min date dari registrationStart
           onChange={(e) => setRegistrationEnd(e.target.value)}
           required
         />

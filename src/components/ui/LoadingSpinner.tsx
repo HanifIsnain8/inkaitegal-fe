@@ -1,41 +1,44 @@
-import { cn } from "@/lib/utils";
-
 interface LoadingSpinnerProps {
-  size?: "xs" | "sm" | "md" | "lg" | "xl";
-  className?: string;
+  size?: "sm" | "md" | "lg" | "xl";
+  className?: string; // Untuk custom styling tambahan (misal warna)
 }
 
-export function LoadingSpinner({
+export default function LoadingSpinner({
   size = "md",
-  className,
+  className = "",
 }: LoadingSpinnerProps) {
-  const sizes = {
-    xs: "w-3 h-3",
-    sm: "w-4 h-4",
-    md: "w-6 h-6",
-    lg: "w-8 h-8",
-    xl: "w-12 h-12",
+  // Map ukuran ke class Tailwind
+  const sizeClasses = {
+    sm: "h-4 w-4 border-2",
+    md: "h-8 w-8 border-4",
+    lg: "h-12 w-12 border-4",
+    xl: "h-16 w-16 border-[6px]", // Untuk spinner sangat besar
   };
 
   return (
-    <svg
-      className={cn("animate-spin text-current", sizes[size], className)}
-      fill="none"
-      viewBox="0 0 24 24"
-    >
-      <circle
-        className="opacity-25"
-        cx="12"
-        cy="12"
-        r="10"
-        stroke="currentColor"
-        strokeWidth="4"
+    <div className={`flex flex-col items-center justify-center ${className}`}>
+      {/* 
+        Tailwind Magic: 
+        1. border-t-transparent (atau border-t-currentColor) bikin gap di atas.
+        2. animate-spin bikin spinner berputar.
+      */}
+      <div
+        className={`
+          animate-spin 
+          rounded-full 
+          border-gray-200 
+          border-t-blue-600 
+          ${sizeClasses[size]}
+        `}
+        role="status"
+        aria-label="loading"
       />
-      <path
-        className="opacity-75"
-        fill="currentColor"
-        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-      />
-    </svg>
+      {/* Keterangan Text opsional (biasanya untuk size lg ke atas) */}
+      {size !== "sm" && size !== "md" && (
+        <span className="mt-4 text-sm text-gray-500 font-medium">
+          Memuat...
+        </span>
+      )}
+    </div>
   );
 }

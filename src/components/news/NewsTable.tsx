@@ -55,22 +55,6 @@ export default function NewsTable({
     }
   };
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center text-gray-500">
-        Memuat berita...
-      </div>
-    );
-  }
-
-  if (news.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">Belum ada berita</h3>
-      </div>
-    );
-  }
-
   const columns = [
     {
       header: "No",
@@ -176,6 +160,7 @@ export default function NewsTable({
         <Table
           data={news}
           columns={columns}
+          loading={loading}
           keyExtractor={(item) => item.newsId}
         />
 

@@ -39,14 +39,6 @@ export default function KaratekaTable({
     null,
   );
 
-  if (loading) {
-    return (
-      <div className="bg-white rounded-2xl border border-gray-100 p-10 text-center">
-        Memuat anggota...
-      </div>
-    );
-  }
-
   const handleToggleStatus = async () => {
     if (!selectedKarateka) return;
 
@@ -69,14 +61,6 @@ export default function KaratekaTable({
     setSelectedKarateka(item);
     setOpenDialog(true);
   };
-
-  if (karateka.length === 0) {
-    return (
-      <div className="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">Belum ada anggota</h3>
-      </div>
-    );
-  }
 
   const columns = [
     {
@@ -165,6 +149,7 @@ export default function KaratekaTable({
       <Table
         data={karateka}
         columns={columns}
+        loading={loading}
         keyExtractor={(item) => item.karatekaId}
       />
 

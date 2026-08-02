@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
 
 // Urutan sabuk Kyu dari yang terendah ke tertinggi
 const KYU_BELT_ORDER: string[] = [
@@ -14,7 +15,19 @@ const KYU_BELT_ORDER: string[] = [
   "BROWN_KYU_1",
 ];
 
-// Helper untuk mempercantik tampilan Enum di UI
+// Map untuk mengekstrak angka Kyu default sebagai nilai
+const BELT_KYU_TARGET_VALUE: Record<string, number> = {
+  WHITE: 9,
+  YELLOW_KYU_8: 8,
+  YELLOW_KYU_7: 7,
+  GREEN_KYU_6: 6,
+  BLUE_KYU_5: 5,
+  BLUE_KYU_4: 4,
+  BROWN_KYU_3: 3,
+  BROWN_KYU_2: 2,
+  BROWN_KYU_1: 1,
+};
+
 const getBeltLabel = (belt: string): string => {
   switch (belt) {
     case "WHITE":
@@ -36,16 +49,30 @@ const getBeltLabel = (belt: string): string => {
     case "BROWN_KYU_1":
       return "Cokelat (Kyu 1)";
     default:
-      return belt.replace("_", " ");
+      return belt ? belt.replace("_", " ") : "-";
   }
 };
 
 interface AssessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (status: "PASSED" | "FAILED", targetBelt?: string) => Promise<void>;
+  onSubmit: (data: {
+    status: "PASSED" | "FAILED";
+    targetBelt?: string;
+    kihonScore: number;
+    kataScore: number;
+    kumiteScore: number;
+  }) => Promise<void>;
   participantName: string;
-  currentBelt: string; // Tipe aslinya adalah Belt
+  currentBelt: string;
+  // Prop opsional untuk membawa data lama saat Edit Nilai
+  initialData?: {
+    status?: "REGISTERED" | "PASSED" | "FAILED";
+    targetBelt?: string | null;
+    kihonScore?: number | null;
+    kataScore?: number | null;
+    kumiteScore?: number | null;
+  };
 }
 
 export default function AssessModal({
@@ -54,16 +81,41 @@ export default function AssessModal({
   onSubmit,
   participantName,
   currentBelt,
+  initialData,
 }: AssessModalProps) {
   const [status, setStatus] = useState<"PASSED" | "FAILED">("PASSED");
   const [targetBelt, setTargetBelt] = useState("");
+  const [kihonScore, setKihonScore] = useState<number>(0);
+  const [kataScore, setKataScore] = useState<number>(0);
+  const [kumiteScore, setKumiteScore] = useState<number>(0);
   const [loading, setLoading] = useState(false);
 
-  // List sabuk yang boleh dipilih oleh Admin
-  const filteredBelts = KYU_BELT_ORDER.filter((_, idx) => {
+  // List sabuk yang boleh dipilih untuk kelulusan (Hanya kyu yang lebih tinggi dari sabuk asal)
+  const filteredBelts = useMemo(() => {
     const currentIndex = KYU_BELT_ORDER.indexOf(currentBelt);
-    return idx > currentIndex; // Hanya kyu yang lebih tinggi
-  });
+    if (currentIndex === -1) return KYU_BELT_ORDER.slice(1);
+    return KYU_BELT_ORDER.filter((_, idx) => idx > currentIndex);
+  }, [currentBelt]);
+
+  // Set/Populasi nilai ketika Modal dibuka
+  useEffect(() => {
+    if (isOpen) {
+      // 1. Tentukan Status: Jika initialData bernilai FAILED/PASSED gunakan data tersebut, default PASSED
+      const initialStatus =
+        initialData?.status === "FAILED" ? "FAILED" : "PASSED";
+      setStatus(initialStatus);
+
+      // 2. Tentukan Target Sabuk
+      const defaultTarget = filteredBelts[0] || "";
+      setTargetBelt(initialData?.targetBelt ?? defaultTarget);
+
+      // 3. Tentukan Nilai: Utamakan initialData, fallback ke nilai Kyu sabuk asal
+      const defaultScore = BELT_KYU_TARGET_VALUE[currentBelt] ?? 0;
+      setKihonScore(initialData?.kihonScore ?? defaultScore);
+      setKataScore(initialData?.kataScore ?? defaultScore);
+      setKumiteScore(initialData?.kumiteScore ?? defaultScore);
+    }
+  }, [isOpen, filteredBelts, currentBelt, initialData]);
 
   if (!isOpen) return null;
 
@@ -71,18 +123,27 @@ export default function AssessModal({
     e.preventDefault();
     setLoading(true);
     try {
-      await onSubmit(status, status === "PASSED" ? targetBelt : undefined);
+      await onSubmit({
+        status,
+        targetBelt: status === "PASSED" ? targetBelt : undefined,
+        kihonScore: Number(kihonScore),
+        kataScore: Number(kataScore),
+        kumiteScore: Number(kumiteScore),
+      });
       onClose();
     } finally {
       setLoading(false);
     }
   };
 
+  const isEditing = initialData?.status && initialData.status !== "REGISTERED";
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
       <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl border border-gray-100">
-        <h3 className="text-xl font-bold text-slate-900 mb-2">
-          Penilaian Ujian Kyu
+        {/* Header Modal */}
+        <h3 className="text-xl font-bold text-slate-900 mb-1">
+          {isEditing ? "Edit Penilaian Kyu" : "Penilaian Ujian Kyu"}
         </h3>
 
         <p className="text-sm text-gray-500 mb-4">
@@ -96,6 +157,60 @@ export default function AssessModal({
         </p>
 
         <form onSubmit={handleFormSubmit} className="space-y-4">
+          {/* Input Nilai Komponen */}
+          <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Nilai Komponen
+            </p>
+
+            <div className="grid grid-cols-3 gap-2">
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Kihon
+                </label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={10}
+                  required
+                  value={kihonScore}
+                  onChange={(e) => setKihonScore(Number(e.target.value))}
+                  className="text-center font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Kata
+                </label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={10}
+                  required
+                  value={kataScore}
+                  onChange={(e) => setKataScore(Number(e.target.value))}
+                  className="text-center font-bold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Kumite
+                </label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={10}
+                  required
+                  value={kumiteScore}
+                  onChange={(e) => setKumiteScore(Number(e.target.value))}
+                  className="text-center font-bold"
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Input Status */}
           <div>
             <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
@@ -127,17 +242,16 @@ export default function AssessModal({
             </div>
           </div>
 
-          {/* Input Sabuk Baru (Hanya muncul jika Lulus) */}
+          {/* Target Sabuk Baru (Hanya Muncul Jika Status LULUS) */}
           {status === "PASSED" && (
             <div>
               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
-                Sabuk Baru <span className="text-red-500">*</span>
+                Target Sabuk Baru <span className="text-red-500">*</span>
               </label>
 
               {filteredBelts.length === 0 ? (
                 <div className="p-3 bg-amber-50 text-amber-800 border border-amber-200 text-xs rounded-xl font-medium">
                   Peserta sudah berada di tingkatan tertinggi Kyu (BROWN_KYU_1).
-                  Tidak ada kenaikan kyu lebih lanjut untuk ujian kyu ini.
                 </div>
               ) : (
                 <select
@@ -175,7 +289,7 @@ export default function AssessModal({
                 status === "PASSED" && filteredBelts.length === 0 && !targetBelt
               }
             >
-              Simpan Nilai
+              {isEditing ? "Perbarui Nilai" : "Simpan Nilai"}
             </Button>
           </div>
         </form>

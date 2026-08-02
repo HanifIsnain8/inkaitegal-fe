@@ -6,6 +6,7 @@ import { getTrainingById } from "@/services/trainingService";
 import { getAttendancesByTrainingId } from "@/services/attendanceService";
 import type { Training } from "@/types/training";
 import type { Attendance } from "@/types/attendance";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function DetailTrainingPageReadOnly() {
   const { id } = useParams();
@@ -33,11 +34,7 @@ export default function DetailTrainingPageReadOnly() {
   }, [id]);
 
   if (loading) {
-    return (
-      <div className="bg-white rounded-3xl p-10 text-center">
-        Memuat data latihan...
-      </div>
-    );
+    return <LoadingSpinner size="xl" />;
   }
 
   if (!training) {

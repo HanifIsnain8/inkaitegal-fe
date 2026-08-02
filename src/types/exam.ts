@@ -63,6 +63,9 @@ export interface GetExamDetailResponse {
 export interface ExamParticipant {
   participantId: string;
   currentBelt: string;
+  kihonScor?: number;
+  kataScore?: number;
+  kumiteScore?: number;
   targetBelt: string | null;
   status: string;
   karateka: {
@@ -75,6 +78,14 @@ export interface ExamParticipant {
     dojoId: string;
     dojoName: string;
   };
+}
+
+export interface AssessParticipantPayload {
+  kihonScore: number;
+  kataScore: number;
+  kumiteScore: number;
+  status: "PASSED" | "FAILED";
+  targetBelt?: string;
 }
 
 export interface GetExamParticipantsResponse {
@@ -94,6 +105,9 @@ export interface ExamHistory {
     examDate: string;
   };
   currentBelt: string;
+  kihonScore?: number;
+  kataScore?: number;
+  kumiteScore?: number;
   targetBelt: string | null;
   status: string;
   createdAt: string;

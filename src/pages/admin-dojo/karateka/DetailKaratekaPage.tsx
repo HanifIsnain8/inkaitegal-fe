@@ -28,6 +28,7 @@ import Pagination from "@/components/ui/Pagination";
 import TrainingLedTable from "@/components/training/TrainingLedTable";
 import MonthYearFilter from "@/components/ui/MonthYearFilter";
 import KaratekaProfileCard from "@/components/karateka/KaratekaProfileCard";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function DetailKaratekaPage() {
   const { id } = useParams();
@@ -222,11 +223,7 @@ export default function DetailKaratekaPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-5 w-20 bg-gray-200 rounded" />
-        <div className="h-32 bg-gray-100 rounded-3xl" />
-        <div className="h-48 bg-gray-100 rounded-3xl" />
-      </div>
+      <LoadingSpinner className="h-screen flex items-center justify-center" />
     );
   }
 
@@ -419,7 +416,7 @@ export default function DetailKaratekaPage() {
             </div>
           </div>
 
-          <AttendanceTable attendances={attendances} />
+          <AttendanceTable attendances={attendances} loading={loading} />
 
           {paginationAttendances && (
             <div className="p-6 border-t border-gray-100">

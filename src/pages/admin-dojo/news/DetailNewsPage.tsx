@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarDays, User } from "lucide-react";
 import { getNewsById } from "@/services/newsService";
 import type { News } from "@/types/news";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
 export default function DetailNewsPage() {
   const { id } = useParams();
@@ -33,7 +34,7 @@ export default function DetailNewsPage() {
 
   if (loading) {
     return (
-      <div className="text-center py-20 text-gray-500">Memuat berita...</div>
+      <LoadingSpinner className="h-screen flex items-center justify-center" />
     );
   }
 

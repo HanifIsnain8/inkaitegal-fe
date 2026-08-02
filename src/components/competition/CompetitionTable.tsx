@@ -40,7 +40,7 @@ export default function CompetitionTable({
 
         <p className="text-sm text-gray-500 mt-2">
           Tambahkan riwayat kompetisi karateka menggunakan tombol "Tambah
-          Prestasi".
+          kompetisi".
         </p>
       </div>
     );

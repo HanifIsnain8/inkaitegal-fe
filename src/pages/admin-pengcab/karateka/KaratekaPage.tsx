@@ -160,6 +160,7 @@ export default function KaratekaPage() {
         <Table
           data={karateka}
           columns={columns}
+          loading={loading}
           keyExtractor={(item) => item.karatekaId}
         />
 

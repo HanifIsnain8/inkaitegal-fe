@@ -1,5 +1,6 @@
 import axiosInstance from "@/lib/axios";
 import type {
+  AssessParticipantPayload,
   CreateExamPayload,
   GetAllExamResponse,
   GetExamHistoryResponse,
@@ -86,7 +87,7 @@ export const getExamParticipants = async (
 
 export async function assessParticipant(
   participantId: string,
-  data: { status: "PASSED" | "FAILED"; targetBelt?: string },
+  data: AssessParticipantPayload,
 ) {
   const response = await axiosInstance.patch(
     `/exam/participant/${participantId}/assess`,

@@ -242,7 +242,7 @@ export default function TrainingForm({
             </label>
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               onClick={() => setOpenExternalCoachModal(true)}
             >
               Tambah Pelatih Dojo Lain
@@ -321,15 +321,15 @@ export default function TrainingForm({
           </div>
 
           <div className="flex gap-2 flex-wrap">
-            <Button type="button" variant="outline" onClick={handleSelectAll}>
+            <Button type="button" variant="primary" onClick={handleSelectAll}>
               Pilih Semua
             </Button>
-            <Button type="button" variant="outline" onClick={handleClearAll}>
+            <Button type="button" variant="danger" onClick={handleClearAll}>
               Bersihkan
             </Button>
             <Button
               type="button"
-              variant="outline"
+              variant="primary"
               onClick={() => setOpenExternalModal(true)}
             >
               Tambah Peserta Dojo Lain
