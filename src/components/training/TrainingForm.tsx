@@ -427,6 +427,10 @@ export default function TrainingForm({
         open={openExternalModal}
         dojos={dojos}
         role="MEMBER"
+        alreadySelectedIds={[
+          ...students.map((s) => s.karatekaId),
+          ...externalStudents.map((e) => e.karatekaId),
+        ]}
         onClose={() => setOpenExternalModal(false)}
         onSubmit={(items) => {
           setExternalStudents((prev) => {
@@ -448,6 +452,10 @@ export default function TrainingForm({
         open={openExternalCoachModal}
         dojos={dojos}
         role="COACH"
+        alreadySelectedIds={[
+    ...instructors.map((i) => i.karatekaId),
+    ...externalInstructors.map((e) => e.karatekaId),
+  ]}
         title="Tambah Pelatih dari Dojo Lain"
         onClose={() => setOpenExternalCoachModal(false)}
         onSubmit={(items) => {

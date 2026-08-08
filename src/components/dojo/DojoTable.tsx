@@ -92,7 +92,6 @@ export default function DojoTable({
             size="sm"
             onClick={() => navigate(`/pusat/dojo/${dojo.dojoId}`)}
             variant={dojo.dojoStatus === "ACTIVE" ? "primary" : "secondary"}
-            isLoading={dojo.dojoId === selectedDojo?.dojoId}
           >
             Detail
           </Button>

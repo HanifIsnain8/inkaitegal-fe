@@ -10,6 +10,7 @@ interface Props {
   dojos: Dojo[];
   role?: "MEMBER" | "COACH";
   title?: string;
+  alreadySelectedIds?: string[]; // <-- TAMBAHKAN PROP INI
   onClose: () => void;
   onSubmit: (karateka: Karateka[]) => void;
 }
@@ -19,6 +20,7 @@ export default function AddExternalParticipantModal({
   dojos,
   role = "MEMBER",
   title,
+  alreadySelectedIds = [], // <-- DEFAULT EMPTY ARRAY
   onClose,
   onSubmit,
 }: Props) {
@@ -65,11 +67,12 @@ export default function AddExternalParticipantModal({
     fetchKarateka();
   }, [dojoId, role]);
 
+  // UPDATE FILTER: Kecualikan karateka yang sudah ada di alreadySelectedIds
   const filtered = useMemo(() => {
-    return karateka.filter((k) =>
-      k.name.toLowerCase().includes(search.toLowerCase()),
-    );
-  }, [karateka, search]);
+    return karateka
+      .filter((k) => !alreadySelectedIds.includes(k.karatekaId)) // <-- FILTER DI SINI
+      .filter((k) => k.name.toLowerCase().includes(search.toLowerCase()));
+  }, [karateka, search, alreadySelectedIds]);
 
   const toggle = (item: Karateka) => {
     setSelected((prev) =>
