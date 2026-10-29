@@ -186,7 +186,7 @@ export default function DetailExamPage() {
         return;
       }
 
-      const success = exportExamResultExcel(exam, allParticipants);
+      const success = await exportExamResultExcel(exam, allParticipants);
       if (success) {
         toast.success("Rekap hasil ujian berhasil diunduh.");
       } else {
