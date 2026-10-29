@@ -67,7 +67,7 @@ export default function NewsForm({ type, initialData, newsId }: Props) {
       }
 
       navigate(`${routePrefix}/berita`);
-      toast.success("Berita berhasil disimpan");
+      toast.success("Berita berhasil diperbaharui");
     } catch (error: any) {
       console.error("Gagal menyimpan berita:", error);
       toast.error(error.response.data.message);

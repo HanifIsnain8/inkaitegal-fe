@@ -2,33 +2,18 @@ import Table from "@/components/ui/Table";
 import { CheckCircle2, XCircle, Clock } from "lucide-react";
 import BeltBadge from "../ui/BeltBadge";
 import { Button } from "../ui/Button";
-import { toast } from "sonner";
-
-interface Participant {
-  participantId: string;
-  currentBelt: string;
-  targetBelt: string | null;
-  status: "REGISTERED" | "PASSED" | "FAILED";
-  kihonScore?: number | null;
-  kataScore?: number | null;
-  kumiteScore?: number | null;
-  karateka: {
-    karatekaId: string;
-    name: string;
-  };
-  dojo: {
-    dojoId: string;
-    dojoName: string;
-  };
-}
+import type { ExamParticipant } from "@/types/exam";
 
 interface Props {
-  participants: Participant[];
+  participants: ExamParticipant[];
   loading: boolean;
   currentPage?: number;
   limit?: number;
   examStatus?: "DRAFT" | "OPEN" | "CLOSED" | "FINISHED";
-  onAssess: (participant: Participant) => void;
+  selectedIds: string[];
+  onSelectToggle: (participantId: string) => void;
+  onSelectAllToggle: (allIds: string[]) => void;
+  onAssignSingle: (participant: ExamParticipant) => void;
 }
 
 export default function ExamParticipantTable({
@@ -37,7 +22,10 @@ export default function ExamParticipantTable({
   currentPage = 1,
   limit = 10,
   examStatus = "OPEN",
-  onAssess,
+  selectedIds,
+  onSelectToggle,
+  onSelectAllToggle,
+  onAssignSingle,
 }: Props) {
   if (loading) {
     return (
@@ -47,23 +35,36 @@ export default function ExamParticipantTable({
     );
   }
 
-  // Handler klik tombol Beri Nilai / Edit Nilai
-  const handleAssessClick = (participant: Participant) => {
-    // Bolehkan penilaian jika status CLOSED atau FINISHED
-    if (examStatus !== "CLOSED" && examStatus !== "FINISHED") {
-      toast.warning(
-        "Penilaian belum dapat dilakukan karena status pendaftaran peserta belum ditutup.",
-      );
-      return;
-    }
-
-    onAssess(participant);
-  };
+  const isAllSelected =
+    participants.length > 0 &&
+    participants.every((p) => selectedIds.includes(p.participantId));
 
   const columns = [
     {
+      header: (
+        <input
+          type="checkbox"
+          checked={isAllSelected}
+          onChange={(e) =>
+            onSelectAllToggle(
+              e.target.checked ? participants.map((p) => p.participantId) : [],
+            )
+          }
+          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        />
+      ),
+      render: (p: ExamParticipant) => (
+        <input
+          type="checkbox"
+          checked={selectedIds.includes(p.participantId)}
+          onChange={() => onSelectToggle(p.participantId)}
+          className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+        />
+      ),
+    },
+    {
       header: "No",
-      render: (_: Participant, index: number) => {
+      render: (_: ExamParticipant, index: number) => {
         const rowNumber = (currentPage - 1) * limit + index + 1;
         return (
           <span className="text-sm font-medium text-gray-700">{rowNumber}</span>
@@ -73,30 +74,17 @@ export default function ExamParticipantTable({
     {
       header: "Nama Lengkap",
       align: "left" as const,
-      render: (p: Participant) => (
+      render: (p: ExamParticipant) => (
         <span className="font-semibold text-gray-900">{p.karateka.name}</span>
       ),
     },
     {
       header: "Asal Dojo",
-      render: (p: Participant) => p.dojo.dojoName,
-    },
-    {
-      header: "Sabuk Asal",
-      render: (p: Participant) => <BeltBadge belt={p.currentBelt} />,
-    },
-    {
-      header: "Sabuk Baru",
-      render: (p: Participant) =>
-        p.targetBelt ? (
-          <BeltBadge belt={p.targetBelt} />
-        ) : (
-          <span className="text-gray-400">-</span>
-        ),
+      render: (p: ExamParticipant) => p.dojo.dojoName,
     },
     {
       header: "Nilai",
-      render: (p: Participant) => {
+      render: (p: ExamParticipant) => {
         const hasScores =
           p.kihonScore !== null &&
           p.kataScore !== null &&
@@ -130,8 +118,21 @@ export default function ExamParticipantTable({
       },
     },
     {
+      header: "Sabuk Asal",
+      render: (p: ExamParticipant) => <BeltBadge belt={p.currentBelt} />,
+    },
+    {
+      header: "Sabuk Baru",
+      render: (p: ExamParticipant) =>
+        p.targetBelt ? (
+          <BeltBadge belt={p.targetBelt} />
+        ) : (
+          <span className="text-gray-400">-</span>
+        ),
+    },
+    {
       header: "Status",
-      render: (p: Participant) => (
+      render: (p: ExamParticipant) => (
         <>
           {p.status === "PASSED" ? (
             <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-50 px-2.5 py-1 rounded-full">
@@ -149,29 +150,60 @@ export default function ExamParticipantTable({
         </>
       ),
     },
+    {
+      header: "Penguji",
+      render: (p: ExamParticipant) => {
+        // Jika status sudah bukan REGISTERED, tampilkan nama penguji jika ada, atau tanda '-'
+        if (p.status !== "REGISTERED") {
+          return p.examiner ? (
+            <span className="font-semibold text-gray-900">
+              {p.examiner.name}
+            </span>
+          ) : (
+            <span className="text-gray-400">-</span>
+          );
+        }
+
+        // Jika status masih REGISTERED
+        return p.examiner ? (
+          <span className="font-semibold text-gray-900">{p.examiner.name}</span>
+        ) : (
+          <span className="text-xs text-amber-600 italic">
+            Belum ditentukan
+          </span>
+        );
+      },
+    },
+    {
+      header: "Keterangan",
+      render: (p: ExamParticipant) => p.note || "-",
+    },
   ];
 
   if (examStatus !== "FINISHED") {
     columns.push({
       header: "Aksi",
-      render: (p: Participant) => (
-        <>
-          {p.status === "REGISTERED" ? (
-            <Button size="sm" onClick={() => handleAssessClick(p)}>
-              Beri Nilai
-            </Button>
-          ) : (
-            <Button
-              size="sm"
-              variant="edit"
-              onClick={() => handleAssessClick(p)}
-              className="text-xs"
-            >
-              Edit Nilai
-            </Button>
-          )}
-        </>
-      ),
+      render: (p: ExamParticipant) => {
+        // Sembunyikan tombol "Set/Ubah Penguji" jika peserta sudah dinilai (bukan REGISTERED)
+        if (p.status !== "REGISTERED") {
+          return (
+            <span className="text-xs text-gray-400 italic">
+              Selesai Evaluasi
+            </span>
+          );
+        }
+
+        return (
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => onAssignSingle(p)}
+            className="text-xs"
+          >
+            {p.examiner ? "Ubah Penguji" : "Set Penguji"}
+          </Button>
+        );
+      },
     });
   }
 

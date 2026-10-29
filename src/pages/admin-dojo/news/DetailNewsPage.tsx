@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft, CalendarDays, User } from "lucide-react";
 import { getNewsById } from "@/services/newsService";
 import type { News } from "@/types/news";
@@ -42,8 +42,9 @@ export default function DetailNewsPage() {
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <Link
-        to="/dojo/berita"
+      <button
+        onClick={() => navigate(-1)}
+        type="button"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
         <ArrowLeft
@@ -51,7 +52,7 @@ export default function DetailNewsPage() {
           className="group-hover:-translate-x-1 transition-transform"
         />
         Kembali
-      </Link>
+      </button>
 
       {/* Header */}
       <div>
@@ -85,17 +86,8 @@ export default function DetailNewsPage() {
           {/* Author */}
           <div className="flex items-center gap-1.5">
             <User size={14} />
-            <span>{news.author.name}</span>
+            <span>{news.dojo?.dojoName || "Inkai Tegal"}</span>
           </div>
-
-          {news.dojo && (
-            <>
-              <span>•</span>
-              <span className="font-semibold text-blue-600">
-                {news.dojo.dojoName}
-              </span>
-            </>
-          )}
         </div>
       </div>
 

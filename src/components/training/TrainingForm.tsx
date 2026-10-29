@@ -50,6 +50,9 @@ export default function TrainingForm({
   minDateObj.setDate(minDateObj.getDate() - 3);
   const minDateStr = minDateObj.toISOString().split("T")[0];
   const todayStr = new Date().toISOString().split("T")[0];
+  const maxDateObj = new Date();
+  maxDateObj.setDate(maxDateObj.getDate() + 30); 
+  const maxDateStr = maxDateObj.toISOString().split("T")[0];
 
   // Set default trainingDate ke tanggal hari ini (todayStr)
   const [trainingDate, setTrainingDate] = useState(todayStr);
@@ -152,6 +155,7 @@ export default function TrainingForm({
       } else {
         await updateTraining(trainingId!, payload);
         await updateParticipants(trainingId!, selectedKaratekas);
+        toast.success("Data latihan berhasil diperbaharui");
       }
 
       navigate("/dojo/latihan");
@@ -214,7 +218,7 @@ export default function TrainingForm({
           value={trainingDate}
           onChange={(e) => setTrainingDate(e.target.value)}
           min={minDateStr}
-          max={todayStr}
+          max={maxDateStr}
           required
         />
 
@@ -453,9 +457,9 @@ export default function TrainingForm({
         dojos={dojos}
         role="COACH"
         alreadySelectedIds={[
-    ...instructors.map((i) => i.karatekaId),
-    ...externalInstructors.map((e) => e.karatekaId),
-  ]}
+          ...instructors.map((i) => i.karatekaId),
+          ...externalInstructors.map((e) => e.karatekaId),
+        ]}
         title="Tambah Pelatih dari Dojo Lain"
         onClose={() => setOpenExternalCoachModal(false)}
         onSubmit={(items) => {

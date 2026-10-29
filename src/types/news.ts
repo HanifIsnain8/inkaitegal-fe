@@ -7,7 +7,7 @@ export interface News {
   imageUrl: string;
   author: {
     userId: string;
-    name: string;
+    username: string;
   };
   dojo: {
     dojoId: string;

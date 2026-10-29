@@ -15,6 +15,8 @@ export type CompetitionAchievement =
   | "THIRD_PLACE"
   | "NONE";
 
+export type CompetitionStatus = "PENDING" | "APPROVED" | "REJECTED";
+
 export interface Competition {
   competitionId: string;
   competitionName: string;
@@ -22,6 +24,9 @@ export interface Competition {
   category: CompetitionCategory;
   achievement: CompetitionAchievement;
   competitionDate: string;
+  proofUrl: string;
+  status: CompetitionStatus;
+  rejectionReason?: string | null;
   karateka: {
     karatekaId: string;
     name: string;
@@ -48,6 +53,7 @@ export interface CreateCompetitionRequest {
   achievement: CompetitionAchievement;
   competitionDate: string;
   karatekaId: string;
+  proof: File;
 }
 
 export interface UpdateCompetitionRequest {
@@ -56,4 +62,10 @@ export interface UpdateCompetitionRequest {
   category?: CompetitionCategory;
   achievement?: CompetitionAchievement;
   competitionDate?: string;
+  proof?: File;
+}
+
+export interface UpdateCompetitionStatus {
+  status: CompetitionStatus;
+  rejectionReason?: string | null;
 }

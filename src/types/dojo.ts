@@ -1,16 +1,19 @@
 import type { PaginationData } from "./pagination";
 
-export type DojoStatus = "ACTIVE" | "INACTIVE";
+export type DojoStatus = "ACTIVE" | "INACTIVE" | "PENDING" | "REJECTED";
 
 export interface Dojo {
   dojoId: string;
   dojoName: string;
-  location: string;
-  numberPhone: string;
   description: string | null;
-  trainingInfo: string | null;
+  address: string | null;
+  mapUrl: string | null;
+  numberPhone: string | null;
+  trainingInfo: string[];
   dojoStatus: DojoStatus;
+  isRegistrationOpen: boolean;
   totalMembers: number | null;
+  createdAt: string;
 }
 
 export interface GetAllDojoResponse {
@@ -24,17 +27,22 @@ export interface GetAllDojoResponse {
 
 export interface CreateDojoPayload {
   dojoName: string;
-  username: string;
-  password: string;
-  location: string;
   email: string;
+  otp: string;
+  address?: string;
+  mapUrl?: string;
   numberPhone: string;
+  trainingInfo: string[];
+  description?: string;
+  isRegistrationOpen: boolean;
 }
 
-export interface updateDojoPayload {
+export interface UpdateDojoPayload {
   dojoName?: string;
-  location?: string;
+  address?: string;
+  mapUrl?: string;
   numberPhone?: string;
+  trainingInfo?: string[];
   description?: string;
-  trainingInfo?: string;
+  isRegistrationOpen?: boolean;
 }

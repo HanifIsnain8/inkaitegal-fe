@@ -1,0 +1,111 @@
+const REGION_DATA: Record<string, Record<string, string[]>> = {
+  "Kota Tegal": {
+    "Tegal Timur": ["Slerok", "Mangkukusuman", "Panggung", "Kejambon", "Mintaragen"],
+    "Tegal Barat": ["Kraton", "Pekauman", "Tegalsari", "Muarareja", "Debong Lor", "Kemandungan", "Pesurungan Kidul"],
+    "Tegal Selatan": ["Bandung", "Debong Kidul", "Debong Tengah", "Debong Kulon", "Kalinyamat Wetan", "Keturen", "Randugunting", "Tunon"],
+    Margadana: ["Margadana", "Sumurpanggang", "Kaligangsa", "Cabawan", "Pesurungan Lor", "Pesurungan Kidul", "Kranggan"],
+  },
+  "Kabupaten Tegal": {
+    Adiwerna: [
+      "Adiwerna", "Bersole", "Gumalar", "Harjosari Kidul", "Harjosari Lor",
+      "Kalimati", "Kaliwadas", "Kedungsukun", "Lemahduwur", "Lumingser",
+      "Pagedangan", "Pagiyanten", "Pecangakan", "Pedeslohor", "Penarukan",
+      "Pesarean", "Tembok Banjaran", "Tembok Kidul", "Tembok Lor",
+      "Tembok Luwung", "Ujungrusi",
+    ],
+    Balapulang: [
+      "Balapulang Kulon", "Balapulang Wetan", "Banjaranyar", "Batuagung",
+      "Bukateja", "Cenggini", "Cibunar", "Cilongok", "Danareja", "Danawarih",
+      "Harjowinangun", "Kalibakung", "Kaliwungu", "Karangjambu", "Pagerwangi",
+      "Pamiritan", "Sangkanjaya", "Sesepan", "Tembongwah", "Wringinjenggot",
+    ],
+    Bojong: [
+      "Batunyana", "Bojong", "Buniwah", "Cikura", "Danasari", "Dukuhtengah",
+      "Gunungjati", "Kajenengan", "Kalijambu", "Karangmulya", "Kedawung",
+      "Lengkong", "Puncangluwuk", "Rembul", "Sangkanayu", "Suniarsih", "Tuwel",
+    ],
+    Bumijawa: [
+      "Batumirah", "Begawat", "Bumijawa", "Carul", "Cawitali", "Cempaka",
+      "Cintamanik", "Dukuhbenda", "Guci", "Gunungagung", "Jejeg",
+      "Muncanglarang", "Pagerkasih", "Sigedong", "Sokasari", "Sokatengah",
+      "Sumbaga", "Traju",
+    ],
+    Dukuhturi: [
+      "Bandasari", "Debongwetan", "Dukuhturi", "Grogol", "Kademangaran",
+      "Karanganyar", "Kepandean", "Ketanggungan", "Kupu", "Lawatan",
+      "Pagongan", "Pekauman Kulon", "Pengabean", "Pengarasan", "Pepedan",
+      "Sidakaton", "Sidapurna", "Sutapranan",
+    ],
+    Dukuhwaru: [
+      "Blubuk", "Bulakpacing", "Dukuhwaru", "Gumayun", "Kabunan", "Kalisoka",
+      "Pedagangan", "Selapura", "Sindang", "Slaranglor",
+    ],
+    Jatinegara: [
+      "Argatawang", "Capar", "Cerih", "Dukuhbangsa", "Gantungan",
+      "Jatinegara", "Kedungwungu", "Lebakwangi", "Lembasari", "Luwijawa",
+      "Mokaha", "Padasari", "Penyalahan", "Sitail", "Sumbarang",
+      "Tamansari", "Wotgalih",
+    ],
+    Kedungbanteng: [
+      "Dukuhjati Wetan", "Karanganyar", "Karangmalang", "Kebandingan",
+      "Kedungbanteng", "Margamulya", "Penujah", "Semedo", "Sumingkir",
+      "Tonggara",
+    ],
+    Kramat: [
+      "Babakan", "Bangun Galih", "Bongkok", "Dampyak", "Dinuk", "Jatilawang",
+      "Kemantran", "Kemuning", "Kepunduhan", "Kertaharja", "Kertayasa",
+      "Ketileng", "Kramat", "Maribaya", "Mejasem Barat", "Mejasem Timur",
+      "Munjungagung", "Padaharja", "Plumbungan", "Tanjungharja",
+    ],
+    Lebaksiu: [
+      "Balaradin", "Dukuhdamu", "Dukuhlo", "Jatimulya", "Kajen", "Kambangan",
+      "Kesuben", "Lebakgowah", "Lebaksiu Kidul", "Lebaksiu Lor", "Pendawa",
+      "Slarangkidul", "Tegalandong", "Timbangreja", "Yamansari",
+    ],
+    Margasari: [
+      "Danaraja", "Dukuh Tengah", "Jatilaba", "Jembayat", "Kaligayam",
+      "Kalisalak", "Karangdawa", "Marga Ayu", "Margasari", "Pakulaut",
+      "Prupuk Selatan", "Prupuk Utara", "Wanasari",
+    ],
+    Pagerbarang: [
+      "Jatiwangi", "Karanganyar", "Kedungsugih", "Kertaharja", "Mulyoharjo",
+      "Pagerbarang", "Pesarean", "Rajegwesi", "Randusari", "Semboja",
+      "Sidamulya", "Srengseng", "Surokidul",
+    ],
+    Pangkah: [
+      "Balamoa", "Bedug", "Bogares Kidul", "Bogares Lor", "Curug", "Depok",
+      "Dermasandi", "Dermasuci", "Dukuhjati Kidul", "Dukuhsembung",
+      "Grobog Kulon", "Grobog Wetan", "Jenggawur", "Kalikangkung",
+      "Kendalserut", "Paketiban", "Pangkah", "Pecabean", "Pener",
+      "Penusupan", "Pubayasa", "Rancawiru", "Talok",
+    ],
+    Slawi: [
+      "Dukuhwringin", "Dukuhsalam", "Kagok", "Kalisapu", "Kudaile",
+      "Pakembaran", "Procot", "Slawi Kulon", "Slawi Wetan", "Trayeman",
+    ],
+    Suradadi: [
+      "Bojongsana", "Gembongdadi", "Harjasari", "Jatibogor", "Jatimulya",
+      "Karangmulya", "Karangwuluh", "Kertasari", "Purwahamba", "Sidaharja",
+      "Suradadi",
+    ],
+    Talang: [
+      "Bengle", "Cangkring", "Dawuhan", "Dukuhmalang", "Gembongkulon",
+      "Getaskerep", "Kajen", "Kaladawa", "Kaligayam", "Kebasen", "Langgen",
+      "Pacul", "Pasangan", "Pegirikan", "Pekiringan", "Pesayangan", "Talang",
+      "Tegalwangi", "Wangandawa",
+    ],
+    Tarub: [
+      "Brekat", "Bulakwaru", "Bumiharja", "Jatirawa", "Kabukan", "Kalijambe",
+      "Karangjati", "Karangmangu", "Kedokansayang", "Kedungbungkus",
+      "Kemanggungan", "Kesadikan", "Kesamiran", "Lebeteng", "Mangunsaren",
+      "Margapadang", "Mindaka", "Purbasana", "Setu", "Tarub",
+    ],
+    Warureja: [
+      "Banjaragung", "Banjarturi", "Demangharjo", "Kedungjati", "Kedungkelor",
+      "Kendayakan", "Kreman", "Rangi Mulya", "Sidamulya", "Sigentong",
+      "Sukareja", "Warureja",
+    ],
+  },
+};
+
+export default REGION_DATA;

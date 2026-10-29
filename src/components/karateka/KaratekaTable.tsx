@@ -43,10 +43,9 @@ export default function KaratekaTable({
     if (!selectedKarateka) return;
 
     try {
-      await updateKaratekaStatus(
-        selectedKarateka.karatekaId,
-        selectedKarateka.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-      );
+      await updateKaratekaStatus(selectedKarateka.karatekaId, {
+        status: selectedKarateka.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+      });
 
       await onRefresh?.();
 
@@ -90,8 +89,8 @@ export default function KaratekaTable({
     {
       header: "Role",
       render: (item: Karateka) => (
-        <Badge variant={item.role === "MEMBER" ? "info" : "success"}>
-          {getRoleLabel(item.role)}
+        <Badge variant={item.user.role === "MEMBER" ? "info" : "success"}>
+          {getRoleLabel(item.user.role)}
         </Badge>
       ),
     },

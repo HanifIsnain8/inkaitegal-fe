@@ -163,7 +163,7 @@ export default function ExamForm({ type, examId, initialData }: Props) {
         }
 
         await updateExam(examId!, payload);
-        toast.success("Ujian berhasil diperbarui");
+        toast.success("Ujian berhasil  ");
       }
 
       navigate("/pusat/ujian");

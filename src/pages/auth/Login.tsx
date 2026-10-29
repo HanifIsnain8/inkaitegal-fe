@@ -28,23 +28,29 @@ export default function Login() {
       });
 
       localStorage.setItem("access_token", result.access_token);
+
       login({
         userId: result.data.userId,
-        name: result.data.name,
         username: result.data.username,
         email: result.data.email,
-        role: result.data.role === "ADMIN_PENGCAB" ? "admin-pengcab" : "admin-dojo",
+        role: result.data.role,
         dojo: result.data.dojo,
+        karateka: result.data.karateka,
       });
 
       if (result.data.role === "ADMIN_PENGCAB") {
         navigate("/pusat/dashboard");
-      } else {
+      } else if (result.data.role === "ADMIN_DOJO") {
         navigate("/dojo/dashboard");
+      } else if (result.data.role === "COACH") {
+        navigate("/pelatih/dashboard");
+      } else if (result.data.role === "MEMBER") {
+        navigate("/anggota/dashboard");
       }
+
       toast.success("Login berhasil");
     } catch (error: any) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Login gagal");
     } finally {
       setIsLoading(false);
     }

@@ -26,7 +26,7 @@ export const getAttendanceStatus = (status: number) => {
 
     default:
       return {
-        label: "Belum Diabsen",
+        label: "-",
         variant: "default" as const,
       };
   }

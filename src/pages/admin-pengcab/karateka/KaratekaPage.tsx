@@ -10,6 +10,7 @@ import { getAllKarateka } from "@/services/karatekaService";
 import { getRoleLabel, getStatusLabel } from "@/utils/karateka";
 import type { Karateka } from "@/types/karateka";
 import type { PaginationData } from "@/types/pagination";
+import GenderBadge from "@/components/ui/GenderBadge";
 
 export default function KaratekaPage() {
   const navigate = useNavigate();
@@ -61,10 +62,10 @@ export default function KaratekaPage() {
       render: (item: Karateka) => item.dojo?.dojoName ?? "-",
     },
 
-    // {
-    //   header: "Jenis Kelamin",
-    //   render: (item: Karateka) => <GenderBadge gender={item.gender} />,
-    // },
+    {
+      header: "Jenis Kelamin",
+      render: (item: Karateka) => <GenderBadge gender={item.gender} />,
+    },
 
     {
       header: "Sabuk",
@@ -74,8 +75,8 @@ export default function KaratekaPage() {
     {
       header: "Role",
       render: (item: Karateka) => (
-        <Badge variant={item.role === "MEMBER" ? "info" : "success"}>
-          {getRoleLabel(item.role)}
+        <Badge variant={item.user.role === "MEMBER" ? "info" : "success"}>
+          {getRoleLabel(item.user.role)}
         </Badge>
       ),
     },
@@ -107,10 +108,10 @@ export default function KaratekaPage() {
       {/* Header */}
       <div className="bg-white rounded-2xl border border-gray-100 p-4 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Anggota</h1>
+          <h1 className="text-2xl font-bold">Karateka</h1>
 
           <p className="text-sm text-gray-500">
-            Daftar semua anggota Inkai Tegal
+            Daftar Data karateka Inkai Kota Tegal
           </p>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { MapPin, CalendarDays, ArrowRight } from "lucide-react";
+import type { DojoStatus } from "@/types/dojo";
 
 interface DojoCardProps {
   id: string;
@@ -7,7 +8,7 @@ interface DojoCardProps {
   location: string;
   totalMembers: number | null;
   trainingInfo?: string | null;
-  dojoStatus: "ACTIVE" | "INACTIVE";
+  dojoStatus: DojoStatus;
 }
 
 export default function DojoCard({

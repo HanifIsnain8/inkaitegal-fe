@@ -11,8 +11,12 @@ const beltConfig: Record<
     className: string;
   }
 > = {
-  WHITE: {
-    label: "Putih",
+  WHITE_KYU_10: {
+    label: "Putih Kyu 10",
+    className: "bg-gray-100 text-gray-700 border border-gray-300",
+  },
+  WHITE_KYU_9: {
+    label: "Putih Kyu 9",
     className: "bg-gray-100 text-gray-700 border border-gray-300",
   },
 

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import ResetUserPasswordModal from "@/components/user/ResetUserPasswordModal";
 import type { User } from "@/types/user";
 import { resetUserPassword } from "@/services/userService";
+import { getRoleLabel } from "@/utils/karateka";
 
 interface Props {
   users: User[];
@@ -56,11 +57,6 @@ export default function UserTable({
       render: (_: User, index: number) => (currentPage - 1) * limit + index + 1,
     },
     {
-      header: "Nama",
-      align: "left" as const,
-      render: (item: User) => item.name,
-    },
-    {
       header: "Username",
       align: "left" as const,
       render: (item: User) => item.username,
@@ -71,9 +67,18 @@ export default function UserTable({
       render: (item: User) => item.email,
     },
     {
+      header: "Role",
+      render: (item: User) => getRoleLabel(item.role),
+    },
+    {
       header: "Dojo",
       align: "left" as const,
       render: (item: User) => item.dojo?.dojoName || "-",
+    },
+    {
+      header: "Karateka",
+      align: "left" as const,
+      render: (item: User) => item.karateka?.name || "-",
     },
     {
       header: "Action",

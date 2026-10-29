@@ -9,7 +9,6 @@ interface Props {
 }
 
 export default function AttendanceTable({ attendances, loading }: Props) {
-
   const columns = [
     {
       header: "No",
@@ -20,6 +19,20 @@ export default function AttendanceTable({ attendances, loading }: Props) {
       header: "Latihan",
       align: "left" as const,
       render: (item: KaratekaAttendance) => item.training.title,
+    },
+
+    {
+      header: "Pelatih",
+      align: "left" as const,
+      render: (item: KaratekaAttendance) => {
+        const names = item.training.coaches.map((coach) => coach.name);
+
+        if (names.length <= 2) {
+          return names.join(", ");
+        }
+
+        return `${names.slice(0, 2).join(", ")} +${names.length - 2}`;
+      },
     },
 
     {
@@ -36,6 +49,21 @@ export default function AttendanceTable({ attendances, loading }: Props) {
           month: "long",
           year: "numeric",
         }),
+    },
+
+    {
+      header: "Jam",
+      render: (item: KaratekaAttendance) =>
+        `${new Date(item.training.trainingStart).toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+        })} - ${new Date(item.training.trainingEnd).toLocaleTimeString(
+          "id-ID",
+          {
+            hour: "2-digit",
+            minute: "2-digit",
+          },
+        )}`,
     },
 
     {

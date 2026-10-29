@@ -100,7 +100,7 @@ export default function NewsListPage() {
                         .replace(" pukul", "")
                         .replace(".", ":")} WIB`}
                       image={article.imageUrl}
-                      author={article.author.name}
+                      author={article.dojo?.dojoName! || "INKAI Kota Tegal"}
                     />
                   ))}
                 </div>

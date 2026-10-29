@@ -12,17 +12,16 @@ import Badge from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { toast } from "sonner";
-import AssessModal from "@/components/exam/AssessModal";
 import ExamParticipantTable from "@/components/exam/ExamParticipantTable";
+import AssignExaminerModal from "@/components/exam/AssignExaminerModal";
 import Pagination from "@/components/ui/Pagination";
 import { getAllDojo } from "@/services/dojoService";
 import {
-  assessParticipant,
   getExamById,
   getExamParticipants,
   updateExam,
 } from "@/services/examService";
-import type { Exam } from "@/types/exam";
+import type { Exam, ExamParticipant } from "@/types/exam";
 import type { PaginationData } from "@/types/pagination";
 import { getStatusLabel } from "@/utils/karateka";
 import { exportExamResultExcel } from "@/utils/exportExamResultExcel";
@@ -43,7 +42,7 @@ export default function DetailExamPage() {
 
   // State Exam & Data
   const [exam, setExam] = useState<Exam | null>(null);
-  const [participants, setParticipants] = useState<any[]>([]);
+  const [participants, setParticipants] = useState<ExamParticipant[]>([]);
   const [dojos, setDojos] = useState<any[]>([]);
 
   // State Pagination & Filter
@@ -52,9 +51,11 @@ export default function DetailExamPage() {
   const [search, setSearch] = useState("");
   const [selectedDojoId, setSelectedDojoId] = useState("");
 
-  // State Modal Penilaian
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [activeParticipant, setActiveParticipant] = useState<any>(null);
+  // State Penugasan Penguji (Selection & Modal)
+  const [selectedParticipantIds, setSelectedParticipantIds] = useState<
+    string[]
+  >([]);
+  const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
 
   // State Confirm Dialog Selesaikan Ujian
   const [isConfirmFinishOpen, setIsConfirmFinishOpen] = useState(false);
@@ -97,7 +98,6 @@ export default function DetailExamPage() {
     }
   };
 
-  // First Load
   useEffect(() => {
     const init = async () => {
       setLoading(true);
@@ -107,53 +107,42 @@ export default function DetailExamPage() {
     init();
   }, [id]);
 
-  // Refetch participants saat page / filter berubah
   useEffect(() => {
     fetchParticipants();
   }, [id, page, selectedDojoId]);
 
-  // Reset ke halaman 1 jika filter dojo berubah
   const handleDojoChange = (dojoId: string) => {
     setSelectedDojoId(dojoId);
     setPage(1);
   };
 
-  // Filter lokal untuk nama peserta
+  // Checkbox Handlers
+  const handleSelectToggle = (participantId: string) => {
+    setSelectedParticipantIds((prev) =>
+      prev.includes(participantId)
+        ? prev.filter((id) => id !== participantId)
+        : [...prev, participantId],
+    );
+  };
+
+  const handleSelectAllToggle = (allIds: string[]) => {
+    setSelectedParticipantIds(allIds);
+  };
+
+  const handleAssignSingle = (participant: ExamParticipant) => {
+    setSelectedParticipantIds([participant.participantId]);
+    setIsAssignModalOpen(true);
+  };
+
   const filteredParticipants = participants.filter((p) =>
     p.karateka?.name?.toLowerCase().includes(search.toLowerCase()),
   );
 
-  // Handler Penilaian (Juga mereset / update data summary exam)
-  const handleAssessSubmit = async (data: {
-    status: "PASSED" | "FAILED";
-    targetBelt?: string;
-    kihonScore: number;
-    kataScore: number;
-    kumiteScore: number;
-  }) => {
-    try {
-      if (!activeParticipant) return;
-
-      await assessParticipant(activeParticipant.participantId, data);
-
-      toast.success(
-        `Penilaian untuk ${activeParticipant.karateka.name} berhasil disimpan.`,
-      );
-
-      await Promise.all([fetchParticipants(), fetchInitialData()]);
-    } catch (err) {
-      console.error(err);
-      toast.error("Gagal menyimpan penilaian.");
-    }
-  };
-
-  // Handler untuk membuka dialog konfirmasi selesaikan ujian
   const handleOpenFinishConfirm = () => {
     if (!exam) return;
     setIsConfirmFinishOpen(true);
   };
 
-  // Handler Eksekusi Status Ujian FINISHED
   const handleSetFinished = async () => {
     if (!exam || !id) return;
 
@@ -175,7 +164,6 @@ export default function DetailExamPage() {
     }
   };
 
-  // Handler Export Excel
   const handleExportExcel = async () => {
     if (!exam || !id) {
       toast.warning("Data ujian tidak ditemukan.");
@@ -184,7 +172,6 @@ export default function DetailExamPage() {
 
     try {
       toast.info("Sedang menyiapkan data rekap hasil ujian...");
-
       const allParticipantsResponse = await getExamParticipants(
         id,
         selectedDojoId || undefined,
@@ -200,7 +187,6 @@ export default function DetailExamPage() {
       }
 
       const success = exportExamResultExcel(exam, allParticipants);
-
       if (success) {
         toast.success("Rekap hasil ujian berhasil diunduh.");
       } else {
@@ -231,7 +217,7 @@ export default function DetailExamPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
+    <div className="space-y-6">
       <Link
         to="/pusat/ujian"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
@@ -335,13 +321,25 @@ export default function DetailExamPage() {
         <div className="p-8 pb-4">
           <div className="flex flex-col md:flex-row gap-4 justify-between items-center mb-6">
             <div>
-              <h2 className="text-xl font-bold">Daftar Penilaian Peserta</h2>
+              <h2 className="text-xl font-bold">
+                Daftar Peserta & Penugasan Penguji
+              </h2>
               <p className="text-sm text-gray-500 mt-1">
-                Gunakan filter untuk menyaring per dojo dan berikan hasil ujian.
+                Pilih peserta dan tentukan penguji yang bertugas memberikan
+                penilaian.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto items-center">
+              {selectedParticipantIds.length > 0 && (
+                <Button
+                  onClick={() => setIsAssignModalOpen(true)}
+                  className="bg-blue-600 hover:bg-blue-700 text-white flex items-center gap-2 text-sm w-full sm:w-auto"
+                >
+                  Tentukan Penguji ({selectedParticipantIds.length})
+                </Button>
+              )}
+
               <Input
                 placeholder="Cari nama peserta..."
                 value={search}
@@ -369,11 +367,11 @@ export default function DetailExamPage() {
             loading={tableLoading}
             currentPage={page}
             limit={pagination?.limit ?? 10}
-            onAssess={(p) => {
-              setActiveParticipant(p);
-              setIsModalOpen(true);
-            }}
             examStatus={exam.status}
+            selectedIds={selectedParticipantIds}
+            onSelectToggle={handleSelectToggle}
+            onSelectAllToggle={handleSelectAllToggle}
+            onAssignSingle={handleAssignSingle}
           />
         </div>
 
@@ -391,26 +389,18 @@ export default function DetailExamPage() {
         )}
       </div>
 
-      {/* RENDER MODAL PENILAIAN */}
-      {activeParticipant && (
-        <AssessModal
-          isOpen={isModalOpen}
-          onClose={() => {
-            setIsModalOpen(false);
-            setActiveParticipant(null);
-          }}
-          onSubmit={handleAssessSubmit}
-          participantName={activeParticipant.karateka.name}
-          currentBelt={activeParticipant.currentBelt}
-          initialData={{
-            status: activeParticipant.status,
-            targetBelt: activeParticipant.targetBelt,
-            kihonScore: activeParticipant.kihonScore,
-            kataScore: activeParticipant.kataScore,
-            kumiteScore: activeParticipant.kumiteScore,
-          }}
-        />
-      )}
+      {/* MODAL PENUGASAN PENGUJI */}
+      <AssignExaminerModal
+        isOpen={isAssignModalOpen}
+        onClose={() => {
+          setIsAssignModalOpen(false);
+          setSelectedParticipantIds([]);
+        }}
+        selectedParticipantIds={selectedParticipantIds}
+        onSuccess={async () => {
+          await Promise.all([fetchParticipants(), fetchInitialData()]);
+        }}
+      />
 
       {/* CONFIRM DIALOG SELESAIKAN UJIAN */}
       <ConfirmDialog

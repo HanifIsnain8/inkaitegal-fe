@@ -1,16 +1,33 @@
+import type { DojoStatus } from "./dojo";
+import type { Belt, Status } from "./karateka";
 import type { PaginationData } from "./pagination";
 
-export type Role = "admin-pengcab" | "admin-dojo";
+export type Role = "ADMIN_PENGCAB" | "ADMIN_DOJO" | "COACH" | "MEMBER";
 
 export interface User {
   userId: string;
-  name: string;
   username: string;
   email: string;
-  role: "admin-pengcab" | "admin-dojo";
+  role: Role;
+
   dojo?: {
     dojoId: string;
     dojoName: string;
+    dojoStatus: DojoStatus;
+    rejectionReason?: string | null;
+  };
+
+  karateka?: {
+    karatekaId: string;
+    name: string;
+    belt: Belt;
+    photoUrl?: string | null;
+    dojo?: {
+      dojoId: string;
+      dojoName: string;
+    };
+    status: Status;
+    rejectionReason?: string | null;
   };
 }
 
@@ -24,7 +41,6 @@ export interface GetAllUserResponse {
 }
 
 export interface UpdateProfilePayload {
-  name?: string;
   username?: string;
   email?: string;
 }

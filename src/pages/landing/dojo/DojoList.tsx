@@ -86,9 +86,9 @@ export default function DojoListPage() {
                       key={dojo.dojoId}
                       id={dojo.dojoId}
                       name={dojo.dojoName}
-                      location={dojo.location}
+                      location={dojo.address || ""}
                       totalMembers={dojo.totalMembers}
-                      trainingInfo={dojo.trainingInfo}
+                      trainingInfo={dojo.trainingInfo?.join(", ") || ""}
                       dojoStatus={dojo.dojoStatus}
                     />
                   ))}

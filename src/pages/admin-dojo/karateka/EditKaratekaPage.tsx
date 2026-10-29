@@ -55,22 +55,7 @@ export default function EditKaratekaPage() {
       <KaratekaForm
         type="edit"
         karatekaId={karateka.karatekaId}
-        initialData={{
-          name: karateka.name,
-          nik: karateka.nik,
-          photoUrl: karateka.photoUrl,
-          gender: karateka.gender,
-          birthPlace: karateka.birthPlace,
-          birthDate: karateka.birthDate,
-          address: karateka.address,
-          numberPhone: karateka.numberPhone,
-          parentName: karateka.parentName,
-          parentPhone: karateka.parentPhone,
-          belt: karateka.belt,
-          mshNumber: karateka.mshNumber,
-          role: karateka.role,
-          joinedAt: karateka.joinedAt,
-        }}
+        initialData={karateka}
       />
     </div>
   );

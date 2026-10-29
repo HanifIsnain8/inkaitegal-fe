@@ -108,19 +108,8 @@ export default function NewsDetailPage() {
           <div className="flex items-center gap-1.5">
             <User size={16} />
 
-            <span>{news.author.name}</span>
+            <span>{news.dojo?.dojoName || "INKAI KOTA TEGAL"}</span>
           </div>
-
-          {/* Dojo */}
-          {news.dojo && (
-            <>
-              <span>•</span>
-
-              <span className="font-medium text-blue-600">
-                {news.dojo.dojoName}
-              </span>
-            </>
-          )}
         </div>
 
         {/* Title */}

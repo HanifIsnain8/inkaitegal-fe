@@ -1,8 +1,8 @@
 import type { PaginationData } from "./pagination";
 
 export type ExamStatus = "DRAFT" | "OPEN" | "CLOSED" | "FINISHED";
-
 export type Semester = "SEMESTER_ONE" | "SEMESTER_TWO";
+export type ExamParticipantStatus = "REGISTERED" | "PASSED" | "FAILED";
 
 export interface ExamSummary {
   totalParticipants: number;
@@ -45,6 +45,74 @@ export interface UpdateExamPayload {
   status?: ExamStatus;
 }
 
+export interface ExaminerSimple {
+  karatekaId: string;
+  name: string;
+}
+
+export interface KaratekaSimple {
+  karatekaId: string;
+  name: string;
+  birthPlace: string;
+  birthDate: string;
+}
+
+export interface DojoData {
+  dojoId: string;
+  dojoName: string;
+}
+
+export interface RegisterParticipantPayload {
+  karatekaIds: string[];
+}
+
+export interface AssignExaminerPayload {
+  examinerId: string;
+  participantIds: string[];
+}
+
+export interface AssessParticipantPayload {
+  status: ExamParticipantStatus;
+  kihonScore: number;
+  kataScore: number;
+  kumiteScore: number;
+  targetBelt?: string | null;
+  note?: string | null;
+}
+
+export interface ExamParticipant {
+  participantId: string;
+  currentBelt: string;
+  targetBelt: string | null;
+  kihonScore: number | null;
+  kataScore: number | null;
+  kumiteScore: number | null;
+  status: ExamParticipantStatus;
+  note?: string | null;
+  karateka: KaratekaSimple;
+  dojo: DojoData;
+  examiner?: ExaminerSimple | null;
+  createdAt: string;
+}
+
+export interface ExamHistory {
+  participantId: string;
+  exam: {
+    examId: string;
+    title: string;
+    examDate: string;
+  };
+  currentBelt: string;
+  targetBelt: string | null;
+  kihonScore: number | null;
+  kataScore: number | null;
+  kumiteScore: number | null;
+  status: ExamParticipantStatus;
+  note?: string | null;
+  examiner?: ExaminerSimple | null;
+  createdAt: string;
+}
+
 export interface GetAllExamResponse {
   status: string;
   message: string;
@@ -60,34 +128,6 @@ export interface GetExamDetailResponse {
   data: Exam;
 }
 
-export interface ExamParticipant {
-  participantId: string;
-  currentBelt: string;
-  kihonScor?: number;
-  kataScore?: number;
-  kumiteScore?: number;
-  targetBelt: string | null;
-  status: string;
-  karateka: {
-    karatekaId: string;
-    name: string;
-    birthPlace: string;
-    birthDate: string;
-  };
-  dojo: {
-    dojoId: string;
-    dojoName: string;
-  };
-}
-
-export interface AssessParticipantPayload {
-  kihonScore: number;
-  kataScore: number;
-  kumiteScore: number;
-  status: "PASSED" | "FAILED";
-  targetBelt?: string;
-}
-
 export interface GetExamParticipantsResponse {
   status: string;
   message: string;
@@ -97,20 +137,10 @@ export interface GetExamParticipantsResponse {
   };
 }
 
-export interface ExamHistory {
-  participantId: string;
-  exam: {
-    examId: string;
-    title: string;
-    examDate: string;
-  };
-  currentBelt: string;
-  kihonScore?: number;
-  kataScore?: number;
-  kumiteScore?: number;
-  targetBelt: string | null;
+export interface AssessParticipantResponse {
   status: string;
-  createdAt: string;
+  message: string;
+  data: ExamParticipant;
 }
 
 export interface GetExamHistoryResponse {

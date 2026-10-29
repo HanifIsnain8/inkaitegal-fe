@@ -4,7 +4,8 @@ import { Input } from "@/components/ui/Input";
 
 // Urutan sabuk Kyu dari yang terendah ke tertinggi
 const KYU_BELT_ORDER: string[] = [
-  "WHITE",
+  "WHITE_KYU_10",
+  "WHITE_KYU_9",
   "YELLOW_KYU_8",
   "YELLOW_KYU_7",
   "GREEN_KYU_6",
@@ -15,9 +16,10 @@ const KYU_BELT_ORDER: string[] = [
   "BROWN_KYU_1",
 ];
 
-// Map untuk mengekstrak angka Kyu default sebagai nilai
+// Map untuk mengekstrak angka Kyu default sebagai nilai dasar
 const BELT_KYU_TARGET_VALUE: Record<string, number> = {
-  WHITE: 9,
+  WHITE_KYU_10: 10,
+  WHITE_KYU_9: 9,
   YELLOW_KYU_8: 8,
   YELLOW_KYU_7: 7,
   GREEN_KYU_6: 6,
@@ -30,8 +32,10 @@ const BELT_KYU_TARGET_VALUE: Record<string, number> = {
 
 const getBeltLabel = (belt: string): string => {
   switch (belt) {
-    case "WHITE":
-      return "Putih";
+    case "WHITE_KYU_10":
+      return "Putih (Kyu 10)";
+    case "WHITE_KYU_9":
+      return "Putih (Kyu 9)";
     case "YELLOW_KYU_8":
       return "Kuning (Kyu 8)";
     case "YELLOW_KYU_7":
@@ -49,7 +53,7 @@ const getBeltLabel = (belt: string): string => {
     case "BROWN_KYU_1":
       return "Cokelat (Kyu 1)";
     default:
-      return belt ? belt.replace("_", " ") : "-";
+      return belt ? belt.replace(/_/g, " ") : "-";
   }
 };
 
@@ -62,16 +66,17 @@ interface AssessModalProps {
     kihonScore: number;
     kataScore: number;
     kumiteScore: number;
+    note?: string;
   }) => Promise<void>;
   participantName: string;
   currentBelt: string;
-  // Prop opsional untuk membawa data lama saat Edit Nilai
   initialData?: {
     status?: "REGISTERED" | "PASSED" | "FAILED";
     targetBelt?: string | null;
     kihonScore?: number | null;
     kataScore?: number | null;
     kumiteScore?: number | null;
+    note?: string | null;
   };
 }
 
@@ -88,6 +93,7 @@ export default function AssessModal({
   const [kihonScore, setKihonScore] = useState<number>(0);
   const [kataScore, setKataScore] = useState<number>(0);
   const [kumiteScore, setKumiteScore] = useState<number>(0);
+  const [note, setNote] = useState<string>("");
   const [loading, setLoading] = useState(false);
 
   // List sabuk yang boleh dipilih untuk kelulusan (Hanya kyu yang lebih tinggi dari sabuk asal)
@@ -100,7 +106,7 @@ export default function AssessModal({
   // Set/Populasi nilai ketika Modal dibuka
   useEffect(() => {
     if (isOpen) {
-      // 1. Tentukan Status: Jika initialData bernilai FAILED/PASSED gunakan data tersebut, default PASSED
+      // 1. Tentukan Status
       const initialStatus =
         initialData?.status === "FAILED" ? "FAILED" : "PASSED";
       setStatus(initialStatus);
@@ -109,11 +115,14 @@ export default function AssessModal({
       const defaultTarget = filteredBelts[0] || "";
       setTargetBelt(initialData?.targetBelt ?? defaultTarget);
 
-      // 3. Tentukan Nilai: Utamakan initialData, fallback ke nilai Kyu sabuk asal
+      // 3. Tentukan Nilai
       const defaultScore = BELT_KYU_TARGET_VALUE[currentBelt] ?? 0;
       setKihonScore(initialData?.kihonScore ?? defaultScore);
       setKataScore(initialData?.kataScore ?? defaultScore);
       setKumiteScore(initialData?.kumiteScore ?? defaultScore);
+
+      // 4. Catatan / Note
+      setNote(initialData?.note ?? "");
     }
   }, [isOpen, filteredBelts, currentBelt, initialData]);
 
@@ -129,6 +138,7 @@ export default function AssessModal({
         kihonScore: Number(kihonScore),
         kataScore: Number(kataScore),
         kumiteScore: Number(kumiteScore),
+        note: note.trim() || undefined,
       });
       onClose();
     } finally {
@@ -140,7 +150,7 @@ export default function AssessModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-      <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl border border-gray-100">
+      <div className="bg-white rounded-3xl p-6 w-full max-w-md shadow-xl border border-gray-100 max-h-[90vh] overflow-y-auto">
         {/* Header Modal */}
         <h3 className="text-xl font-bold text-slate-900 mb-1">
           {isEditing ? "Edit Penilaian Kyu" : "Penilaian Ujian Kyu"}
@@ -269,6 +279,21 @@ export default function AssessModal({
               )}
             </div>
           )}
+
+          {/* Input Keterangan / Note */}
+          <div>
+            <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+              Keterangan / Catatan{" "}
+              <span className="text-gray-400 font-normal">(Opsional)</span>
+            </label>
+            <textarea
+              rows={3}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Tambahkan catatan evaluasi atau alasan kelulusan/kegagalan..."
+              className="w-full px-4 py-2.5 border border-gray-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm bg-gray-50/50 resize-none"
+            />
+          </div>
 
           {/* Action Buttons */}
           <div className="flex gap-2 justify-end pt-4 border-t border-gray-100">

@@ -1,25 +1,19 @@
 import { useEffect, useState } from "react";
-import { User, AtSign, Mail } from "lucide-react";
+import { AtSign, } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 
 interface Props {
   open: boolean;
   profile: {
-    name: string;
     username: string;
     email: string;
   } | null;
   onClose: () => void;
-  onSubmit: (data: {
-    name: string;
-    username: string;
-    email: string;
-  }) => Promise<void>;
+  onSubmit: (data: { username: string; email: string }) => Promise<void>;
 }
 
 const initialForm = {
-  name: "",
   username: "",
   email: "",
 };
@@ -36,7 +30,6 @@ export default function EditProfileModal({
   useEffect(() => {
     if (profile) {
       setForm({
-        name: profile.name || "",
         username: profile.username || "",
         email: profile.email || "",
       });
@@ -50,9 +43,7 @@ export default function EditProfileModal({
   const handleSubmit = async () => {
     try {
       setLoading(true);
-
       await onSubmit(form);
-
       onClose();
     } catch (error) {
       console.error(error);
@@ -66,10 +57,9 @@ export default function EditProfileModal({
       <div className="w-full max-w-lg bg-white rounded-2xl shadow-xl border border-gray-100 p-6">
         {/* Header */}
         <div className="mb-6">
-          <h2 className="text-xl font-bold text-gray-900">Edit Profil</h2>
-
+          <h2 className="text-xl font-bold text-gray-900">Ubah Username</h2>
           <p className="text-sm text-gray-500 mt-1">
-            Perbarui informasi akun Anda.
+            Ubah username Anda disini.
           </p>
         </div>
 
@@ -81,36 +71,12 @@ export default function EditProfileModal({
         >
           {/* Form */}
           <div className="space-y-4">
-            {/* Nama */}
-            <div className="relative">
-              <User
-                size={18}
-                className="absolute left-4 top-[38px] text-gray-400"
-              />
-
-              <Input
-                label="Nama"
-                required
-                value={form.name}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    name: e.target.value,
-                  }))
-                }
-                className="pl-11"
-                minLength={3}
-                maxLength={50}
-              />
-            </div>
-
             {/* Username */}
             <div className="relative">
               <AtSign
                 size={18}
                 className="absolute left-4 top-[38px] text-gray-400"
               />
-
               <Input
                 label="Username"
                 required
@@ -128,12 +94,11 @@ export default function EditProfileModal({
             </div>
 
             {/* Email */}
-            <div className="relative">
+            {/* <div className="relative">
               <Mail
                 size={18}
                 className="absolute left-4 top-[38px] text-gray-400"
               />
-
               <Input
                 label="Email"
                 type="email"
@@ -145,11 +110,10 @@ export default function EditProfileModal({
                     email: e.target.value,
                   }))
                 }
-                minLength={5}
-                maxLength={50}
                 className="pl-11"
+                maxLength={50}
               />
-            </div>
+            </div> */}
           </div>
 
           {/* Footer */}

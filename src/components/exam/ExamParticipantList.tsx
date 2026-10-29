@@ -30,6 +30,11 @@ interface Participant {
   kihonScore?: number | null;
   kataScore?: number | null;
   kumiteScore?: number | null;
+  note?: string | null;
+  examiner?: {
+    examinerId: string;
+    name: string;
+  } | null;
   karateka: {
     karatekaId: string;
     name: string;
@@ -48,7 +53,7 @@ interface Props {
   selectedParticipants: string[];
   setSelectedParticipants: React.Dispatch<React.SetStateAction<string[]>>;
   registeredIds: string[];
-  setRegisteredIds: React.Dispatch<React.SetStateAction<string[]>>;
+  setRegisteredIds?: React.Dispatch<React.SetStateAction<string[]>>;
   onRefresh: () => void;
 }
 
@@ -278,25 +283,15 @@ export default function ExamParticipantList({
       ),
     },
     {
-      header: "Sabuk Asal",
-      render: (p: Participant) => <BeltBadge belt={p.currentBelt} />,
-    },
-    {
-      header: "Sabuk Baru",
-      render: (p: Participant) =>
-        p.targetBelt ? (
-          <BeltBadge belt={p.targetBelt} />
-        ) : (
-          <span className="text-gray-400 font-medium">-</span>
-        ),
-    },
-    {
       header: "Nilai",
       render: (p: Participant) => {
         const hasScores =
           p.kihonScore !== null &&
           p.kataScore !== null &&
-          p.kumiteScore !== null;
+          p.kumiteScore !== null &&
+          p.kihonScore !== undefined &&
+          p.kataScore !== undefined &&
+          p.kumiteScore !== undefined;
 
         if (!hasScores) {
           return (
@@ -306,7 +301,6 @@ export default function ExamParticipantList({
 
         return (
           <div className="flex flex-col gap-1 text-xs">
-            {/* Rincian Komponen Nilai */}
             <div className="flex items-center gap-2 text-gray-600 font-mono">
               <span>
                 Kihon: <strong className="text-gray-800">{p.kihonScore}</strong>
@@ -324,42 +318,76 @@ export default function ExamParticipantList({
       },
     },
     {
+      header: "Sabuk Asal",
+      render: (p: Participant) => <BeltBadge belt={p.currentBelt} />,
+    },
+    {
+      header: "Sabuk Baru",
+      render: (p: Participant) =>
+        p.targetBelt ? (
+          <BeltBadge belt={p.targetBelt} />
+        ) : (
+          <span className="text-gray-400 font-medium">-</span>
+        ),
+    },
+    {
       header: "Status",
       render: (p: Participant) => renderExamStatusBadge(p.status),
     },
+    {
+      header: "Penguji",
+      render: (p: Participant) => {
+        if (p.examiner) {
+          return (
+            <span className="font-semibold text-gray-900">
+              {p.examiner.name}
+            </span>
+          );
+        }
+
+        if (p.status !== "REGISTERED") {
+          return <span className="text-gray-400">-</span>;
+        }
+
+        return (
+          <span className="text-xs text-amber-600 italic">
+            Belum ditentukan
+          </span>
+        );
+      },
+    },
+    {
+      header: "Keterangan",
+      render: (p: Participant) => p.note || "-",
+    },
   ];
 
-  if (examStatus == "OPEN") {
+  if (examStatus === "OPEN") {
     registeredColumns.push({
       header: "Aksi",
       render: (p: Participant) => (
-        <>
-          <Button
-            size="sm"
-            variant="danger"
-            onClick={() => handleOpenDelete(p)}
-            disabled={
-              !isOpen ||
-              loading ||
-              p.status === "PASSED" ||
-              p.status === "FAILED"
-            }
-            title={
-              !isOpen
-                ? "Perubahan peserta hanya dapat dilakukan saat status OPEN"
-                : p.status !== "REGISTERED"
-                  ? "Tidak dapat membatalkan peserta yang sudah dinilai"
-                  : "Batalkan Pendaftaran"
-            }
-          >
-            Hapus
-          </Button>
-        </>
+        <Button
+          size="sm"
+          variant="danger"
+          onClick={() => handleOpenDelete(p)}
+          disabled={
+            !isOpen || loading || p.status === "PASSED" || p.status === "FAILED"
+          }
+          title={
+            !isOpen
+              ? "Perubahan peserta hanya dapat dilakukan saat status OPEN"
+              : p.status !== "REGISTERED"
+                ? "Tidak dapat membatalkan peserta yang sudah dinilai"
+                : "Batalkan Pendaftaran"
+          }
+        >
+          Hapus
+        </Button>
       ),
     });
   }
 
-  // 2. Kolom untuk Tab Tambah Murid Baru (Menggunakan Tabel dengan Checkbox)
+  // 2. Kolom untuk Tab Tambah Murid Baru
   const addColumns = [
     {
       header: (

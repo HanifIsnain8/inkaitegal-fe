@@ -75,7 +75,7 @@ export default function NewsSection() {
                   year: "numeric",
                 })}
                 image={item.imageUrl}
-                author={item.author.name}
+                author={item.dojo?.dojoName! || "INKAI Kota Tegal"}
               />
             ))}
           </div>

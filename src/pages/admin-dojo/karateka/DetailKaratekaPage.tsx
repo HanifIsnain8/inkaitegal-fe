@@ -3,7 +3,6 @@ import { Link, useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { Button } from "@/components/ui/Button";
-import CompetitionModal from "@/components/competition/CompetitionModal";
 import {
   getAttendancesByKaratekaId,
   getKaratekaById,
@@ -15,14 +14,17 @@ import {
   deleteCompetition,
 } from "@/services/competitionService";
 import { getExamHistory } from "@/services/examService";
+import { getExamDans } from "@/services/examDanService";
 import type { Karateka } from "@/types/karateka";
 import type { Competition } from "@/types/competition";
 import type { KaratekaAttendance } from "@/types/attendance";
 import type { TrainingLed } from "@/types/training";
 import type { ExamHistory } from "@/types/exam";
+import type { ExamDan } from "@/types/examDan";
 import CompetitionTable from "@/components/competition/CompetitionTable";
 import AttendanceTable from "@/components/attendances/AtendancesTable";
 import ExamHistoryTable from "@/components/exam/ExamHistoryTable";
+import ExamDanTable from "@/components/exam/ExamDanTable";
 import type { PaginationData } from "@/types/pagination";
 import Pagination from "@/components/ui/Pagination";
 import TrainingLedTable from "@/components/training/TrainingLedTable";
@@ -38,7 +40,7 @@ export default function DetailKaratekaPage() {
 
   // Active Tab State
   const [activeTab, setActiveTab] = useState<
-    "competition" | "attendance" | "teaching" | "exam"
+    "competition" | "attendance" | "teaching" | "exam" | "exam_dan"
   >("competition");
 
   // State Data Tab
@@ -46,11 +48,10 @@ export default function DetailKaratekaPage() {
   const [attendances, setAttendances] = useState<KaratekaAttendance[]>([]);
   const [trainingsLed, setTrainingsLed] = useState<TrainingLed[]>([]);
   const [examHistory, setExamHistory] = useState<ExamHistory[]>([]);
+  const [examDans, setExamDans] = useState<ExamDan[]>([]);
+  const [loadingExamDan, setLoadingExamDan] = useState<boolean>(false);
 
   // Modals & Dialogs
-  const [openCompetitionModal, setOpenCompetitionModal] = useState(false);
-  const [selectedCompetition, setSelectedCompetition] =
-    useState<Competition | null>(null);
   const [selectedDeleteCompetition, setSelectedDeleteCompetition] =
     useState<Competition | null>(null);
   const [openDialog, setOpenDialog] = useState(false);
@@ -64,6 +65,10 @@ export default function DetailKaratekaPage() {
 
   const [pageExamHistory, setPageExamHistory] = useState(1);
   const [paginationExamHistory, setPaginationExamHistory] =
+    useState<PaginationData | null>(null);
+
+  const [pageExamDan, setPageExamDan] = useState(1);
+  const [paginationExamDan, setPaginationExamDan] =
     useState<PaginationData | null>(null);
 
   const [pageAttendances, setPageAttendances] = useState(1);
@@ -81,7 +86,13 @@ export default function DetailKaratekaPage() {
   const fetchKaratekaCompetitions = useCallback(async () => {
     if (!id) return;
     try {
-      const response = await getAllCompetition(pageCompetitions, 10, id);
+      const response = await getAllCompetition(
+        pageCompetitions,
+        10,
+        id,
+        undefined,
+        "APPROVED",
+      );
       setCompetitions(response.data.items);
       setPaginationCompetitions(response.data.pagination);
     } catch (error) {
@@ -99,6 +110,25 @@ export default function DetailKaratekaPage() {
       console.error(error);
     }
   }, [id, pageExamHistory]);
+
+  const fetchExamDanData = useCallback(async () => {
+    if (!id) return;
+    try {
+      setLoadingExamDan(true);
+      const response = await getExamDans({
+        karatekaId: id,
+        page: pageExamDan,
+        limit: 10,
+        status: "APPROVED",
+      });
+      setExamDans(response.data.items);
+      setPaginationExamDan(response.data.pagination);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoadingExamDan(false);
+    }
+  }, [id, pageExamDan]);
 
   const fetchAttendances = useCallback(async () => {
     if (!id) return;
@@ -156,6 +186,8 @@ export default function DetailKaratekaPage() {
       fetchKaratekaCompetitions();
     } else if (activeTab === "exam") {
       fetchExamHistoryData();
+    } else if (activeTab === "exam_dan") {
+      fetchExamDanData();
     } else if (activeTab === "attendance") {
       if (
         (attendanceMonth && !attendanceYear) ||
@@ -164,7 +196,7 @@ export default function DetailKaratekaPage() {
         return;
       }
       fetchAttendances();
-    } else if (activeTab === "teaching" && karateka?.role === "COACH") {
+    } else if (activeTab === "teaching" && karateka?.user.role === "COACH") {
       if (
         (teachingMonth && !teachingYear) ||
         (!teachingMonth && teachingYear)
@@ -177,9 +209,10 @@ export default function DetailKaratekaPage() {
     activeTab,
     id,
     loading,
-    karateka?.role,
+    karateka?.user.role,
     fetchKaratekaCompetitions,
     fetchExamHistoryData,
+    fetchExamDanData,
     fetchAttendances,
     fetchTrainingLed,
   ]);
@@ -187,26 +220,15 @@ export default function DetailKaratekaPage() {
   const handleToggleStatus = async () => {
     if (!karateka) return;
     try {
-      await updateKaratekaStatus(
-        karateka.karatekaId,
-        karateka.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
-      );
+      await updateKaratekaStatus(karateka.karatekaId, {
+        status: karateka.status === "ACTIVE" ? "INACTIVE" : "ACTIVE",
+      });
       const response = await getKaratekaById(karateka.karatekaId);
       setKarateka(response);
       setOpenDialog(false);
     } catch (error) {
       console.error(error);
     }
-  };
-
-  const handleEditCompetition = (competition: Competition) => {
-    setSelectedCompetition(competition);
-    setOpenCompetitionModal(true);
-  };
-
-  const handleDeleteCompetition = (competition: Competition) => {
-    setSelectedDeleteCompetition(competition);
-    setOpenDeleteCompetitionDialog(true);
   };
 
   const confirmDeleteCompetition = async () => {
@@ -274,7 +296,7 @@ export default function DetailKaratekaPage() {
             Kompetisi
           </button>
 
-          {karateka.role === "COACH" ? (
+          {karateka.user.role === "COACH" ? (
             <button
               onClick={() => setActiveTab("teaching")}
               className={`px-4 py-2 rounded-xl font-medium transition whitespace-nowrap ${
@@ -306,7 +328,18 @@ export default function DetailKaratekaPage() {
                 : "text-gray-600 hover:bg-gray-100"
             }`}
           >
-            Riwayat Ujian
+            Ujian Kyu
+          </button>
+
+          <button
+            onClick={() => setActiveTab("exam_dan")}
+            className={`px-4 py-2 rounded-xl font-medium transition whitespace-nowrap ${
+              activeTab === "exam_dan"
+                ? "bg-blue-600 text-white"
+                : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            Ujian DAN
           </button>
         </div>
       </div>
@@ -316,17 +349,13 @@ export default function DetailKaratekaPage() {
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-bold">Riwayat Kompetisi</h2>
-            <Button onClick={() => setOpenCompetitionModal(true)}>
-              Tambah Kompetisi
-            </Button>
           </div>
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <CompetitionTable
               competitions={competitions}
               currentPage={paginationCompetitions?.page ?? 1}
               limit={paginationCompetitions?.limit ?? 10}
-              onEdit={handleEditCompetition}
-              onDelete={handleDeleteCompetition}
+              readOnly
             />
             <div className="p-6 border-t border-gray-100">
               <Pagination
@@ -341,14 +370,13 @@ export default function DetailKaratekaPage() {
         </div>
       )}
 
-      {/* Tab Content: Riwayat Ujian */}
+      {/* Tab Content: Riwayat Ujian KYU */}
       {activeTab === "exam" && (
         <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
           <div className="mb-6">
-            <h2 className="text-lg font-bold">Riwayat Ujian Sabuk</h2>
+            <h2 className="text-lg font-bold">Riwayat Ujian KYU</h2>
             <p className="text-sm text-gray-500 mt-1">
-              Menampilkan daftar riwayat ujian kenaikan sabuk yang telah
-              diikuti.
+              Menampilkan daftar riwayat ujian KYU.
             </p>
           </div>
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -365,6 +393,37 @@ export default function DetailKaratekaPage() {
                   onPageChange={setPageExamHistory}
                   totalItems={paginationExamHistory.totalItems}
                   itemsPerPage={paginationExamHistory.limit}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Tab Content: Riwayat Ujian DAN */}
+      {activeTab === "exam_dan" && (
+        <div className="bg-white rounded-3xl border border-gray-100 p-6 md:p-8 shadow-sm">
+          <div className="mb-6">
+            <h2 className="text-lg font-bold">Riwayat Ujian DAN</h2>
+            <p className="text-sm text-gray-500 mt-1">
+              Menampilkan daftar riwayat ujian DAN.
+            </p>
+          </div>
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <ExamDanTable
+              examDans={examDans}
+              loading={loadingExamDan}
+              currentPage={paginationExamDan?.page ?? 1}
+              limit={paginationExamDan?.limit ?? 10}
+            />
+            {paginationExamDan && paginationExamDan.totalItems > 0 && (
+              <div className="p-6 border-t border-gray-100">
+                <Pagination
+                  currentPage={paginationExamDan.page}
+                  totalPages={paginationExamDan.totalPages}
+                  onPageChange={setPageExamDan}
+                  totalItems={paginationExamDan.totalItems}
+                  itemsPerPage={paginationExamDan.limit}
                 />
               </div>
             )}
@@ -476,7 +535,7 @@ export default function DetailKaratekaPage() {
             </div>
           </div>
 
-          <TrainingLedTable trainings={trainingsLed} />
+          <TrainingLedTable readOnly trainings={trainingsLed} />
 
           {paginationTrainings && (
             <div className="p-6 border-t border-gray-100">
@@ -491,18 +550,6 @@ export default function DetailKaratekaPage() {
           )}
         </div>
       )}
-
-      {/* Modals & Dialogs */}
-      <CompetitionModal
-        open={openCompetitionModal}
-        karatekaId={karateka.karatekaId}
-        competition={selectedCompetition}
-        onClose={() => {
-          setOpenCompetitionModal(false);
-          setSelectedCompetition(null);
-        }}
-        onSuccess={fetchKaratekaCompetitions}
-      />
 
       <ConfirmDialog
         open={openDialog}

@@ -24,6 +24,12 @@ export interface UpdateAttendanceRequest {
   }[];
 }
 
+export interface Coach {
+  karatekaId: string;
+  name: string;
+  belt: string;
+}
+
 export interface KaratekaAttendance {
   attendanceId: string;
   status: number;
@@ -31,6 +37,8 @@ export interface KaratekaAttendance {
     trainingId: string;
     title: string;
     trainingStart: string;
+    trainingEnd: string;
+    coaches: Coach[];
     dojo: {
       dojoId: string;
       dojoName: string;
@@ -54,5 +62,15 @@ export interface AttendanceRecap {
   permission: number;
   absent: number;
   attendanceRate: number;
+}
+
+export interface AttendanceRecapAi {
+  karatekaId: string;
+  name: string;
+  belt: string;
+  joinedAt: string;
+  competitions: string;
+  achievements: string;
+  lastAttendances: number;
   prediction?: "ACTIVE" | "INACTIVE";
 }

@@ -64,11 +64,11 @@ export default function DojoTable({
       ),
     },
 
-    {
-      header: "Lokasi",
-      align: "left" as const,
-      render: (dojo: Dojo) => dojo.location || "-",
-    },
+    // {
+    //   header: "Lokasi",
+    //   align: "left" as const,
+    //   render: (dojo: Dojo) => dojo.address || "-",
+    // },
 
     {
       header: "Karateka",

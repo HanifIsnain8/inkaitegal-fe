@@ -59,13 +59,23 @@ export const getAttendanceRecap = async (
   year: number,
 ) => {
   const response = await axiosInstance.get(
-    `/dojo/${dojoId}/attendance-recap-ai`,
+    `/dojo/${dojoId}/attendance-recap`,
     {
       params: {
         month,
         year,
       },
     },
+  );
+
+  return response.data;
+};
+
+export const getAttendanceRecapAi = async (
+  dojoId: string,
+) => {
+  const response = await axiosInstance.get(
+    `/dojo/${dojoId}/attendance-recap-ai`
   );
 
   return response.data;

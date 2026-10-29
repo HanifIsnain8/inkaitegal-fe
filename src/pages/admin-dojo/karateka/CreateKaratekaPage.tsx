@@ -16,10 +16,10 @@ export default function CreateKaratekaPage() {
         Kembali
       </Link>
       <div>
-        <h1 className="text-3xl font-black text-gray-950">Tambah Anggota</h1>
+        <h1 className="text-3xl font-black text-gray-950">Tambah Karateka</h1>
 
         <p className="text-gray-500 mt-1">
-          Tambahkan anggota baru ke dalam dojo.
+          Tambahkan karateka baru ke dalam dojo.
         </p>
       </div>
 

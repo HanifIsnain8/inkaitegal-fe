@@ -1,23 +1,17 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import Table from "@/components/ui/Table";
-import { Button } from "@/components/ui/Button";
-import AttendanceStatusSelector from "@/components/training/AttendanceStatusSelector";
 import { getTrainingById } from "@/services/trainingService";
-import {
-  getAttendancesByTrainingId,
-  updateAttendances,
-} from "@/services/attendanceService";
+import { getAttendancesByTrainingId } from "@/services/attendanceService";
 import type { Training } from "@/types/training";
 import type { Attendance } from "@/types/attendance";
-import { toast } from "sonner";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 
-export default function DetailTrainingPage() {
+export default function DetailTrainingPageReadOnly() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
   const [training, setTraining] = useState<Training | null>(null);
   const [attendances, setAttendances] = useState<Attendance[]>([]);
 
@@ -25,11 +19,9 @@ export default function DetailTrainingPage() {
     const fetchData = async () => {
       try {
         const trainingResponse = await getTrainingById(id!);
-
         setTraining(trainingResponse.data);
 
         const attendanceResponse = await getAttendancesByTrainingId(id!);
-
         setAttendances(attendanceResponse.data);
       } catch (error) {
         console.error(error);
@@ -41,38 +33,8 @@ export default function DetailTrainingPage() {
     fetchData();
   }, [id]);
 
-  const handleStatusChange = (attendanceId: string, status: number) => {
-    setAttendances((prev) =>
-      prev.map((item) =>
-        item.attendanceId === attendanceId ? { ...item, status } : item,
-      ),
-    );
-  };
-
-  const handleSave = async () => {
-    try {
-      setSaving(true);
-
-      await updateAttendances(
-        id!,
-        attendances.map((item) => ({
-          attendanceId: item.attendanceId,
-          status: item.status,
-        })),
-      );
-
-      toast.success("Data latihan berhasil disimpan.");
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setSaving(false);
-    }
-  };
-
   if (loading) {
-    return (
-      <LoadingSpinner className="h-screen flex items-center justify-center" />
-    );
+    return <LoadingSpinner size="xl" />;
   }
 
   if (!training) {
@@ -89,33 +51,61 @@ export default function DetailTrainingPage() {
   const izin = attendances.filter((x) => x.status === 3).length;
   const alpha = attendances.filter((x) => x.status === 4).length;
 
+  const renderStatusBadge = (status: number) => {
+    switch (status) {
+      case 1:
+        return (
+          <span className="px-3 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+            Hadir
+          </span>
+        );
+      case 2:
+        return (
+          <span className="px-3 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+            Sakit
+          </span>
+        );
+      case 3:
+        return (
+          <span className="px-3 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+            Izin
+          </span>
+        );
+      case 4:
+        return (
+          <span className="px-3 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">
+            Alpha
+          </span>
+        );
+      default:
+        return (
+          <span className="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
+            Belum Absen
+          </span>
+        );
+    }
+  };
+
   const columns = [
     {
       header: "No",
       render: (_: Attendance, index: number) => index + 1,
     },
-
     {
       header: "Nama",
-      align: "left" as const,
       render: (item: Attendance) => item.karateka.name,
     },
-
     {
       header: "Status Kehadiran",
-      render: (item: Attendance) => (
-        <AttendanceStatusSelector
-          value={item.status}
-          onChange={(status) => handleStatusChange(item.attendanceId, status)}
-        />
-      ),
+      render: (item: Attendance) => renderStatusBadge(item.status),
     },
   ];
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      <Link
-        to="/dojo/latihan"
+      <button
+        onClick={() => navigate(-1)}
+        type="button"
         className="inline-flex items-center gap-2 text-sm font-bold text-gray-700 hover:text-blue-600 transition-colors group"
       >
         <ArrowLeft
@@ -123,7 +113,7 @@ export default function DetailTrainingPage() {
           className="group-hover:-translate-x-1 transition-transform"
         />
         Kembali
-      </Link>
+      </button>
 
       {/* Info Training */}
       <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
@@ -134,9 +124,7 @@ export default function DetailTrainingPage() {
             label="Pelatih"
             value={training.coaches.map((coach) => coach.name).join(", ")}
           />
-
           <InfoItem label="Dojo" value={training.dojo.dojoName} />
-
           <InfoItem
             label="Waktu"
             value={`${new Date(training.trainingStart).toLocaleDateString(
@@ -171,10 +159,7 @@ export default function DetailTrainingPage() {
       <div className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-bold">Absensi Peserta</h2>
-
-          <Button onClick={handleSave} isLoading={saving}>
-            Simpan Absensi
-          </Button>
+          {/* Tombol Simpan telah dihapus untuk versi Read-only */}
         </div>
 
         <Table
@@ -193,7 +178,6 @@ function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
       <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">
         {label}
       </span>
-
       <div className="font-semibold text-gray-800 break-words">{value}</div>
     </div>
   );
@@ -203,7 +187,6 @@ function StatCard({ title, value }: { title: string; value: number }) {
   return (
     <div className="bg-white rounded-2xl border border-gray-100 p-5 text-center">
       <p className="text-sm text-gray-500">{title}</p>
-
       <p className="text-2xl font-bold text-gray-900 mt-1">{value}</p>
     </div>
   );

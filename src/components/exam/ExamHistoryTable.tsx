@@ -23,14 +23,6 @@ export default function ExamHistoryTable({
     );
   }
 
-  if (examHistory.length === 0) {
-    return (
-      <div className="bg-white rounded-3xl border border-dashed border-gray-200 p-10 text-center">
-        <h3 className="font-semibold text-gray-700">Belum ada riwayat ujian</h3>
-      </div>
-    );
-  }
-
   const columns = [
     {
       header: "No",
@@ -43,18 +35,17 @@ export default function ExamHistoryTable({
       render: (item: ExamHistory) => item.exam.title,
     },
     {
-      header: "Sabuk Asal",
-      render: (item: ExamHistory) => <BeltBadge belt={item.currentBelt} />,
-    },
-    {
-      header: "Sabuk Baru",
+      header: "Tanggal Ujian",
       render: (item: ExamHistory) =>
-        item.targetBelt ? (
-          <BeltBadge belt={item.targetBelt} />
-        ) : (
-          <span className="text-gray-400">-</span>
-        ),
+        item.exam.examDate
+          ? new Date(item.exam.examDate).toLocaleDateString("id-ID", {
+              day: "2-digit",
+              month: "long",
+              year: "numeric",
+            })
+          : "-",
     },
+
     {
       header: "Nilai",
       render: (p: ExamHistory) => {
@@ -89,6 +80,19 @@ export default function ExamHistoryTable({
       },
     },
     {
+      header: "Sabuk Asal",
+      render: (item: ExamHistory) => <BeltBadge belt={item.currentBelt} />,
+    },
+    {
+      header: "Sabuk Baru",
+      render: (item: ExamHistory) =>
+        item.targetBelt ? (
+          <BeltBadge belt={item.targetBelt} />
+        ) : (
+          <span className="text-gray-400">-</span>
+        ),
+    },
+    {
       header: "Status",
       render: (item: ExamHistory) => (
         <span
@@ -107,15 +111,19 @@ export default function ExamHistoryTable({
       ),
     },
     {
-      header: "Tanggal Ujian",
-      render: (item: ExamHistory) =>
-        item.exam.examDate
-          ? new Date(item.exam.examDate).toLocaleDateString("id-ID", {
-              day: "2-digit",
-              month: "long",
-              year: "numeric",
-            })
-          : "-",
+      header: "Penguji",
+      render: (p: ExamHistory) =>
+        p.examiner ? (
+          <span className="font-semibold text-gray-900">{p.examiner.name}</span>
+        ) : (
+          <span className="text-xs text-amber-600 italic">
+            Belum ditentukan
+          </span>
+        ),
+    },
+    {
+      header: "Keterangan",
+      render: (p: ExamHistory) => p.note || "-",
     },
   ];
 

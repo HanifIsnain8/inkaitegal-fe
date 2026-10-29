@@ -2,8 +2,9 @@ import axiosInstance from "@/lib/axios";
 import type {
   CreateDojoPayload,
   Dojo,
+  DojoStatus,
   GetAllDojoResponse,
-  updateDojoPayload,
+  UpdateDojoPayload,
 } from "@/types/dojo";
 
 export const createDojo = async (payload: CreateDojoPayload) => {
@@ -15,7 +16,7 @@ export const createDojo = async (payload: CreateDojoPayload) => {
 export const getAllDojo = async (
   page = 1,
   limit = 10,
-  dojoStatus?: "ACTIVE" | "INACTIVE",
+  dojoStatus?: DojoStatus,
 ): Promise<GetAllDojoResponse> => {
   const response = await axiosInstance.get<GetAllDojoResponse>("/dojo", {
     params: {
@@ -40,7 +41,7 @@ export const getDojoById = async (dojoId: string): Promise<Dojo> => {
 
 export const updateDojo = async (
   dojoId: string,
-  payload: updateDojoPayload,
+  payload: UpdateDojoPayload,
 ) => {
   const response = await axiosInstance.patch(`/dojo/${dojoId}`, payload);
 
@@ -49,11 +50,19 @@ export const updateDojo = async (
 
 export const updateDojoStatus = async (
   dojoId: string,
-  dojoStatus: "ACTIVE" | "INACTIVE",
+  dojoStatus: DojoStatus,
+  rejectionReason?: string,
 ) => {
   const response = await axiosInstance.put(`/dojo/${dojoId}/status`, {
     dojoStatus,
+    rejectionReason,
   });
+
+  return response.data;
+};
+
+export const getDojoMap = async () => {
+  const response = await axiosInstance.get("/dojo/map"); 
 
   return response.data;
 };

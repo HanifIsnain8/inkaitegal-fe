@@ -69,7 +69,7 @@ export default function DetailDojoPage() {
     try {
       setLoadingMembers(true);
 
-      const response = await getAllKarateka(pageKaratekas, 10, undefined, id);
+      const response = await getAllKarateka(pageKaratekas, 10, undefined, id, "ACTIVE");
 
       setMembers(response.data.items);
       setPaginationKaratekas(response.data.pagination);
@@ -220,7 +220,7 @@ export default function DetailDojoPage() {
                 </p>
 
                 <p className="font-medium text-gray-900">
-                  {dojo.location || "-"}
+                  {dojo.address || "-"}
                 </p>
               </div>
             </div>
@@ -248,7 +248,7 @@ export default function DetailDojoPage() {
                 </p>
 
                 <p className="font-medium text-gray-900">
-                  {dojo.trainingInfo || "-"}
+                  {dojo.trainingInfo. join(", ") || "-"}
                 </p>
               </div>
             </div>
@@ -280,7 +280,7 @@ export default function DetailDojoPage() {
               : "text-gray-600 hover:bg-gray-100"
           }`}
         >
-          Anggota
+          Karateka
         </button>
 
         <button
@@ -322,11 +322,11 @@ export default function DetailDojoPage() {
           <div className="bg-white rounded-2xl border border-gray-100 p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
               <h2 className="text-xl font-black text-gray-950">
-                Daftar Anggota
+                Daftar Karateka
               </h2>
 
               <p className="text-sm text-gray-500 mt-1">
-                Seluruh anggota yang terdaftar pada dojo ini.
+                Seluruh karateka yang aktif pada dojo ini.
               </p>
             </div>
           </div>

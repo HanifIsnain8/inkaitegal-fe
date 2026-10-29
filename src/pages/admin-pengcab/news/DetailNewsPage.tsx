@@ -85,17 +85,8 @@ export default function DetailNewsPage() {
           {/* Author */}
           <div className="flex items-center gap-1.5">
             <User size={14} />
-            <span>{news.author.name}</span>
+            <span>{news.dojo?.dojoName || "Inkai Tegal"}</span>
           </div>
-
-          {news.dojo && (
-            <>
-              <span>•</span>
-              <span className="font-semibold text-blue-600">
-                {news.dojo.dojoName}
-              </span>
-            </>
-          )}
         </div>
       </div>
 

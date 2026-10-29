@@ -5,6 +5,7 @@ import type {
   Karateka,
   UpdateKaratekaRequest,
   Role,
+  UpdateKaratekaStatus,
 } from "@/types/karateka";
 
 export const createKarateka = async (data: CreateKaratekaRequest) => {
@@ -23,12 +24,30 @@ export const createKarateka = async (data: CreateKaratekaRequest) => {
   });
   return response.data;
 };
+
+export const registerKarateka = async (data: any, dojoId: string) => {
+  const formData = new FormData();
+  formData.append("dojoId", dojoId);
+  Object.keys(data).forEach((key) => {
+    if (data[key] !== undefined && data[key] !== null) {
+      formData.append(key, data[key]);
+    }
+  });
+
+  const response = await axiosInstance.post("/karateka/register", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+  return response.data;
+};
+
 export const getAllKarateka = async (
   page = 1,
   limit = 10,
   name?: string,
   dojoId?: string,
-  status?: "ACTIVE" | "INACTIVE",
+  status?: "ACTIVE" | "INACTIVE" | "PENDING" | "REJECTED",
   role?: Role,
 ): Promise<GetAllKaratekaResponse> => {
   const response = await axiosInstance.get<GetAllKaratekaResponse>(
@@ -127,11 +146,12 @@ export const updateKarateka = async (
 
 export const updateKaratekaStatus = async (
   karatekaId: string,
-  status: "ACTIVE" | "INACTIVE",
+  payload: UpdateKaratekaStatus,
 ) => {
-  const response = await axiosInstance.put(`/karateka/${karatekaId}/status`, {
-    status,
-  });
+  const response = await axiosInstance.put(
+    `/karateka/${karatekaId}/status`,
+    payload,
+  );
 
   return response.data;
 };

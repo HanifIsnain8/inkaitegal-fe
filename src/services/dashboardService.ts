@@ -53,3 +53,8 @@ export const getLastNews = async () => {
 
   return response.data;
 };
+
+export const getTodayTrainings = async() =>{
+  const response = await axiosInstance.get("/dashboard/today-trainings");
+  return response.data;
+}

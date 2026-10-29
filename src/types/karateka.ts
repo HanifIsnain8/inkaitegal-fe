@@ -2,12 +2,13 @@ import type { PaginationData } from "./pagination";
 
 export type Gender = "MALE" | "FEMALE";
 
-export type Status = "ACTIVE" | "INACTIVE";
+export type Status = "ACTIVE" | "INACTIVE" | "PENDING" | "REJECTED";
 
 export type Role = "COACH" | "MEMBER";
 
 export type Belt =
-  | "WHITE"
+  | "WHITE_KYU_10"
+  | "WHITE_KYU_9"
   | "YELLOW_KYU_8"
   | "YELLOW_KYU_7"
   | "GREEN_KYU_6"
@@ -36,19 +37,29 @@ export interface Karateka {
   birthPlace: string;
   birthDate: string;
   address: string;
-  numberPhone: string;
-  parentName: string;
-  parentPhone: string;
+  numberPhone?: string;
+  occupation?: string;
+  parentName?: string;
   belt: Belt;
   mshNumber?: string;
   status: Status;
-  role: Role;
   joinedAt: string;
+  familyCardUrl?: string;
+  beltCertificateUrl?: string;
+  rejectionReason?: string;
 
   dojo: {
     dojoId: string;
     dojoName: string;
   };
+  user: {
+    username: string;
+    email: string;
+    role: Role;
+  };
+
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface InstructorOption {
@@ -67,19 +78,25 @@ export interface GetAllKaratekaResponse {
 
 export interface CreateKaratekaRequest {
   name: string;
-  nik: string
+  nik: string;
   gender: Gender;
   birthPlace: string;
-  birthDate: string;
+  birthDate: string; // ISO string / datetime
   address: string;
+  email: string;
+  otp: string;
   numberPhone?: string;
+  occupation?: string;
   parentName?: string;
-  parentPhone?: string;
-  belt: Belt;
+  belt?: Belt;
   mshNumber?: string;
-  role: Role;
-  joinedAt?: string;
+  role?: Role;
+  joinedAt?: string; // ISO string / datetime
+
+  // Files
   photo?: File;
+  familyCard: File; // Wajib di endpoint
+  beltCertificate?: File;
 }
 
 export interface UpdateKaratekaRequest {
@@ -90,11 +107,20 @@ export interface UpdateKaratekaRequest {
   birthDate?: string;
   address?: string;
   numberPhone?: string;
+  occupation?: string;
   parentName?: string;
-  parentPhone?: string;
   belt?: Belt;
   mshNumber?: string;
   role?: Role;
   joinedAt?: string;
+
+  // Files
   photo?: File;
+  familyCard?: File;
+  beltCertificate?: File;
+}
+
+export interface UpdateKaratekaStatus {
+  status: Status;
+  rejectionReason?: string | null;
 }

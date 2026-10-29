@@ -127,12 +127,12 @@ export default function TrainingTable({
               onClick={() =>
                 navigate(
                   readOnly
-                    ? `/pusat/latihan/${item.trainingId}`
+                    ? `/pusat/dojo/latihan/${item.trainingId}`
                     : `/dojo/latihan/${item.trainingId}`,
                 )
               }
             >
-              Absensi
+              Detail
             </Button>
             {!readOnly && !isPast && (
               <div className="flex gap-2">

@@ -48,3 +48,17 @@ export const getAchievementLabel = (achievement: string) => {
       return "-";
   }
 };
+
+import type { CompetitionStatus } from "@/types/competition";
+
+export const getCompetitionStatusLabel = (status: CompetitionStatus) => {
+  switch (status) {
+    case "APPROVED":
+      return { label: "Disetujui", variant: "success" as const };
+    case "REJECTED":
+      return { label: "Ditolak", variant: "danger" as const };
+    case "PENDING":
+    default:
+      return { label: "Pending", variant: "warning" as const };
+  }
+};

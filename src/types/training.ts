@@ -3,7 +3,6 @@ import type { PaginationData } from "./pagination";
 export interface Coach {
   karatekaId: string;
   name: string;
-  role: string;
   belt: string;
 }
 

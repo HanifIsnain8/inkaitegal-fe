@@ -9,13 +9,16 @@ import type { User } from "@/types/user";
 import ChangePasswordModal from "@/components/profile/ChangePasswordModal";
 import { toast } from "sonner";
 import EditProfileModal from "@/components/profile/EditProfileModal";
-import InfoItem from "@/components/ui/InfoItem";
+import { Pencil } from "lucide-react";
+import { ChangeEmail } from "@/services/authService";
+import ChangeEmailModal from "@/components/profile/ChangeEmailModal";
 
 export default function ProfilePage() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [openChangePassword, setOpenChangePassword] = useState(false);
   const [openEditProfile, setOpenEditProfile] = useState(false);
+  const [openChangeEmail, setOpenChangeEmail] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -36,7 +39,6 @@ export default function ProfilePage() {
   }, []);
 
   const handleUpdateProfile = async (data: {
-    name: string;
     username: string;
     email: string;
   }) => {
@@ -44,14 +46,9 @@ export default function ProfilePage() {
 
     try {
       const payload: {
-        name?: string;
         username?: string;
         email?: string;
       } = {};
-
-      if (data.name !== user.name) {
-        payload.name = data.name;
-      }
 
       if (data.username !== user.username) {
         payload.username = data.username;
@@ -84,6 +81,13 @@ export default function ProfilePage() {
     return await changePassword(data);
   };
 
+  const handleChangeEmail = async (data: {
+    password: string;
+    newEmail: string;
+  }) => {
+    return await ChangeEmail(data);
+  };
+
   if (loading) {
     return (
       <div className="bg-white rounded-3xl border border-gray-100 p-10 text-center">
@@ -100,63 +104,79 @@ export default function ProfilePage() {
     );
   }
 
+  const roleLabel =
+    user.role === "ADMIN_PENGCAB"
+      ? "Admin Pengcab"
+      : user.role === "ADMIN_DOJO"
+        ? "Admin Dojo"
+        : user.role === "COACH"
+          ? "Pelatih"
+          : user.role === "MEMBER"
+            ? "Anggota"
+            : "-";
+
   return (
     <div className="max-w-6xl mx-auto space-y-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-3xl font-black text-gray-950">Profil</h1>
-
-        <p className="text-gray-500 mt-1">Informasi akun dan keamanan.</p>
-      </div>
-
-      {/* Profile Card */}
-      <div className="bg-white rounded-3xl border border-gray-100 p-8">
-        <div className="flex items-center justify-between">
+      {/* Profile Card & Info Akun */}
+      <div className="bg-white rounded-3xl border border-gray-100 p-6 sm:p-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="w-20 h-20 rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl font-bold">
-              {user.name
+            {/* Avatar */}
+            <div className="w-20 h-20 shrink-0 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-2xl font-bold shadow-md shadow-blue-500/20">
+              {user.username
                 .split(" ")
+                .filter(Boolean)
                 .map((item) => item[0])
                 .join("")
                 .substring(0, 2)
                 .toUpperCase()}
             </div>
 
-            <div>
-              <h2 className="text-2xl font-black">{user.name}</h2>
+            <div className="space-y-1">
+              {/* Username + Edit Icon */}
+              <div className="flex items-center gap-2">
+                <h2 className="text-2xl font-black text-gray-900">
+                  {user.username}
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setOpenEditProfile(true)}
+                  className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                  title="Ubah Username"
+                >
+                  <Pencil size={18} />
+                </button>
+              </div>
 
-              <p className="text-gray-500">@{user.username}</p>
+              {/* Email */}
+              <div className="flex items-center gap-2">
+                <p className="text-sm font-medium text-gray-500">
+                  {user.email}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setOpenChangeEmail(true)}
+                  className="p-1 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+                  title="Ubah Email"
+                >
+                  <Pencil size={15} />
+                </button>
+              </div>
+
+              {/* Role Badge */}
+              <div className="pt-1">
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-gray-100 text-gray-700">
+                  {roleLabel}
+                </span>
+              </div>
             </div>
           </div>
 
-          <Button onClick={() => setOpenChangePassword(true)}>
-            Ubah Password
-          </Button>
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-6">
-        {/* Informasi Akun */}
-        <div className="bg-white rounded-3xl border border-gray-100 p-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-lg font-bold">Informasi Akun</h2>
-
-            <Button variant="edit" onClick={() => setOpenEditProfile(true)}>
-              Edit
+          {/* Action Button */}
+          <div className="flex items-center gap-3">
+            <Button onClick={() => setOpenChangePassword(true)}>
+              Ubah Password
             </Button>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <InfoItem label="Nama" value={user.name} />
-
-            <InfoItem label="Username" value={user.username} />
-
-            <InfoItem label="Email Akun" value={user.email} />
-
-            <InfoItem
-              label="Role"
-              value={user.role === "admin-pengcab" ? "Admin Pengcab" : "Admin Dojo"}
-            />
           </div>
         </div>
       </div>
@@ -167,10 +187,15 @@ export default function ProfilePage() {
         onSubmit={handleChangePassword}
       />
 
+      <ChangeEmailModal
+        open={openChangeEmail}
+        onClose={() => setOpenChangeEmail(false)}
+        onSubmit={handleChangeEmail}
+      />
+
       <EditProfileModal
         open={openEditProfile}
         profile={{
-          name: user.name,
           username: user.username,
           email: user.email,
         }}

@@ -40,7 +40,7 @@ export default function HeroSection() {
     {
       id: 3,
       value: dashboard?.totalCoach,
-      label: "Sabuk Hitam (DAN)",
+      label: "Sensei Aktif",
       desc: "Pelatih & senior berpengalaman",
       icon: <Award size={28} className="text-blue-600" />,
     },

@@ -1,6 +1,5 @@
 import Table from "@/components/ui/Table";
 import type { AttendanceRecap } from "@/types/attendance";
-import Badge from "../ui/Badge";
 
 interface Props {
   recaps: AttendanceRecap[];
@@ -105,21 +104,6 @@ export default function AttendanceRecapTable({ recaps, loading }: Props) {
         </span>
       ),
     },
-    {
-      header: "Status Keaktifan",
-      align: "center" as const,
-      render: (item: AttendanceRecap) => {
-        if (!item.prediction) {
-          return <span className="text-gray-400 text-sm font-bold">-</span>;
-        }
-
-        return (
-          <Badge variant={item.prediction === "ACTIVE" ? "success" : "danger"}>
-            {item.prediction === "ACTIVE" ? "Aktif" : "Tidak Aktif"}
-          </Badge>
-        );
-      },
-    },
   ];
 
   return (
@@ -130,27 +114,6 @@ export default function AttendanceRecapTable({ recaps, loading }: Props) {
           columns={columns}
           keyExtractor={(item) => item.karatekaId}
         />
-      </div>
-      <div className="flex items-center gap-2 rounded-xl border border-blue-100 bg-blue-50/60 p-4 backdrop-blur-sm">
-        <svg
-          className="h-5 w-5 text-blue-600 flex-shrink-0"
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-          />
-        </svg>
-        <p className="text-xs text-blue-800 leading-relaxed">
-          <span className="font-semibold text-blue-900">Keterangan:</span>{" "}
-          Status keaktifan diperoleh secara otomatis berdasarkan hasil analisis
-          prediksi model Random Forest terhadap riwayat latihan karateka
-          (Berdasarkan 10 latihan terakhir).
-        </p>
       </div>
     </div>
   );
